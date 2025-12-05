@@ -1,0 +1,154 @@
+<template>
+  <div class="distro">
+    
+    <!-- 发行版配置内容 -->
+    <section class="py-5">
+      <div class="container">
+        <div class="row">
+          <div class="col-12">
+            <h2>选择您的 Linux 发行版</h2>
+            <p>Flatpak 在所有主流 Linux 发行版上均可使用。请选择您正在使用的发行版以获取特定的安装和配置说明。</p>
+          </div>
+        </div>
+        
+        <!-- 左右两列布局 -->
+        <div class="row mt-4">
+          <!-- 左侧：发行版列表 -->
+          <div class="col-lg-4 mb-4 mb-lg-0">
+            <div class="card h-100">
+              <div class="card-header">
+                <h5 class="mb-0">发行版列表</h5>
+              </div>
+              <div class="card-body scrollable">
+                <div class="list-group">
+                  <button 
+                    v-for="distro in distros" 
+                    :key="distro.id"
+                    @click="selectDistro(distro)"
+                    :class="['list-group-item', 'list-group-item-action', selectedDistro && selectedDistro.id === distro.id ? 'active' : '']"
+                  >
+                    <div class="d-flex align-items-center">
+                      <img 
+                        :src="getDistroIcon(distro.name)" 
+                        :alt="distro.name" 
+                        class="me-3 distro-icon"
+                        v-if="getDistroIcon(distro.name)"
+                      >
+                      <div class="flex-grow-1">{{ distro.name }}</div>
+                      <i class="bi bi-chevron-right" v-if="!selectedDistro || selectedDistro.id !== distro.id"></i>
+                    </div>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- 右侧：配置说明 -->
+          <div class="col-lg-8">
+            <div class="card h-100">
+              <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">配置说明</h5>
+                <span v-if="selectedDistro" class="badge bg-primary">{{ selectedDistro.name }}</span>
+              </div>
+              <div class="card-body scrollable">
+                <!-- 默认提示 -->
+                <div v-if="!selectedDistro" class="text-center py-5">
+                  <i class="bi bi-info-circle-fill text-primary" style="font-size: 3rem;"></i>
+                  <h4 class="mt-3">请选择一个发行版</h4>
+                  <p class="text-muted">从左侧列表中选择您的 Linux 发行版以查看详细的配置说明</p>
+                </div>
+                
+                <!-- 选定发行版的配置说明 -->
+                <div v-if="selectedDistro">
+                  <div v-html="selectedDistro.guide"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</template>
+
+<script>
+import Banner from '../components/Banner.vue'
+import { distroConfigs, distroIconMap } from '@/config/apps.js'
+
+export default {
+  name: 'Distro',
+  components: {
+    Banner
+  },
+  data() {
+    return {
+      selectedDistro: null,
+      distros: distroConfigs
+    }
+  },
+  methods: {
+    selectDistro(distro) {
+      this.selectedDistro = distro
+    },
+    getDistroIcon(name) {
+      const iconName = distroIconMap[name]
+      if (iconName) {
+        return new URL(`../assets/distro/${iconName}`, import.meta.url).href
+      }
+      return null
+    }
+  }
+}
+</script>
+
+<style scoped>
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+pre {
+  border-radius: 4px;
+  overflow-x: auto;
+}
+
+.distro-icon {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+
+.list-group-item {
+  border: none;
+  border-radius: 0.375rem !important;
+  margin-bottom: 0.5rem;
+  transition: all 0.2s ease;
+}
+
+.card-body.scrollable {
+  max-height: 580px;
+  overflow-y: auto;
+}
+
+.list-group-item:hover {
+  background-color: #f8f9fa;
+  transform: translateX(5px);
+}
+
+.list-group-item.active {
+  background-color: #00449e;
+  border-color: #00449e;
+}
+
+.list-group-item:first-child {
+  border-top-left-radius: 0.375rem;
+  border-top-right-radius: 0.375rem;
+}
+
+.list-group-item:last-child {
+  border-bottom-left-radius: 0.375rem;
+  border-bottom-right-radius: 0.375rem;
+  margin-bottom: 0;
+}
+</style>

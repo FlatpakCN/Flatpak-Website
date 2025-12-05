@@ -1,0 +1,24 @@
+<ol class="distrotut">
+<p>Flatpak applications can be installed on ChromeOS with the Crostini Linux compatibility layer. This is not available for all ChromeOS devices, so you should ensure your device is compatible before proceeding. A list of compatible devices is maintained <a href="https://www.reddit.com/r/Crostini/wiki/getstarted/crostini-enabled-devices">here</a>.</p>
+
+<li>
+<h2>Enable Linux support</h2>
+<p> </p><p>Navigate to <a href="chrome://os-settings">chrome://os-settings</a>, and scroll down to <strong>Developers</strong> and turn on <i>Linux development environment</i>. ChromeOS will take some time downloading and installing Linux.</p><p></p>
+</li>
+<li>
+<h2>Start a Linux terminal</h2>
+<p> </p><p>Press the Search/Launcher key, type "Terminal", and launch the Terminal app.</p><p></p>
+</li>
+<li>
+<h2>Install Flatpak</h2>
+<p> </p><p>To install Flatpak, run the following in the terminal:</p> <terminal-command><code><span class="unselectable">$</span> sudo apt install flatpak</code><button title="Copy the command to clipboard"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg></button></terminal-command><p></p>
+</li>
+<li>
+<h2>Add the Flathub repository</h2>
+<p> </p><p>Flathub is the best place to get Flatpak apps. To enable it, run:</p> <terminal-command><code><span class="unselectable">$</span> flatpak --user remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo</code><button title="Copy the command to clipboard"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg></button></terminal-command><p></p>
+</li>
+<li>
+<h2>Restart</h2>
+<p> </p><p>To complete setup, restart Linux. You can do this by right-clicking terminal, and then clicking "Shut down Linux". Now all you have to do is <a href="https://flathub.org/">install apps</a>!</p><p></p>
+</li>
+</ol>

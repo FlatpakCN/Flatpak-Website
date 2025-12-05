@@ -1,0 +1,92 @@
+<template>
+  <div class="home">
+    <Banner title="Linux 应用的未来" />
+
+    <!-- 应用展示 & 按钮区域 -->
+    <section class="py-5">
+      <div class="container">
+        <div class="row align-items-center">
+          <div class="col-md-8">
+            <p class="fs-5">立即使用 Flatpak，从丰富的应用库中安装所需应用</p>
+            <AppShowcase />
+          </div>
+          <div class="col-md-4 text-md-end mt-4 mt-md-0">
+            <button class="btn btn-primary btn-lg mb-2" @click="goToDistro">立即配置</button>
+            <p class="small">已完成配置？前往<a href="#">Flathub</a>安装应用。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    
+    <!-- 特性介绍区域（修复版） -->
+    <section class="feature-section py-5">
+      <div class="container">
+        <div class="row">
+          <div class="col-12 text-center">
+            <h2>应用开发者的全新天地</h2>
+            <p>Flatpak 让应用分发变得更美好。其优势包括：</p>
+          </div>
+        </div>
+        
+        <!-- 栅格行：移动端1列，平板/桌面2列，间距优化 -->
+        <div class="row g-4 g-md-5"> <!-- g-4=移动端间距，g-md-5=平板以上间距 -->
+          <!-- 左侧特性 -->
+          <div class="col-12 col-md-6">
+            <h5 class="fw-bold mt-4">一次构建，适配所有发行版</h5>
+            <p>只需开发一款应用，即可发布到整个 Linux 桌面生态。</p>
+
+            <h5 class="fw-bold mt-4">一致的运行环境</h5>
+            <p>在与用户环境完全相同的环境中开发和测试应用。</p>
+
+            <h5 class="fw-bold mt-4">简易的构建工具</h5>
+            <p>Flatpak 构建工具简单易用，并配有完整的<a href="#">文档说明</a>。</p>
+
+            <h5 class="fw-bold mt-4">便捷的分发方式</h5>
+            <p>通过<a href="#">Flathub</a>，让您的应用触达日益增长的 Flatpak 用户群体。</p>
+          </div>
+
+          <!-- 右侧特性 -->
+          <div class="col-12 col-md-6">
+            <h5 class="fw-bold mt-4">稳定的运行时环境</h5>
+            <p>运行时环境提供了可依赖的通用库平台。</p>
+
+            <h5 class="fw-bold mt-4">完全掌控依赖项</h5>
+            <p>Flatpak 让您可以轻松地将自有库打包到应用中。</p>
+
+            <h5 class="fw-bold mt-4">面向未来的构建</h5>
+            <p>Flatpak 应用可持续兼容新版 Linux 发行版。</p>
+
+            <h5 class="fw-bold mt-4">独立的开源项目</h5>
+            <p>Flatpak 由独立社区开发，不绑定任何单一厂商。</p>
+          </div>
+        </div>
+
+        <!-- 按钮区域 -->
+        <div class="feature-buttons mt-4">
+          <button class="btn btn-primary me-2">5 分钟快速入门</button>
+          <button class="btn btn-outline-primary">开发者指南</button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</template>
+
+<script>
+import Banner from '../components/Banner.vue'
+import AppShowcase from '../components/AppShowcase.vue'
+
+export default {
+  name: 'Home',
+  components: {
+    Banner,
+    AppShowcase
+  },
+  methods: {
+    goToDistro() {
+      this.$router.push('/distro')
+    }
+  }
+}
+</script>
+
