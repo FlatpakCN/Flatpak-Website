@@ -27,7 +27,7 @@ main:
             - ls  -l ./dist
         - name: 部署到 EdgeOne Pages
           imports:
-            - https://cnb.cool/FlatpakCN/EO-Token/-/blob/6fa73ce3924dde580c0c671643d6e4830fcb0b37/Flatpak-Website.yml
+            - https://cnb.cool/FlatpakCN/EO-Token/-/blob/21db62e044e663ead92fd2d825648a38bbe9dd8e/Flatpak-Website.yml
           image: tencentcom/deploy-eopages:latest
           script:
             - echo "EO_SECRET 导入状态：${EO_SECRET:0:10}***"
