@@ -86,7 +86,7 @@ export const siteConfig = {
   
   // 备案信息
   beian: {
-    icp: '皖ICP备2023011518号-4',
+    icp: '皖ICP备2023011518号-5',
     icpLink: 'https://beian.miit.gov.cn',
     gongan: '苏公网安备#号',
     gonganLink: '#',
