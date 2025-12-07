@@ -3,7 +3,7 @@
     <div class="container text-center">
       <h1>{{ title }}</h1>
       <div class="flatpak-logo">
-        <i class="bi bi-box"></i> Flatpak
+        <i class="bi bi-box"></i>
       </div>
     </div>
   </section>
@@ -52,6 +52,8 @@ export default {
   font-size: 2.5rem;
   font-weight: bold;
   margin: 2rem 0;
+  display: inline-flex;
+  align-items: center;
 }
 
 .flatpak-logo i {
@@ -60,4 +62,9 @@ export default {
   border-radius: 4px;
   margin-right: 0.5rem;
 }
+
+.flatpak-logo::after {
+  content: "Flatpak";
+}
+
 </style>

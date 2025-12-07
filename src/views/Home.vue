@@ -12,7 +12,7 @@
           </div>
           <div class="col-md-4 text-md-end mt-4 mt-md-0">
             <button class="btn btn-primary btn-lg mb-2" @click="goToDistro">立即配置</button>
-            <p class="small">已完成配置？前往<a href="#">Flathub</a>安装应用。</p>
+            <p class="small">已完成配置？前往<a href="https://hub.flatpak.cn" target="_blank">Flathub</a>安装应用。</p>
           </div>
         </div>
       </div>

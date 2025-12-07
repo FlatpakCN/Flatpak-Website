@@ -4,14 +4,14 @@
       <div class="row">
         <div class="col-md-4 text-center text-md-start">
           <div class="flatpak-logo fs-4">
-            <i class="bi bi-box"></i> Flatpak
+            <i class="bi bi-box"></i> FlatpakCN
           </div>
         </div>
         <div class="col-md-4 mt-4 mt-md-0">
           <ul class="list-unstyled">
             <li><router-link to="/" class="text-white text-decoration-none">首页</router-link></li>
             <li><router-link to="/distro" class="text-white text-decoration-none">发行版配置</router-link></li>
-            <li><a href="#" class="text-white text-decoration-none">浏览应用</a></li>
+            <li><a href="#" class="text-white text-decoration-none">浏览应用<i class="bi bi-arrow-up-right"></i></a></li>
           </ul>
         </div>
         <div class="col-md-4 mt-4 mt-md-0">
