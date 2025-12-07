@@ -83,13 +83,3 @@ npm run preview
 ## 📄 许可证
 
 该项目采用 MIT 许可证 - 查看 [LICENSE](LICENSE) 文件了解详情
-
-## 📞 联系方式
-
-- 项目地址: https://github.com/yourusername/Flatpak-Website
-
-## 🙏 致谢
-
-- [Flatpak](https://flatpak.org/) - 感谢 Flatpak 团队开发的优秀技术
-- [Vue.js](https://vuejs.org/) - 感谢 Vue 团队提供的优秀前端框架
-- [Bootstrap](https://getbootstrap.com/) - 感谢 Bootstrap 团队提供的 UI 框架
