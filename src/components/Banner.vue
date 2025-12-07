@@ -2,9 +2,7 @@
   <section class="hero-banner">
     <div class="container text-center">
       <h1>{{ title }}</h1>
-      <div class="flatpak-logo">
-        <i class="bi bi-box"></i>
-      </div>
+      <div class="flatpak-logo"></div>
     </div>
   </section>
 </template>
@@ -56,10 +54,15 @@ export default {
   align-items: center;
 }
 
-.flatpak-logo i {
-  font-weight: bold;
-  padding: 0.5rem;
-  border-radius: 4px;
+.flatpak-logo::before {
+  content: "";
+  display: inline-block;
+  width: 48px;
+  height: 48px;
+  background-image: url('@/assets/icons/Flatpak-White.svg');
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
   margin-right: 0.5rem;
 }
 

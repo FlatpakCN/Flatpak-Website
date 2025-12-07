@@ -4,22 +4,24 @@
       <div class="row">
         <div class="col-md-4 text-center text-md-start">
           <div class="flatpak-logo fs-4">
-            <i class="bi bi-box"></i> FlatpakCN
+            <img src="@/assets/icons/Flatpak-White.svg" alt="Flatpak" title="Flatpak" style="height: 36px;"> FlatpakCN
           </div>
         </div>
         <div class="col-md-4 mt-4 mt-md-0">
           <ul class="list-unstyled">
             <li><router-link to="/" class="text-white text-decoration-none">首页</router-link></li>
             <li><router-link to="/distro" class="text-white text-decoration-none">发行版配置</router-link></li>
-            <li><a href="#" class="text-white text-decoration-none">浏览应用<i class="bi bi-arrow-up-right"></i></a></li>
+            <li><a href="//hub.flatpak.cn" target="_blank" class="text-white text-decoration-none">浏览应用<i class="bi bi-arrow-up-right"></i></a></li>
+            <li><router-link to="/about" class="text-white text-decoration-none">关于</router-link></li>
           </ul>
         </div>
         <div class="col-md-4 mt-4 mt-md-0">
           <ul class="list-unstyled">
-            <li><router-link to="/about" class="text-white text-decoration-none">关于</router-link></li>
+            <!--flatpakorg 商标版权说明-->
+            <li><a href="https://flatpak.org/" target="_blank" class="text-white text-decoration-none"><img src="@/assets/icons/Flatpak-White.svg" alt="Flatpak" title="Flatpak" style="height: 20px;"> Flatpak <i class="bi bi-arrow-up-right"></i></a></li>
           </ul>
           <div class="mt-3">
-            <!-- <i class="bi bi-twitter me-2"></i> <i class="bi bi-mastodon"></i> -->
+            <a href="https://cnb.cool/FlatpakCN/Flatpak-Website" target="_blank" class="text-white text-decoration-none"><img src="@/assets/icons/CNB-White.svg" alt="CNB" title="CNB.COOL 云原生构建" style="height: 20px;"> 云原生构建 <i class="bi bi-arrow-up-right"></i></a>
           </div>
         </div>
       </div>
