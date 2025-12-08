@@ -11,7 +11,7 @@
           <ul class="list-unstyled">
             <li><router-link to="/" class="text-white text-decoration-none">首页</router-link></li>
             <li><router-link to="/distro" class="text-white text-decoration-none">发行版配置</router-link></li>
-            <li><a href="//hub.flatpak.cn" target="_blank" class="text-white text-decoration-none">浏览应用<i class="bi bi-arrow-up-right"></i></a></li>
+            <li><a href="//flathub.org" target="_blank" class="text-white text-decoration-none">浏览应用<i class="bi bi-arrow-up-right"></i></a></li>
             <li><router-link to="/about" class="text-white text-decoration-none">关于</router-link></li>
           </ul>
         </div>

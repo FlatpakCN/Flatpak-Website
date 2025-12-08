@@ -4,7 +4,7 @@
       <router-link class="navbar-brand" to="/" active-class="active">{{ siteTitle }}</router-link>
       <div>
         <router-link to="/distro" class="text-dark me-3" active-class="active">发行版配置</router-link>
-        <a href="//hub.flatpak.cn" target="_blank" class="text-dark me-3">浏览应用<i class="bi bi-arrow-up-right"></i></a>
+        <a href="//flathub.org" target="_blank" class="text-dark me-3">浏览应用<i class="bi bi-arrow-up-right"></i></a>
         <router-link to="/about" class="text-dark" active-class="active">关于</router-link>
       </div>
     </div>
