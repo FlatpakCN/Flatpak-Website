@@ -2,28 +2,44 @@ import { createRouter, createWebHistory } from 'vue-router'
 import Home from '../views/Home.vue'
 import About from '../views/About.vue'
 import Distro from '../views/Distro.vue'
+import { updatePageMeta } from '../config/meta.js'
 
 const routes = [
   {
     path: '/',
     name: 'Home',
-    component: Home
+    component: Home,
+    meta: { pageKey: 'home' }
   },
   {
     path: '/about',
     name: 'About',
-    component: About
+    component: About,
+    meta: { pageKey: 'about' }
   },
   {
     path: '/distro',
     name: 'Distro',
-    component: Distro
+    component: Distro,
+    meta: { pageKey: 'distro' }
   }
 ]
 
 const router = createRouter({
   history: createWebHistory(),
   routes
+})
+
+// 全局路由守卫 - 更新页面头部信息
+router.beforeEach((to, from, next) => {
+  const pageKey = to.meta.pageKey
+  if (pageKey) {
+    // 延迟执行，确保 DOM 已准备好
+    setTimeout(() => {
+      updatePageMeta(pageKey)
+    }, 0)
+  }
+  next()
 })
 
 export default router

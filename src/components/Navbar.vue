@@ -1,11 +1,24 @@
 <template>
-  <nav class="navbar navbar-light bg-light">
-    <div class="container">
+  <nav class="navbar navbar-expand-lg bg-body-tertiary">
+    <div class="container-fluid">
       <router-link class="navbar-brand" to="/" active-class="active">{{ siteTitle }}</router-link>
-      <div>
-        <router-link to="/distro" class="text-dark me-3" active-class="active">发行版配置</router-link>
-        <a href="//apps.flatpak.cn" target="_blank" class="text-dark me-3">浏览应用<i class="bi bi-arrow-up-right"></i></a>
-        <router-link to="/about" class="text-dark" active-class="active">关于</router-link>
+      
+      <!-- 移动端始终显示浏览应用按钮 -->
+      <a href="//apps.flatpak.cn" target="_blank" class="btn btn-outline-primary d-lg-none">浏览应用<i class="bi bi-arrow-up-right"></i></a>
+      
+      <!-- 桌面端完整导航 -->
+      <div class="collapse navbar-collapse d-none d-lg-block">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+          <li class="nav-item">
+            <router-link to="/distro" class="text-dark me-3" active-class="active">发行版配置</router-link>
+          </li>
+          <li class="nav-item">
+            <router-link to="/about" class="text-dark" active-class="active">关于</router-link>
+          </li>
+        </ul>
+        <div class="d-flex">
+          <a href="//apps.flatpak.cn" target="_blank" class="btn btn-outline-success">浏览应用<i class="bi bi-arrow-up-right"></i></a>
+        </div>
       </div>
     </div>
   </nav>
@@ -30,9 +43,15 @@ export default {
   font-size: 1.5rem;
 }
 
-/* 激活的导航项样式 */
+.navbar .nav-item a {
+  color: #000;
+  text-decoration: none!important;
+  margin-right: 1rem;
+}
+
 .router-link-active, .active {
   color: #007bff !important;
   font-weight: bold;
+  text-decoration: none !important;
 }
 </style>
