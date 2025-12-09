@@ -19,4 +19,7 @@ export default {
 
 <style>
 /* 全局样式 */
+  .home, .distro, .about {
+    min-height: calc(100vh - 256px); /* 减去导航栏和页脚的高度 */
+  }
 </style>
