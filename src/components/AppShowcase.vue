@@ -35,7 +35,7 @@ export default {
         // 根据包名生成图标URL
         icon: `${CDN_BASE_URL}/${app.packageName}/icons/${app.packageName}.png`,
         // 根据包名生成详情页链接
-        link: `//hub.flatpak.cn/detail/${app.packageName}`
+        link: `//apps.flatpak.cn/detail/${app.packageName}`
       }));
     }
   },
