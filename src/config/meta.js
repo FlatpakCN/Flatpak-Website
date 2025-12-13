@@ -1,29 +1,29 @@
 // 页面头部配置
 export const pageMeta = {
   home: {
-    title: 'FlatpakCN - Linux 应用 - 扁平包',
-    description: 'FlatpakCN 提供全面的 Linux Flatpak 应用安装指南，支持主流发行版如 Ubuntu、Fedora、Arch、Debian 等。轻松获取和管理 Linux 应用程序。',
+    title: 'FlatpakCN - Linux 应用的未来 - 扁平包',
+    description: '无需再为各种 Linux 发行版应用而烦恼。Linux 独立应用程序时代已经到来！',
     keywords: 'Flatpak,Linux,应用,扁平包,Ubuntu,Fedora,Arch,Debian,应用安装,Linux发行版',
-    ogTitle: 'FlatpakCN - Linux 应用 - 扁平包',
-    ogDescription: 'FlatpakCN 提供全面的 Linux Flatpak 应用安装指南，支持主流发行版如 Ubuntu、Fedora、Arch、Debian 等。轻松获取和管理 Linux 应用程序。',
+    ogTitle: 'FlatpakCN - Linux 应用的未来 - 扁平包',
+    ogDescription: 'Flatpak——应用分发的未来',
     ogUrl: 'https://flatpak.cn/',
     ogType: 'website'
   },
   about: {
     title: '关于我们 - FlatpakCN',
-    description: '了解 FlatpakCN。我们致力于为 Linux 用户提供最便捷的 Flatpak 应用安装体验。',
+    description: '了解 FlatpakCN。',
     keywords: 'FlatpakCN,关于,项目介绍,Linux应用,扁平包,开源项目',
     ogTitle: '关于我们 - FlatpakCN',
-    ogDescription: '了解 FlatpakCN。我们致力于为 Linux 用户提供最便捷的 Flatpak 应用安装体验。',
+    ogDescription: 'Flatpak——应用分发的未来',
     ogUrl: 'https://flatpak.cn/about',
     ogType: 'website'
   },
   distro: {
     title: '发行版配置指南 - FlatpakCN',
-    description: '详细的 Linux 发行版 Flatpak 安装配置指南，涵盖 Ubuntu、Fedora、Arch、Debian 等 36+ 主流发行版的安装步骤和注意事项。',
+    description: 'Linux 发行版 Flatpak 安装配置指南。',
     keywords: 'Flatpak安装,Linux发行版,Ubuntu,Fedora,Arch,Debian,配置指南,安装教程',
     ogTitle: '发行版配置指南 - FlatpakCN',
-    ogDescription: '详细的 Linux 发行版 Flatpak 安装配置指南，涵盖 Ubuntu、Fedora、Arch、Debian 等 36+ 主流发行版的安装步骤和注意事项。',
+    ogDescription: 'Flatpak——应用分发的未来',
     ogUrl: 'https://flatpak.cn/distro',
     ogType: 'website'
   }
