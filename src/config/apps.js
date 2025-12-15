@@ -88,8 +88,8 @@ export const siteConfig = {
   beian: {
     icp: '皖ICP备2023011518号-5',
     icpLink: 'https://beian.miit.gov.cn',
-    gongan: '苏公网安备#号',
-    gonganLink: '#',
+    gongan: '苏公网安备32050802012462号',
+    gonganLink: 'https://beian.mps.gov.cn/#/query/webSearch?code=32050802012462',
     gonganIcon: '@/assets/gongan/ga.webp'
   }
 };
