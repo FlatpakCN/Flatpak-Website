@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import Home from '../views/Home.vue'
 import About from '../views/About.vue'
 import Distro from '../views/Distro.vue'
+import Developer from '../views/Developer.vue'
 import { updatePageMeta } from '../config/meta.js'
 
 const routes = [
@@ -22,6 +23,12 @@ const routes = [
     name: 'Distro',
     component: Distro,
     meta: { pageKey: 'distro' }
+  },
+  {
+    path: '/developer',
+    name: 'Developer',
+    component: Developer,
+    meta: { pageKey: 'developer' }
   }
 ]
 

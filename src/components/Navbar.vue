@@ -10,6 +10,9 @@
       <div class="collapse navbar-collapse d-none d-lg-block">
         <ul class="navbar-nav me-auto mb-2 mb-lg-0">
           <li class="nav-item">
+            <router-link to="/developer" class="text-dark me-3" active-class="active">开发者指南</router-link>
+          </li>
+          <li class="nav-item">
             <router-link to="/distro" class="text-dark me-3" active-class="active">发行版配置</router-link>
           </li>
           <li class="nav-item">

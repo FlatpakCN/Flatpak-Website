@@ -26,6 +26,15 @@ export const pageMeta = {
     ogDescription: 'Flatpak——应用分发的未来',
     ogUrl: 'https://flatpak.cn/distro',
     ogType: 'website'
+  },
+  developer: {
+    title: '开发者指南 - FlatpakCN',
+    description: 'Flatpak 应用开发指南，教您如何创建、打包和发布 Flatpak 应用。',
+    keywords: 'Flatpak开发,开发者指南,应用打包,flatpak-builder,Manifest,SDK,运行时',
+    ogTitle: '开发者指南 - FlatpakCN',
+    ogDescription: 'Flatpak——应用分发的未来',
+    ogUrl: 'https://flatpak.cn/developer',
+    ogType: 'website'
   }
 }
 
