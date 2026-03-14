@@ -11,6 +11,7 @@
           <ul class="list-unstyled">
             <li><router-link to="/" class="text-white text-decoration-none">首页</router-link></li>
             <li><router-link to="/distro" class="text-white text-decoration-none">发行版配置</router-link></li>
+            <li><router-link to="/docs" class="text-white text-decoration-none">官方文档</router-link></li>
             <li><a href="//apps.flatpak.cn" target="_blank" class="text-white text-decoration-none">浏览应用 <i class="bi bi-arrow-up-right"></i></a></li>
             <li><router-link to="/faq" class="text-white text-decoration-none">常见问题</router-link></li>
             <li><router-link to="/presentations" class="text-white text-decoration-none">演示文稿</router-link></li>
