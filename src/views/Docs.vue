@@ -56,6 +56,12 @@
                     <a class="nav-link" href="#contributing">贡献指南</a>
                   </li>
                   <li class="nav-item mb-1">
+                    <a class="nav-link" href="#best-practices">最佳实践</a>
+                  </li>
+                  <li class="nav-item mb-1">
+                    <a class="nav-link" href="#common-mistakes">常见误区</a>
+                  </li>
+                  <li class="nav-item mb-1">
                     <a class="nav-link" href="#troubleshooting">问题排查</a>
                   </li>
                 </ul>
@@ -416,6 +422,89 @@ flatpak run --devel --command=gdb org.mozilla.Firefox</code></pre>
                 <li>帮助用户：在社区论坛、聊天群组回答其他用户的问题</li>
               </ol>
               <p>更多贡献指南请参考官方的 <a href="https://github.com/flatpak/flatpak/blob/main/CONTRIBUTING.md" target="_blank" class="text-decoration-none">CONTRIBUTING.md</a> 文件。</p>
+            </div>
+
+            <div id="best-practices" class="mb-5">
+              <h3>最佳实践</h3>
+              
+              <h5 class="mt-3">用户使用最佳实践</h5>
+              <ul>
+                <li>优先从官方仓库（如Flathub）安装应用，避免安装来源不明的Flatpak包</li>
+                <li>定期运行 <code>flatpak update</code> 更新应用和运行时，保持安全</li>
+                <li>定期运行 <code>flatpak uninstall --unused</code> 清理未使用的运行时，释放磁盘空间</li>
+                <li>使用Flatseal图形工具管理应用权限，避免过度授权</li>
+                <li>对于不需要网络的应用，可以禁用网络权限提升安全性</li>
+              </ul>
+
+              <h5 class="mt-3">应用打包最佳实践</h5>
+              <ul>
+                <li>使用反向域名格式作为应用ID，如 <code>org.yourname.AppName</code></li>
+                <li>尽量使用官方提供的运行时，避免打包不必要的依赖</li>
+                <li>最小化应用权限，只申请必要的权限，遵循最小权限原则</li>
+                <li>使用Portals接口访问系统资源，而不是直接授予文件系统权限</li>
+                <li>在Manifest中添加合适的cleanup规则，删除构建过程中产生的多余文件</li>
+                <li>提供AppStream元数据，包含应用描述、截图、更新日志等信息</li>
+                <li>对应用进行沙箱测试，确保在默认权限下可以正常运行</li>
+              </ul>
+
+              <h5 class="mt-3">安全最佳实践</h5>
+              <ul>
+                <li>避免授予应用 <code>--filesystem=host</code> 权限，除非绝对必要</li>
+                <li>不要以root身份运行Flatpak应用</li>
+                <li>定期审查应用权限，移除不再需要的权限</li>
+                <li>对于敏感应用，可以使用 <code>flatpak run --sandbox</code> 启动完全隔离的沙箱环境</li>
+                <li>使用官方签名的运行时和应用，避免使用未签名的自定义仓库</li>
+              </ul>
+            </div>
+
+            <div id="common-mistakes" class="mb-5">
+              <h3>常见误区</h3>
+              
+              <h5 class="mt-3">用户常见误解</h5>
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <div class="card h-100 border-warning">
+                    <div class="card-body">
+                      <h6 class="card-title fw-bold text-warning">❌ 误区：Flatpak 应用占用空间比原生包大很多</h6>
+                      <p class="card-text small">Flatpak 使用 deduplication 技术，相同的运行时和库文件只会存储一份。当安装多个应用时，实际占用空间远小于单个应用安装包的总和。</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="card h-100 border-warning">
+                    <div class="card-body">
+                      <h6 class="card-title fw-bold text-warning">❌ 误区：Flatpak 应用运行速度比原生应用慢</h6>
+                      <p class="card-text small">Flatpak 应用直接运行在主机内核上，几乎没有性能损耗。大多数情况下，Flatpak 应用的运行速度和原生应用没有区别。</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="card h-100 border-warning">
+                    <div class="card-body">
+                      <h6 class="card-title fw-bold text-warning">❌ 误区：Flatpak 应用都是沙箱化的，所以绝对安全</h6>
+                      <p class="card-text small">沙箱可以提升安全性，但不是绝对的。仍然需要注意应用权限的授予，避免给不可信的应用授予过高的权限。</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="card h-100 border-warning">
+                    <div class="card-body">
+                      <h6 class="card-title fw-bold text-warning">❌ 误区：Flatpak 只能用于桌面应用</h6>
+                      <p class="card-text small">虽然 Flatpak 主要面向桌面应用，但也可以用于打包命令行工具和服务端应用，只是这不是它的主要设计目标。</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <h5 class="mt-4">开发者常见错误</h5>
+              <ul>
+                <li><strong>过度申请权限：</strong>为了方便直接授予host文件系统权限，而不是使用Portals接口</li>
+                <li><strong>打包冗余依赖：</strong>在应用中打包运行时已经提供的库，导致安装包体积变大</li>
+                <li><strong>使用绝对路径：</strong>在应用中硬编码绝对路径，导致在沙箱环境中无法正常运行</li>
+                <li><strong>忽略AppStream元数据：</strong>没有提供完整的应用信息，导致应用在软件中心中展示不完整</li>
+                <li><strong>不处理高DPI：</strong>应用没有适配高DPI显示，在高分屏上显示模糊</li>
+                <li><strong>使用系统主题：</strong>强制使用系统主题，导致在没有对应主题的环境中显示异常</li>
+              </ul>
             </div>
 
             <div id="troubleshooting" class="mb-5">
