@@ -41,6 +41,21 @@
                     <a class="nav-link" href="#command-reference">命令参考</a>
                   </li>
                   <li class="nav-item mb-1">
+                    <a class="nav-link" href="#manifest-reference">Manifest 参考</a>
+                  </li>
+                  <li class="nav-item mb-1">
+                    <a class="nav-link" href="#permission-reference">权限参考</a>
+                  </li>
+                  <li class="nav-item mb-1">
+                    <a class="nav-link" href="#user-advanced">用户进阶指南</a>
+                  </li>
+                  <li class="nav-item mb-1">
+                    <a class="nav-link" href="#developer-advanced">开发者进阶指南</a>
+                  </li>
+                  <li class="nav-item mb-1">
+                    <a class="nav-link" href="#contributing">贡献指南</a>
+                  </li>
+                  <li class="nav-item mb-1">
                     <a class="nav-link" href="#troubleshooting">问题排查</a>
                   </li>
                 </ul>
@@ -242,6 +257,165 @@
                   </tbody>
                 </table>
               </div>
+            </div>
+
+            <div id="manifest-reference" class="mb-5">
+              <h3>Manifest 参考</h3>
+              <p>Manifest 是 Flatpak 应用的构建配置文件，支持 JSON 和 YAML 两种格式，核心字段包括：</p>
+              <div class="table-responsive">
+                <table class="table table-bordered table-striped">
+                  <thead>
+                    <tr>
+                      <th>字段</th>
+                      <th>说明</th>
+                      <th>示例</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><code>id</code></td>
+                      <td>应用唯一标识符，反向域名格式</td>
+                      <td><code>org.mozilla.Firefox</code></td>
+                    </tr>
+                    <tr>
+                      <td><code>runtime</code></td>
+                      <td>应用依赖的运行时</td>
+                      <td><code>org.freedesktop.Platform</code></td>
+                    </tr>
+                    <tr>
+                      <td><code>runtime-version</code></td>
+                      <td>运行时版本</td>
+                      <td><code>23.08</code></td>
+                    </tr>
+                    <tr>
+                      <td><code>sdk</code></td>
+                      <td>构建使用的 SDK</td>
+                      <td><code>org.freedesktop.Sdk</code></td>
+                    </tr>
+                    <tr>
+                      <td><code>command</code></td>
+                      <td>应用启动命令</td>
+                      <td><code>firefox</code></td>
+                    </tr>
+                    <tr>
+                      <td><code>finish-args</code></td>
+                      <td>应用的权限配置</td>
+                      <td><code>--socket=x11</code></td>
+                    </tr>
+                    <tr>
+                      <td><code>modules</code></td>
+                      <td>应用和依赖的构建模块列表</td>
+                      <td>包含 sources、build-commands 等子字段</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div id="permission-reference" class="mb-5">
+              <h3>权限参考</h3>
+              <p>Flatpak 应用的权限通过 finish-args 配置，常用权限包括：</p>
+              <h5 class="mt-3">文件系统权限</h5>
+              <ul>
+                <li><code>--filesystem=home</code>：访问用户家目录</li>
+                <li><code>--filesystem=/path</code>：访问指定路径</li>
+                <li><code>--filesystem=host</code>：访问整个主机文件系统</li>
+                <li><code>--filesystem=xdg-download</code>：访问下载目录</li>
+                <li><code>--filesystem=xdg-documents</code>：访问文档目录</li>
+              </ul>
+              <h5 class="mt-3">套接字权限</h5>
+              <ul>
+                <li><code>--socket=x11</code>：X11 显示服务</li>
+                <li><code>--socket=wayland</code>：Wayland 显示服务</li>
+                <li><code>--socket=pulseaudio</code>：音频服务</li>
+                <li><code>--socket=session-bus</code>：会话 D-Bus</li>
+                <li><code>--socket=system-bus</code>：系统 D-Bus</li>
+                <li><code>--socket=cups</code>：打印服务</li>
+              </ul>
+              <h5 class="mt-3">设备权限</h5>
+              <ul>
+                <li><code>--device=dri</code>：GPU 渲染设备</li>
+                <li><code>--device=all</code>：所有设备访问权限</li>
+                <li><code>--device=input</code>：输入设备</li>
+              </ul>
+              <h5 class="mt-3">特性权限</h5>
+              <ul>
+                <li><code>--talk-name=org.freedesktop.Notifications</code>：发送通知</li>
+                <li><code>--talk-name=org.gnome.Shell.Screenshot</code>：截屏权限</li>
+                <li><code>--own-name=org.mpris.MediaPlayer2.*</code>：注册 MPRIS 媒体控制接口</li>
+              </ul>
+            </div>
+
+            <div id="user-advanced" class="mb-5">
+              <h3>用户进阶指南</h3>
+              <h5 class="mt-3">覆盖应用权限</h5>
+              <p>使用 <code>flatpak override</code> 命令可以全局或针对单个应用覆盖默认权限：</p>
+              <pre class="bg-light p-2 rounded"><code># 给 Firefox 授予访问下载目录的权限
+flatpak override --filesystem=xdg-download org.mozilla.Firefox
+
+# 全局禁用所有应用的网络访问
+flatpak override --unshare=network
+
+# 重置应用的自定义权限
+flatpak override --reset org.mozilla.Firefox</code></pre>
+              <h5 class="mt-3">管理仓库</h5>
+              <pre class="bg-light p-2 rounded"><code># 添加 Flathub 仓库
+flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+
+# 列出所有仓库
+flatpak remote-list
+
+# 删除仓库
+flatpak remote-delete flathub
+
+# 禁用仓库
+flatpak remote-modify --disable flathub</code></pre>
+              <h5 class="mt-3">应用版本管理</h5>
+              <pre class="bg-light p-2 rounded"><code># 查看应用的可用版本
+flatpak remote-info --log flathub org.mozilla.Firefox
+
+# 安装指定版本的应用
+flatpak update --commit=&lt;commit-hash&gt; org.mozilla.Firefox
+
+# 锁定应用版本，禁止自动更新
+flatpak mask org.mozilla.Firefox
+
+# 解锁应用版本
+flatpak mask --remove org.mozilla.Firefox</code></pre>
+            </div>
+
+            <div id="developer-advanced" class="mb-5">
+              <h3>开发者进阶指南</h3>
+              <h5 class="mt-3">调试应用</h5>
+              <pre class="bg-light p-2 rounded"><code># 运行应用并输出调试信息
+flatpak run --devel --command=bash org.mozilla.Firefox
+
+# 安装 SDK 扩展用于调试
+flatpak install org.freedesktop.Sdk.Debug
+
+# 使用 gdb 调试应用
+flatpak run --devel --command=gdb org.mozilla.Firefox</code></pre>
+              <h5 class="mt-3">构建优化</h5>
+              <ul>
+                <li>使用 <code>ccache</code> 加速重复构建：添加 <code>--ccache</code> 参数到 flatpak-builder 命令</li>
+                <li>并行构建：设置 <code>MAKEFLAGS=-j$(nproc)</code> 环境变量</li>
+                <li>避免打包不必要的文件：使用 <code>cleanup</code> 字段删除构建产物中的多余文件</li>
+              </ul>
+              <h5 class="mt-3">应用更新</h5>
+              <p>使用 Flathub 的自动更新机制，当上游应用发布新版本时，Flathub 会自动检测并构建新版本的 Flatpak 包。</p>
+            </div>
+
+            <div id="contributing" class="mb-5">
+              <h3>贡献指南</h3>
+              <p>你可以通过多种方式为 Flatpak 生态做贡献：</p>
+              <ol>
+                <li>为 Flathub 打包新应用：按照 Flathub 的提交指南提交应用 Manifest</li>
+                <li>参与 Flatpak 开发：贡献代码到 <a href="https://github.com/flatpak/flatpak" target="_blank" class="text-decoration-none">Flatpak 主仓库</a></li>
+                <li>改进文档：翻译或完善官方文档和中文文档</li>
+                <li>报告 Bug：在对应仓库提交 Issue，提供详细的复现步骤</li>
+                <li>帮助用户：在社区论坛、聊天群组回答其他用户的问题</li>
+              </ol>
+              <p>更多贡献指南请参考官方的 <a href="https://github.com/flatpak/flatpak/blob/main/CONTRIBUTING.md" target="_blank" class="text-decoration-none">CONTRIBUTING.md</a> 文件。</p>
             </div>
 
             <div id="troubleshooting" class="mb-5">
