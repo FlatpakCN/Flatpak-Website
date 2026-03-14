@@ -62,6 +62,12 @@
                     <a class="nav-link" href="#common-mistakes">常见误区</a>
                   </li>
                   <li class="nav-item mb-1">
+                    <a class="nav-link" href="#glossary">术语表</a>
+                  </li>
+                  <li class="nav-item mb-1">
+                    <a class="nav-link" href="#distro-guide">发行版集成指南</a>
+                  </li>
+                  <li class="nav-item mb-1">
                     <a class="nav-link" href="#troubleshooting">问题排查</a>
                   </li>
                 </ul>
@@ -505,6 +511,132 @@ flatpak run --devel --command=gdb org.mozilla.Firefox</code></pre>
                 <li><strong>不处理高DPI：</strong>应用没有适配高DPI显示，在高分屏上显示模糊</li>
                 <li><strong>使用系统主题：</strong>强制使用系统主题，导致在没有对应主题的环境中显示异常</li>
               </ul>
+            </div>
+
+            <div id="glossary" class="mb-5">
+              <h3>术语表</h3>
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <div class="card h-100">
+                    <div class="card-body">
+                      <h6 class="card-title fw-bold">App ID</h6>
+                      <p class="card-text small">应用的唯一标识符，使用反向域名格式，如 <code>org.mozilla.Firefox</code>。</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="card h-100">
+                    <div class="card-body">
+                      <h6 class="card-title fw-bold">Runtime (运行时)</h6>
+                      <p class="card-text small">包含通用库和依赖的集合，多个应用可以共享同一个运行时。</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="card h-100">
+                    <div class="card-body">
+                      <h6 class="card-title fw-bold">SDK</h6>
+                      <p class="card-text small">软件开发包，包含运行时和开发工具，用于构建Flatpak应用。</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="card h-100">
+                    <div class="card-body">
+                      <h6 class="card-title fw-bold">Manifest</h6>
+                      <p class="card-text small">应用的构建配置文件，描述应用的源、依赖、构建步骤和权限等。</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="card h-100">
+                    <div class="card-body">
+                      <h6 class="card-title fw-bold">Sandbox (沙箱)</h6>
+                      <p class="card-text small">应用运行的隔离环境，限制应用对系统资源的访问。</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="card h-100">
+                    <div class="card-body">
+                      <h6 class="card-title fw-bold">Portals</h6>
+                      <p class="card-text small">安全API接口，允许沙箱内的应用在用户授权下访问系统资源。</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="card h-100">
+                    <div class="card-body">
+                      <h6 class="card-title fw-bold">Flatpak Remote (仓库)</h6>
+                      <p class="card-text small">用于存储和分发Flatpak应用和运行时的服务器。</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="card h-100">
+                    <div class="card-body">
+                      <h6 class="card-title fw-bold">Flathub</h6>
+                      <p class="card-text small">最大的公共Flatpak应用仓库，包含数千个应用。</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="card h-100">
+                    <div class="card-body">
+                      <h6 class="card-title fw-bold">OSTree</h6>
+                      <p class="card-text small">用于操作系统和应用分发的版本控制文件系统，是Flatpak的底层技术之一。</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="card h-100">
+                    <div class="card-body">
+                      <h6 class="card-title fw-bold">Bubblewrap</h6>
+                      <p class="card-text small">用于创建沙箱环境的底层工具，Flatpak使用它来实现进程隔离。</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div id="distro-guide" class="mb-5">
+              <h3>发行版集成指南</h3>
+              <p class="lead">如果您是Linux发行版维护者，可以参考以下步骤在您的发行版中集成Flatpak支持：</p>
+              
+              <h5 class="mt-3">1. 打包Flatpak</h5>
+              <ul>
+                <li>确保打包最新稳定版本的Flatpak，包含bubblewrap、ostree、libseccomp等依赖</li>
+                <li>启用systemd支持（可选但推荐）</li>
+                <li>配置正确的文件权限和安装路径</li>
+                <li>启用bash/zsh/fish命令补全</li>
+              </ul>
+
+              <h5 class="mt-3">2. 默认配置</h5>
+              <ul>
+                <li>默认添加Flathub仓库（根据发行版政策可选）</li>
+                <li>配置系统级和用户级的Flatpak安装路径</li>
+                <li>启用PAM模块来设置XDG_DATA_DIRS等环境变量</li>
+                <li>配置polkit规则允许普通用户安装和管理Flatpak应用</li>
+              </ul>
+
+              <h5 class="mt-3">3. 桌面集成</h5>
+              <ul>
+                <li>确保桌面环境的软件中心支持Flatpak（如GNOME Software、KDE Discover）</li>
+                <li>默认安装Flatseal图形权限管理工具（可选）</li>
+                <li>在系统更新管理器中集成Flatpak应用更新</li>
+                <li>配置桌面环境自动启动Flatpak的portal服务</li>
+              </ul>
+
+              <h5 class="mt-3">4. 文档支持</h5>
+              <ul>
+                <li>在发行版文档中添加Flatpak使用教程</li>
+                <li>提供常见问题的解决方案</li>
+                <li>建立和Flatpak上游的沟通渠道，及时反馈发行版特定问题</li>
+              </ul>
+
+              <div class="alert alert-info mt-4">
+                官方维护了各发行版的集成指南，详情请参考 <a href="https://docs.flatpak.org/en/latest/distribution-integration.html" target="_blank" class="alert-link">官方发行版集成文档</a>。
+              </div>
             </div>
 
             <div id="troubleshooting" class="mb-5">
