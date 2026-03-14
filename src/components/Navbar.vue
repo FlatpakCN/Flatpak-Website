@@ -25,6 +25,9 @@
             <router-link to="/blog" class="text-dark me-3" active-class="active">博客文章</router-link>
           </li>
           <li class="nav-item">
+            <router-link to="/press" class="text-dark me-3" active-class="active">媒体信息</router-link>
+          </li>
+          <li class="nav-item">
             <router-link to="/about" class="text-dark" active-class="active">关于</router-link>
           </li>
         </ul>
