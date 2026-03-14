@@ -16,6 +16,9 @@
             <router-link to="/distro" class="text-dark me-3" active-class="active">发行版配置</router-link>
           </li>
           <li class="nav-item">
+            <router-link to="/faq" class="text-dark me-3" active-class="active">常见问题</router-link>
+          </li>
+          <li class="nav-item">
             <router-link to="/about" class="text-dark" active-class="active">关于</router-link>
           </li>
         </ul>

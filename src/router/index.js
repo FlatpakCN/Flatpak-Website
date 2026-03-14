@@ -29,6 +29,12 @@ const routes = [
     name: 'Developer',
     component: Developer,
     meta: { pageKey: 'developer' }
+  },
+  {
+    path: '/faq',
+    name: 'Faq',
+    component: () => import('../views/Faq.vue'),
+    meta: { pageKey: 'faq' }
   }
 ]
 
