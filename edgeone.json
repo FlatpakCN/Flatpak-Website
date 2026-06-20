@@ -1,4 +1,10 @@
 {
+  "outputDirectory": "dist",
+  "routes": {
+    "/*": {
+      "serve": "/index.html"
+    }
+  },
   "headers": [
     {
       "source": "/assets/*",
