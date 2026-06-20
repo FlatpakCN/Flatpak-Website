@@ -1,16 +1,27 @@
 {
   "rewrites": [
     {
-      "source": "/*",
-      "destination": "/index.html"
+      "source": "/assets/*",
+      "destination": "/assets/:splat"
     },
     {
       "source": "/favicon.svg",
       "destination": "/favicon.svg"
     },
     {
+      "source": "/*",
+      "destination": "/index.html"
+    }
+  ],
+  "headers": [
+    {
       "source": "/assets/*",
-      "destination": "/assets/:splat"
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "max-age=31536000"
+        }
+      ]
     }
   ]
 }
