@@ -1,22 +1,16 @@
 {
-  "outputDirectory": "dist",
-  "buildCommand": "npm run build",
-  "installCommand": "npm install",
-  "nodeVersion": "22.11.0",
-  "routes": {
-    "/*": {
-      "serve": "/index.html"
-    }
-  },
-  "headers": [
+  "rewrites": [
+    {
+      "source": "/*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/favicon.svg",
+      "destination": "/favicon.svg"
+    },
     {
       "source": "/assets/*",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "max-age=31536000"
-        }
-      ]
+      "destination": "/assets/:splat"
     }
   ]
 }
