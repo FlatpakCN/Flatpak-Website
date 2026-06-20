@@ -12,13 +12,13 @@
           </div>
           <div class="col-md-4 text-md-end mt-4 mt-md-0">
             <button class="btn btn-primary btn-lg mb-2" @click="goToDistro">立即配置</button>
-            <p class="small">已完成配置？前往<a href="//apps.flatpak.cn" target="_blank">Flathub</a>安装应用。</p>
+            <p class="small">已完成配置？前往<a href="//apps.flatpak.cn" target="_blank">浏览Apps</a>安装应用。</p>
           </div>
         </div>
       </div>
     </section>
     
-    <!-- 特性介绍区域（修复版） -->
+    <!-- 特性介绍区域 -->
     <section class="feature-section py-5">
       <div class="container">
         <div class="row">
@@ -29,7 +29,7 @@
         </div>
         
         <!-- 栅格行：移动端1列，平板/桌面2列，间距优化 -->
-        <div class="row g-4 g-md-5"> <!-- g-4=移动端间距，g-md-5=平板以上间距 -->
+        <div class="row g-4 g-md-5">
           <!-- 左侧特性 -->
           <div class="col-12 col-md-6">
             <h5 class="fw-bold mt-4">一次构建，适配所有发行版</h5>
@@ -39,10 +39,10 @@
             <p>在与用户环境完全相同的环境中开发和测试应用。</p>
 
             <h5 class="fw-bold mt-4">简易的构建工具</h5>
-            <p>Flatpak 构建工具简单易用，并配有完整的<a href="#">文档说明</a>。</p>
+            <p>Flatpak 构建工具简单易用，并配有完整的文档说明。</p>
 
             <h5 class="fw-bold mt-4">便捷的分发方式</h5>
-            <p>通过<a href="#">Flathub</a>，让您的应用触达日益增长的 Flatpak 用户群体。</p>
+            <p>通过 Flathub，让您的应用触达日益增长的 Flatpak 用户群体。</p>
           </div>
 
           <!-- 右侧特性 -->
@@ -63,8 +63,7 @@
 
         <!-- 按钮区域 -->
         <div class="feature-buttons mt-4">
-          <button class="btn btn-primary me-2">5 分钟快速入门</button>
-          <button class="btn btn-outline-primary">开发者指南</button>
+          <a href="https://docs.flatpak.org/" target="_blank" class="btn btn-outline-primary">开发者指南 <i class="bi bi-arrow-up-right"></i></a>
         </div>
       </div>
     </section>
@@ -74,56 +73,6 @@
       <div class="container text-center">
         <h3 class="mb-4">Flatpak 目前支持 <span class="text-primary fw-bold">37+</span> 个 Linux 发行版</h3>
         <p class="mb-4">查看 <a href="/distro" class="text-decoration-none">完整支持列表</a>，找到你的发行版的配置教程。</p>
-      </div>
-    </section>
-
-    <!-- 用户评价 -->
-    <section class="py-5">
-      <div class="container">
-        <div class="text-center mb-5">
-          <h2>大家对 Flatpak 的评价</h2>
-        </div>
-        <div class="row g-4">
-          <div class="col-md-6 col-lg-4">
-            <div class="card h-100 shadow-sm">
-              <div class="card-body">
-                <p class="card-text">
-                  将 Flatpak 技术引入 Debian，使我们能够在可预测的环境中运行应用，使用最合适的库栈，而不会影响基础操作系统的稳定性和灵活性。
-                </p>
-                <div class="mt-3">
-                  <p class="fw-bold mb-0">Simon McVittie</p>
-                  <p class="text-muted small">Collabora 高级软件工程师</p>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="col-md-6 col-lg-4">
-            <div class="card h-100 shadow-sm">
-              <div class="card-body">
-                <p class="card-text">
-                  在 Endless，我们很自豪能成为这一运动的一部分，并已经完全接受了 Flatpak，我们已经将所有应用都转换为 Flatpak 格式用于即将发布的版本，并将继续构建新的 Flatpak 应用。
-                </p>
-                <div class="mt-3">
-                  <p class="fw-bold mb-0">Jonathan Blandford</p>
-                  <p class="text-muted small">Endless 软件工程副总裁</p>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="col-md-6 col-lg-4">
-            <div class="card h-100 shadow-sm">
-              <div class="card-body">
-                <p class="card-text">
-                  Fedora Workstation 团队对 Flatpak 及其为简化 Linux 桌面开发带来的前景感到非常兴奋。我们计划继续支持这项工作。
-                </p>
-                <div class="mt-3">
-                  <p class="fw-bold mb-0">Christian F.K. Schaller</p>
-                  <p class="text-muted small">Red Hat 高级经理</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
       </div>
     </section>
 
@@ -147,4 +96,3 @@ export default {
   }
 }
 </script>
-

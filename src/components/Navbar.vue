@@ -10,25 +10,7 @@
       <div class="collapse navbar-collapse d-none d-lg-block">
         <ul class="navbar-nav me-auto mb-2 mb-lg-0">
           <li class="nav-item">
-            <router-link to="/developer" class="text-dark me-3" active-class="active">开发者指南</router-link>
-          </li>
-          <li class="nav-item">
-            <router-link to="/docs" class="text-dark me-3" active-class="active">官方文档</router-link>
-          </li>
-          <li class="nav-item">
             <router-link to="/distro" class="text-dark me-3" active-class="active">发行版配置</router-link>
-          </li>
-          <li class="nav-item">
-            <router-link to="/faq" class="text-dark me-3" active-class="active">常见问题</router-link>
-          </li>
-          <li class="nav-item">
-            <router-link to="/presentations" class="text-dark me-3" active-class="active">演示文稿</router-link>
-          </li>
-          <li class="nav-item">
-            <router-link to="/blog" class="text-dark me-3" active-class="active">博客文章</router-link>
-          </li>
-          <li class="nav-item">
-            <router-link to="/press" class="text-dark me-3" active-class="active">媒体信息</router-link>
           </li>
           <li class="nav-item">
             <router-link to="/about" class="text-dark" active-class="active">关于</router-link>
