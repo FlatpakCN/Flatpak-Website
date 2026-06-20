@@ -14,7 +14,7 @@
         </div>
 
         <!-- 相关链接 -->
-        <div class="row">
+        <div class="row mb-5">
           <div class="col-12">
             <h3 class="mb-3">相关链接</h3>
             <div class="d-flex flex-wrap gap-3">
@@ -28,6 +28,14 @@
                 源代码 <i class="bi bi-arrow-up-right"></i>
               </a>
             </div>
+          </div>
+        </div>
+
+        <!-- 联系我们 -->
+        <div class="row">
+          <div class="col-12">
+            <h3 class="mb-3">联系我们</h3>
+            <p>如有问题或建议，欢迎通过邮箱联系我们：<a href="mailto:yan@zhiming.xyz">yan@zhiming.xyz</a></p>
           </div>
         </div>
       </div>
