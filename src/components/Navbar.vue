@@ -1,7 +1,7 @@
 <template>
   <nav class="navbar navbar-expand-lg navbar-transparent fixed-top">
     <div class="container-fluid">
-      <router-link class="navbar-brand" to="/" active-class="active">{{ siteTitle }}</router-link>
+      <router-link class="navbar-brand" to="/" active-class="active">Flatpak</router-link>
       
       <!-- 移动端导航切换按钮 -->
       <button class="navbar-toggler" :class="{ 'd-none': menuOpen }" type="button" @click="toggleMenu" aria-label="Toggle navigation">
@@ -12,13 +12,13 @@
       <div class="collapse navbar-collapse d-none d-lg-flex">
         <ul class="navbar-nav me-auto mb-2 mb-lg-0">
           <li class="nav-item">
-            <router-link to="/distro" class="nav-link" active-class="active">发行版配置</router-link>
+            <router-link to="/distro" class="nav-link" :class="{ active: isActive('/distro') }"><i class="bi bi-gear me-1"></i>发行版配置</router-link>
           </li>
           <li class="nav-item">
-            <router-link to="/docs" class="nav-link" active-class="active">文档</router-link>
+            <router-link to="/docs" class="nav-link" :class="{ active: isActive('/docs') }"><i class="bi bi-book me-1"></i>文档</router-link>
           </li>
           <li class="nav-item">
-            <router-link to="/about" class="nav-link" active-class="active">关于</router-link>
+            <router-link to="/about" class="nav-link" :class="{ active: isActive('/about') }"><i class="bi bi-info-circle me-1"></i>关于</router-link>
           </li>
         </ul>
         <div class="d-flex">
@@ -36,13 +36,13 @@
           <button class="sidebar-close" @click="closeMenu">&times;</button>
         </div>
         <div class="sidebar-body">
-          <router-link to="/distro" class="sidebar-link" active-class="active" @click="closeMenu">
+          <router-link to="/distro" class="sidebar-link" :class="{ active: isActive('/distro') }" @click="closeMenu">
             <i class="bi bi-gear me-2"></i>发行版配置
           </router-link>
-          <router-link to="/docs" class="sidebar-link" active-class="active" @click="closeMenu">
+          <router-link to="/docs" class="sidebar-link" :class="{ active: isActive('/docs') }" @click="closeMenu">
             <i class="bi bi-book me-2"></i>文档
           </router-link>
-          <router-link to="/about" class="sidebar-link" active-class="active" @click="closeMenu">
+          <router-link to="/about" class="sidebar-link" :class="{ active: isActive('/about') }" @click="closeMenu">
             <i class="bi bi-info-circle me-2"></i>关于
           </router-link>
           <div class="sidebar-divider"></div>
@@ -79,10 +79,16 @@ export default {
       closeMenu()
     })
 
+    // 手动路由匹配：当前路径以 target 开头即为激活
+    function isActive(target) {
+      return route.path.startsWith(target)
+    }
+
     return {
       menuOpen,
       toggleMenu,
-      closeMenu
+      closeMenu,
+      isActive
     }
   },
   computed: {
@@ -106,6 +112,14 @@ export default {
   font-size: 1.5rem;
   color: #fff !important;
   border-bottom: 2px solid transparent;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.navbar-logo {
+  height: 32px;
+  width: auto;
 }
 
 .navbar .nav-link {

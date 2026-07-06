@@ -19,7 +19,7 @@ const routes = [
     meta: { pageKey: 'about' }
   },
   {
-    path: '/distro',
+    path: '/distro/:distroName?',
     name: 'Distro',
     component: Distro,
     meta: { pageKey: 'distro' }

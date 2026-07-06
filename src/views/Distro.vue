@@ -75,6 +75,8 @@
 </template>
 
 <script>
+import { ref, computed, watch, onMounted } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import Banner from '../components/Banner.vue'
 import CodeBlock from '../components/CodeBlock.vue'
 import { distroConfigs, distroIconMap } from '@/config/apps.js'
@@ -85,50 +87,76 @@ export default {
     Banner,
     CodeBlock
   },
-  data() {
-    return {
-      selectedDistro: null,
-      distros: distroConfigs
+  setup() {
+    const route = useRoute()
+    const router = useRouter()
+    const selectedDistro = ref(null)
+    const distros = distroConfigs
+
+    // 从 URL 参数获取发行版名称，按名称不区分大小写匹配
+    function resolveDistro() {
+      const name = route.params.distroName
+      if (name) {
+        const found = distros.find(d => d.name.toLowerCase() === name.toLowerCase())
+        if (found) return found
+      }
+      return null
     }
-  },
-  computed: {
-    guideSegments() {
-      if (!this.selectedDistro) return []
-      const guide = this.selectedDistro.guide
+
+    const guideSegments = computed(() => {
+      if (!selectedDistro.value) return []
+      const guide = selectedDistro.value.guide
       const codeRegex = /<pre class="bg-light p-3"><code>([\s\S]*?)<\/code><\/pre>/g
       const segments = []
       let lastIndex = 0
       let match
 
       while ((match = codeRegex.exec(guide)) !== null) {
-        // 添加代码块前的文本
         if (match.index > lastIndex) {
           segments.push({ type: 'text', content: guide.slice(lastIndex, match.index) })
         }
-        // 添加代码块（将 <br> 转换为换行符）
         const code = match[1].replace(/<br\s*\/?>/gi, '\n')
         segments.push({ type: 'code', content: code })
         lastIndex = match.index + match[0].length
       }
 
-      // 添加剩余文本
       if (lastIndex < guide.length) {
         segments.push({ type: 'text', content: guide.slice(lastIndex) })
       }
 
       return segments
+    })
+
+    // 监听路由参数变化
+    watch(() => route.params.distroName, () => {
+      selectedDistro.value = resolveDistro()
+    })
+
+    onMounted(() => {
+      selectedDistro.value = resolveDistro()
+    })
+
+    function selectDistro(distro) {
+      const name = distro.name.toLowerCase()
+      if (route.params.distroName !== name) {
+        router.push({ name: 'Distro', params: { distroName: name } })
+      }
     }
-  },
-  methods: {
-    selectDistro(distro) {
-      this.selectedDistro = distro
-    },
-    getDistroIcon(name) {
+
+    function getDistroIcon(name) {
       const iconName = distroIconMap[name]
       if (iconName) {
         return new URL(`../assets/distro/${iconName}`, import.meta.url).href
       }
       return null
+    }
+
+    return {
+      selectedDistro,
+      distros,
+      guideSegments,
+      selectDistro,
+      getDistroIcon
     }
   }
 }
