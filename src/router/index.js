@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import Home from '../views/Home.vue'
 import About from '../views/About.vue'
 import Distro from '../views/Distro.vue'
+import Docs from '../views/Docs.vue'
 import { updatePageMeta } from '../config/meta.js'
 
 const routes = [
@@ -22,12 +23,21 @@ const routes = [
     name: 'Distro',
     component: Distro,
     meta: { pageKey: 'distro' }
+  },
+  {
+    path: '/docs/:docId?',
+    name: 'Docs',
+    component: Docs,
+    meta: { pageKey: 'docs' }
   }
 ]
 
 const router = createRouter({
   history: createWebHistory(),
-  routes
+  routes,
+  scrollBehavior() {
+    return { top: 0 }
+  }
 })
 
 // 全局路由守卫 - 更新页面头部信息

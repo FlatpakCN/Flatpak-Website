@@ -60,7 +60,10 @@
                 
                 <!-- 选定发行版的配置说明 -->
                 <div v-if="selectedDistro">
-                  <div v-html="selectedDistro.guide"></div>
+                  <template v-for="(seg, i) in guideSegments" :key="i">
+                    <div v-if="seg.type === 'text'" v-html="seg.content"></div>
+                    <CodeBlock v-else :code="seg.content" />
+                  </template>
                 </div>
               </div>
             </div>
@@ -73,17 +76,47 @@
 
 <script>
 import Banner from '../components/Banner.vue'
+import CodeBlock from '../components/CodeBlock.vue'
 import { distroConfigs, distroIconMap } from '@/config/apps.js'
 
 export default {
   name: 'Distro',
   components: {
-    Banner
+    Banner,
+    CodeBlock
   },
   data() {
     return {
       selectedDistro: null,
       distros: distroConfigs
+    }
+  },
+  computed: {
+    guideSegments() {
+      if (!this.selectedDistro) return []
+      const guide = this.selectedDistro.guide
+      const codeRegex = /<pre class="bg-light p-3"><code>([\s\S]*?)<\/code><\/pre>/g
+      const segments = []
+      let lastIndex = 0
+      let match
+
+      while ((match = codeRegex.exec(guide)) !== null) {
+        // 添加代码块前的文本
+        if (match.index > lastIndex) {
+          segments.push({ type: 'text', content: guide.slice(lastIndex, match.index) })
+        }
+        // 添加代码块（将 <br> 转换为换行符）
+        const code = match[1].replace(/<br\s*\/?>/gi, '\n')
+        segments.push({ type: 'code', content: code })
+        lastIndex = match.index + match[0].length
+      }
+
+      // 添加剩余文本
+      if (lastIndex < guide.length) {
+        segments.push({ type: 'text', content: guide.slice(lastIndex) })
+      }
+
+      return segments
     }
   },
   methods: {
@@ -102,10 +135,17 @@ export default {
 </script>
 
 <style scoped>
+/* 卡片边框与导航栏同色 */
+.card {
+  border-color: #00449e;
+}
+
 .card-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  background-color: #00449e !important;
+  color: #fff;
 }
 
 pre {
@@ -122,12 +162,13 @@ pre {
 .list-group-item {
   border: none;
   border-radius: 0.375rem !important;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.25rem;
+  padding: 0.4rem 0.75rem;
   transition: all 0.2s ease;
 }
 
 .card-body.scrollable {
-  max-height: 580px;
+  max-height: 420px;
   overflow-y: auto;
 }
 

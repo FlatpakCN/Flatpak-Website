@@ -39,7 +39,7 @@
             <p>在与用户环境完全相同的环境中开发和测试应用。</p>
 
             <h5 class="fw-bold mt-4">简易的构建工具</h5>
-            <p>Flatpak 构建工具简单易用，并配有完整的文档说明。</p>
+            <p>Flatpak 构建工具简单易用，并配有完整的<router-link to="/docs" class="text-decoration-none fw-medium">文档说明</router-link>。</p>
 
             <h5 class="fw-bold mt-4">便捷的分发方式</h5>
             <p>通过 Flathub，让您的应用触达日益增长的 Flatpak 用户群体。</p>
@@ -63,7 +63,7 @@
 
         <!-- 按钮区域 -->
         <div class="feature-buttons mt-4">
-          <a href="https://docs.flatpak.org/" target="_blank" class="btn btn-outline-primary">开发者指南 <i class="bi bi-arrow-up-right"></i></a>
+          <router-link to="/docs" class="btn btn-outline-primary">开发者指南 <i class="bi bi-arrow-up-right"></i></router-link>
         </div>
       </div>
     </section>
