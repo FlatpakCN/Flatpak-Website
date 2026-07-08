@@ -99,6 +99,9 @@ export default {
       if (name) {
         const found = distros.find(d => d.name.toLowerCase() === name.toLowerCase())
         if (found) return found
+        // 发行版不存在，跳转 404
+        router.replace({ name: 'NotFound' })
+        return null
       }
       return null
     }

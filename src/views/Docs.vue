@@ -211,11 +211,16 @@ export default {
     const loading = ref(false)
     const renderedContent = ref('')
 
-    // 从 URL 参数获取 docId，默认 00-index
+    // 从 URL 参数获取 docId，不存在时跳转 404
     function resolveDocId() {
       const docId = route.params.docId
-      if (docId && allDocs.some(d => d.id === docId)) {
-        return docId
+      if (docId) {
+        if (allDocs.some(d => d.id === docId)) {
+          return docId
+        }
+        // 文档不存在，跳转 404
+        router.replace({ name: 'NotFound' })
+        return ''
       }
       return allDocs.length > 0 ? allDocs[0].id : ''
     }

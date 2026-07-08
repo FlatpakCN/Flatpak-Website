@@ -21,9 +21,6 @@
             <router-link to="/about" class="nav-link" :class="{ active: isActive('/about') }"><i class="bi bi-info-circle me-1"></i>关于</router-link>
           </li>
         </ul>
-        <div class="d-flex">
-          <a href="//apps.flatpak.cn" target="_blank" class="btn btn-outline-light">浏览应用<i class="bi bi-arrow-up-right ms-1"></i></a>
-        </div>
       </div>
 
       <!-- 移动端侧边栏遮罩 -->
@@ -45,10 +42,6 @@
           <router-link to="/about" class="sidebar-link" :class="{ active: isActive('/about') }" @click="closeMenu">
             <i class="bi bi-info-circle me-2"></i>关于
           </router-link>
-          <div class="sidebar-divider"></div>
-          <a href="//apps.flatpak.cn" target="_blank" class="sidebar-link external" @click="closeMenu">
-            <i class="bi bi-box-arrow-up-right me-2"></i>浏览应用
-          </a>
         </div>
       </div>
     </div>

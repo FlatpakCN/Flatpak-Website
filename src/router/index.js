@@ -3,6 +3,7 @@ import Home from '../views/Home.vue'
 import About from '../views/About.vue'
 import Distro from '../views/Distro.vue'
 import Docs from '../views/Docs.vue'
+import NotFound from '../views/NotFound.vue'
 import { updatePageMeta } from '../config/meta.js'
 
 const routes = [
@@ -29,6 +30,11 @@ const routes = [
     name: 'Docs',
     component: Docs,
     meta: { pageKey: 'docs' }
+  },
+  {
+    path: '/:pathMatch(.*)*',
+    name: 'NotFound',
+    component: NotFound
   }
 ]
 

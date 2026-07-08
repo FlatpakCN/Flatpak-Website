@@ -6,13 +6,19 @@
     <section class="py-5">
       <div class="container">
         <div class="row align-items-center">
-          <div class="col-md-8">
+          <div class="col-md-7">
             <p class="fs-5">立即使用 Flatpak，从丰富的应用库中安装所需应用</p>
             <AppShowcase />
           </div>
-          <div class="col-md-4 text-md-end mt-4 mt-md-0">
-            <button class="btn btn-primary btn-lg mb-2" @click="goToDistro">立即配置</button>
-            <p class="small">已完成配置？前往<a href="//apps.flatpak.cn" target="_blank">浏览Apps</a>安装应用。</p>
+          <div class="col-md-5 mt-4 mt-md-0">
+            <div class="d-flex flex-column gap-2 align-items-end">
+              <button class="btn btn-primary home-btn-mobile" @click="goToDistro">
+                <i class="bi bi-gear me-2"></i>立即配置
+              </button>
+              <a href="//apps.flatpak.cn" target="_blank" class="btn btn-success home-btn-mobile">
+                <i class="bi bi-box-arrow-up-right me-2"></i>浏览应用
+              </a>
+            </div>
           </div>
         </div>
       </div>
@@ -96,3 +102,15 @@ export default {
   }
 }
 </script>
+
+<style scoped>
+.home-btn-mobile {
+  width: 100%;
+}
+
+@media (min-width: 768px) {
+  .home-btn-mobile {
+    width: auto;
+  }
+}
+</style>
