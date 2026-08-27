@@ -69,6 +69,26 @@
             </div>
           </div>
         </div>
+
+        <!-- FlatpakCN 运行时一键安装（位于两个卡片下方） -->
+        <div class="row mt-4">
+          <div class="col-12">
+            <div class="card card-flatpakcn">
+              <div class="card-header card-header-green">
+                <h5 class="mb-0">安装 FlatpakCN 运行时（可选）</h5>
+              </div>
+              <div class="card-body">
+                <p>想在浏览器里图形化管理 Flatpak 应用？运行以下一键命令安装 FlatpakCN 运行时（自动识别架构、注册开机自启）：</p>
+                <CodeBlock code="curl -fsSL https://cnb.cool/FlatpakCN/Flatpak-Runtime/-/git/raw/master/scripts/install.sh | sudo sh" />
+                <p>安装后访问 <a href="https://apps.flatpak.cn/">应用商店</a> 即可通过网页管理已安装应用。卸载请运行：</p>
+                <CodeBlock code="curl -fsSL https://cnb.cool/FlatpakCN/Flatpak-Runtime/-/git/raw/master/scripts/uninstall.sh | sudo sh" />
+                <div class="alert alert-primary alert-opensource mb-0 mt-3" role="alert">
+                  FlatpakCN 运行时为开源软件，源码仓库：<a href="https://cnb.cool/FlatpakCN/Flatpak-Runtime" class="alert-link" target="_blank" rel="noopener">cnb.cool/FlatpakCN/Flatpak-Runtime</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   </div>
@@ -177,6 +197,20 @@ export default {
   align-items: center;
   background-color: #00449e !important;
   color: #fff;
+}
+
+/* FlatpakCN 安装卡片：边框与标题栏使用 Bootstrap success 主题色 */
+.card-flatpakcn {
+  border-color: var(--bs-success) !important;
+}
+
+.card-header-green {
+  background-color: var(--bs-success) !important;
+}
+
+/* 开源提示 alert：更小的字体 */
+.alert-opensource {
+  font-size: 0.75rem;
 }
 
 pre {

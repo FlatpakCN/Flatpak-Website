@@ -97,13 +97,7 @@ export const siteConfig = {
 // 国内源配置说明（统一插入）
 const MIRROR_GUIDE =
   '<p>要设置国内源加速（推荐），请运行：</p>' +
-  '<pre class="bg-light p-3"><code>flatpak remote-modify flathub --url=https://mirrors.ustc.edu.cn/flathub</code></pre>' +
-  '<hr class="my-4">' +
-  '<h5 class="mb-2">安装 FlatpakCN 运行时（可选）</h5>' +
-  '<p>想在浏览器里图形化管理 Flatpak 应用？运行以下一键命令安装 FlatpakCN 运行时（自动识别架构、注册开机自启）：</p>' +
-  '<pre class="bg-light p-3"><code>curl -fsSL https://cnb.cool/FlatpakCN/Flatpak-Runtime/-/git/raw/master/scripts/install.sh | sudo sh</code></pre>' +
-  '<p>安装后访问 <a href="https://apps.flatpak.cn/">应用商店</a> 即可通过网页管理已安装应用。卸载请运行：</p>' +
-  '<pre class="bg-light p-3"><code>curl -fsSL https://cnb.cool/FlatpakCN/Flatpak-Runtime/-/git/raw/master/scripts/uninstall.sh | sudo sh</code></pre>';
+  '<pre class="bg-light p-3"><code>flatpak remote-modify flathub --url=https://mirrors.ustc.edu.cn/flathub</code></pre>';
 
 // 发行版配置信息
 export const distroConfigs = [
