@@ -10,7 +10,6 @@ main:
           - /root/.npm:cow
           - /root/.pnpm-store:cow
           - /workspace/node_modules:cow
-          - /workspace/node_modules/.vite:cow
       git:
         enable: true
         submodules: false
