@@ -1,7 +1,9 @@
 <template>
   <nav class="navbar navbar-expand-lg navbar-transparent fixed-top">
-    <div class="container-fluid">
-      <router-link class="navbar-brand" to="/" active-class="active">Flatpak</router-link>
+    <div class="container">
+      <router-link class="navbar-brand" to="/" active-class="active">
+        <span class="navbar-flatpak-logo"></span>
+      </router-link>
       
       <!-- 移动端导航切换按钮 -->
       <button class="navbar-toggler" :class="{ 'd-none': menuOpen }" type="button" @click="toggleMenu" aria-label="Toggle navigation">
@@ -10,7 +12,7 @@
       
       <!-- 桌面端导航 -->
       <div class="collapse navbar-collapse d-none d-lg-flex">
-        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
           <li class="nav-item">
             <router-link to="/distro" class="nav-link" :class="{ active: isActive('/distro') }"><i class="bi bi-gear me-1"></i>发行版配置</router-link>
           </li>
@@ -110,9 +112,26 @@ export default {
   gap: 0.5rem;
 }
 
-.navbar-logo {
+/* 品牌 Logo（参考 flatpak-logo 的纯 CSS 实现） */
+.navbar-flatpak-logo {
+  display: inline-flex;
+  align-items: center;
+}
+
+.navbar-flatpak-logo::before {
+  content: "";
+  display: inline-block;
+  width: 32px;
   height: 32px;
-  width: auto;
+  background-image: url('@/assets/icons/Flatpak-White.svg');
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  margin-right: 0.5rem;
+}
+
+.navbar-flatpak-logo::after {
+  content: "Flatpak";
 }
 
 .navbar .nav-link {

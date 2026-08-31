@@ -77,7 +77,7 @@
     <!-- 支持发行版统计 -->
     <section class="py-5 bg-light">
       <div class="container text-center">
-        <h3 class="mb-4">Flatpak 目前支持 <span class="text-primary fw-bold">37+</span> 个 Linux 发行版</h3>
+        <h3 class="mb-4">Flatpak 目前支持 <span class="text-primary fw-bold">39+</span> 个 Linux 发行版</h3>
         <p class="mb-4">查看 <a href="/distro" class="text-decoration-none">完整支持列表</a>，找到你的发行版的配置教程。</p>
       </div>
     </section>

@@ -11,69 +11,76 @@
           </div>
         </div>
         
-        <!-- 左右两列布局 -->
+        <!-- 左侧：下拉选择 + 配置说明；右侧：FlatpakCN 运行时 -->
         <div class="row mt-4">
-          <!-- 左侧：发行版列表 -->
-          <div class="col-lg-4 mb-4 mb-lg-0">
-            <div class="card h-100">
-              <div class="card-header">
-                <h5 class="mb-0">发行版列表</h5>
-              </div>
-              <div class="card-body scrollable">
-                <div class="list-group">
-                  <button 
-                    v-for="distro in distros" 
-                    :key="distro.id"
-                    @click="selectDistro(distro)"
-                    :class="['list-group-item', 'list-group-item-action', selectedDistro && selectedDistro.id === distro.id ? 'active' : '']"
-                  >
-                    <div class="d-flex align-items-center">
-                      <img 
-                        :src="getDistroIcon(distro.name)" 
-                        :alt="distro.name" 
-                        class="me-3 distro-icon"
-                        v-if="getDistroIcon(distro.name)"
-                      >
-                      <div class="flex-grow-1">{{ distro.name }}</div>
-                      <i class="bi bi-chevron-right" v-if="!selectedDistro || selectedDistro.id !== distro.id"></i>
-                    </div>
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-          
-          <!-- 右侧：配置说明 -->
           <div class="col-lg-8">
-            <div class="card h-100">
-              <div class="card-header d-flex justify-content-between align-items-center">
-                <h5 class="mb-0">配置说明</h5>
-                <span v-if="selectedDistro" class="badge bg-primary">{{ selectedDistro.name }}</span>
-              </div>
-              <div class="card-body scrollable">
-                <!-- 默认提示 -->
-                <div v-if="!selectedDistro" class="text-center py-5">
-                  <i class="bi bi-info-circle-fill text-primary" style="font-size: 3rem;"></i>
-                  <h4 class="mt-3">请选择一个发行版</h4>
-                  <p class="text-muted">从左侧列表中选择您的 Linux 发行版以查看详细的配置说明</p>
-                </div>
-                
-                <!-- 选定发行版的配置说明 -->
-                <div v-if="selectedDistro">
-                  <template v-for="(seg, i) in guideSegments" :key="i">
-                    <div v-if="seg.type === 'text'" v-html="seg.content"></div>
-                    <CodeBlock v-else :code="seg.content" />
-                  </template>
-                </div>
-              </div>
+            <!-- 发行版下拉选择（位于配置说明上方） -->
+            <div class="dropdown distro-select mb-4" ref="dropdownRef">
+              <button
+                type="button"
+                class="btn btn-distro-select w-100 d-flex align-items-center justify-content-between"
+                @click="toggleDropdown"
+                aria-haspopup="true"
+                :aria-expanded="dropdownOpen"
+              >
+                <span class="d-flex align-items-center overflow-hidden">
+                  <img v-if="selectedDistro && getDistroIcon(selectedDistro.name)" :src="getDistroIcon(selectedDistro.name)" :alt="selectedDistro.name" class="me-2 distro-icon">
+                  <span class="text-truncate">{{ selectedDistro ? selectedDistro.name : '请选择发行版' }}</span>
+                </span>
+                <i class="bi bi-chevron-down" :class="{ 'rotate-180': dropdownOpen }"></i>
+              </button>
+              <ul class="dropdown-menu w-100 distro-dropdown-menu" :class="{ show: dropdownOpen }">
+                <li class="dropdown-search">
+                  <div class="search-wrapper">
+                    <i class="bi bi-search"></i>
+                    <input
+                      ref="searchInputRef"
+                      v-model="searchQuery"
+                      type="text"
+                      class="form-control form-control-sm"
+                      placeholder="搜索发行版..."
+                    >
+                  </div>
+                </li>
+                <template v-if="filteredDistros.length">
+                  <button
+                    v-for="distro in filteredDistros"
+                    :key="distro.id"
+                    type="button"
+                    class="dropdown-item d-flex align-items-center"
+                    :class="{ active: selectedDistro && selectedDistro.id === distro.id }"
+                    @click="selectDistro(distro)"
+                  >
+                    <img v-if="getDistroIcon(distro.name)" :src="getDistroIcon(distro.name)" :alt="distro.name" class="me-2 distro-icon">
+                    <span class="flex-grow-1">{{ distro.name }}</span>
+                    <i v-if="selectedDistro && selectedDistro.id === distro.id" class="bi bi-check2 ms-2"></i>
+                  </button>
+                </template>
+                <li v-else class="dropdown-empty">
+                  <span class="text-muted">未找到匹配的发行版</span>
+                </li>
+              </ul>
+            </div>
+
+            <!-- 配置说明内容 -->
+            <div v-if="!selectedDistro" class="text-center py-5">
+              <i class="bi bi-info-circle-fill text-primary" style="font-size: 3rem;"></i>
+              <h4 class="mt-3">请选择一个发行版</h4>
+              <p class="text-muted">从上方下拉列表中选择您的 Linux 发行版以查看详细的配置说明</p>
+            </div>
+
+            <!-- 选定发行版的配置说明 -->
+            <div v-if="selectedDistro">
+              <template v-for="(seg, i) in guideSegments" :key="i">
+                <div v-if="seg.type === 'text'" v-html="seg.content"></div>
+                <CodeBlock v-else :code="seg.content" />
+              </template>
             </div>
           </div>
-        </div>
 
-        <!-- FlatpakCN 运行时一键安装（位于两个卡片下方） -->
-        <div class="row mt-4">
-          <div class="col-12">
-            <div class="card card-flatpakcn">
+          <!-- 右侧：FlatpakCN 运行时一键安装 -->
+          <div class="col-lg-4">
+            <div class="card card-flatpakcn h-100">
               <div class="card-header card-header-green">
                 <h5 class="mb-0">安装 FlatpakCN 运行时（可选）</h5>
               </div>
@@ -95,7 +102,7 @@
 </template>
 
 <script>
-import { ref, computed, watch, onMounted } from 'vue'
+import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import Banner from '../components/Banner.vue'
 import CodeBlock from '../components/CodeBlock.vue'
@@ -112,6 +119,27 @@ export default {
     const router = useRouter()
     const selectedDistro = ref(null)
     const distros = distroConfigs
+    const dropdownOpen = ref(false)
+    const dropdownRef = ref(null)
+    const searchQuery = ref('')
+    const searchInputRef = ref(null)
+
+    // 按名称过滤发行版
+    const filteredDistros = computed(() => {
+      const q = searchQuery.value.trim().toLowerCase()
+      if (!q) return distros
+      return distros.filter(d => d.name.toLowerCase().includes(q))
+    })
+
+    // 打开下拉时清空搜索并聚焦输入框
+    watch(dropdownOpen, (open) => {
+      if (open) {
+        searchQuery.value = ''
+        nextTick(() => {
+          if (searchInputRef.value) searchInputRef.value.focus()
+        })
+      }
+    })
 
     // 从 URL 参数获取发行版名称，按名称不区分大小写匹配
     function resolveDistro() {
@@ -123,6 +151,7 @@ export default {
         router.replace({ name: 'NotFound' })
         return null
       }
+      // 未指定发行版时不默认选中
       return null
     }
 
@@ -156,13 +185,34 @@ export default {
     })
 
     onMounted(() => {
+      document.addEventListener('click', handleClickOutside)
       selectedDistro.value = resolveDistro()
+    })
+
+    onUnmounted(() => {
+      document.removeEventListener('click', handleClickOutside)
     })
 
     function selectDistro(distro) {
       const name = distro.name.toLowerCase()
       if (route.params.distroName !== name) {
         router.push({ name: 'Distro', params: { distroName: name } })
+      }
+      closeDropdown()
+    }
+
+    function toggleDropdown() {
+      dropdownOpen.value = !dropdownOpen.value
+    }
+
+    function closeDropdown() {
+      dropdownOpen.value = false
+    }
+
+    // 点击下拉外部区域时关闭
+    function handleClickOutside(event) {
+      if (dropdownRef.value && !dropdownRef.value.contains(event.target)) {
+        closeDropdown()
       }
     }
 
@@ -179,7 +229,13 @@ export default {
       distros,
       guideSegments,
       selectDistro,
-      getDistroIcon
+      getDistroIcon,
+      dropdownOpen,
+      dropdownRef,
+      toggleDropdown,
+      searchQuery,
+      filteredDistros,
+      searchInputRef
     }
   }
 }
@@ -224,36 +280,78 @@ pre {
   object-fit: contain;
 }
 
-.list-group-item {
-  border: none;
-  border-radius: 0.375rem !important;
-  margin-bottom: 0.25rem;
-  padding: 0.4rem 0.75rem;
-  transition: all 0.2s ease;
+/* 下拉选择按钮（白底中性样式，不使用选中色背景） */
+.btn-distro-select {
+  background-color: #fff;
+  border-color: #ced4da;
+  color: #333;
+  min-height: 46px;
 }
 
-.card-body.scrollable {
-  max-height: 420px;
+.btn-distro-select:hover,
+.btn-distro-select:focus,
+.btn-distro-select:active,
+.btn-distro-select:focus-visible {
+  background-color: #f8f9fa;
+  border-color: #00449e;
+  color: #333;
+  box-shadow: none;
+}
+
+/* 下拉容器宽度（置于配置说明上方，不占满整行） */
+.distro-select {
+  max-width: 420px;
+}
+
+/* 下拉菜单 */
+.distro-dropdown-menu {
+  max-height: 320px;
   overflow-y: auto;
 }
 
-.list-group-item:hover {
-  background-color: #f8f9fa;
+/* 搜索输入框 */
+.dropdown-search {
+  padding: 0.5rem 0.75rem 0.25rem;
 }
 
-.list-group-item.active {
+.search-wrapper {
+  position: relative;
+}
+
+.search-wrapper .bi-search {
+  position: absolute;
+  left: 0.65rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #6c757d;
+  font-size: 0.85rem;
+}
+
+.search-wrapper input {
+  padding-left: 1.9rem;
+}
+
+.dropdown-empty {
+  padding: 0.5rem 0.75rem;
+  text-align: center;
+}
+
+.distro-dropdown-menu .dropdown-item {
+  cursor: pointer;
+}
+
+.distro-dropdown-menu .dropdown-item:hover {
+  background-color: #f0f4ff;
+  color: #00449e;
+}
+
+.distro-dropdown-menu .dropdown-item.active {
   background-color: #00449e;
-  border-color: #00449e;
+  color: #fff;
 }
 
-.list-group-item:first-child {
-  border-top-left-radius: 0.375rem;
-  border-top-right-radius: 0.375rem;
-}
-
-.list-group-item:last-child {
-  border-bottom-left-radius: 0.375rem;
-  border-bottom-right-radius: 0.375rem;
-  margin-bottom: 0;
+.rotate-180 {
+  transform: rotate(180deg);
+  transition: transform 0.2s ease;
 }
 </style>

@@ -19,6 +19,7 @@
         </div>
         <div class="col-md-4 mt-4 mt-md-0">
           <ul class="list-unstyled">
+            <li><a href="/sitemap.xml" class="text-white text-decoration-none"><i class="bi bi-diagram-3 me-2"></i>网站地图</a></li>
             <li><a href="https://flatpak.org/" target="_blank" class="text-white text-decoration-none"><img src="@/assets/icons/Flatpak-White.svg" alt="Flatpak" title="Flatpak" style="height: 20px;"> Flatpak <i class="bi bi-arrow-up-right"></i></a></li>
           </ul>
           <div class="mt-3">
