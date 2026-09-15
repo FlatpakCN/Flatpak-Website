@@ -97,6 +97,16 @@ export const siteConfig = {
   }
 };
 
+// 友情链接配置
+// 新增友链时按以下格式追加即可：{ name: 站点名称, url: 网址, icon: Bootstrap 图标类名 }
+export const friendLinks = [
+  {
+    name: 'Getdesk.top',
+    url: 'https://getdesk.top',
+    icon: 'bi-display'
+  }
+];
+
 // 发行版配置信息
 export const distroConfigs = [
   { 
