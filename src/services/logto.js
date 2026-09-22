@@ -87,6 +87,38 @@ async function clearBackendSession() {
   }
 }
 
+/**
+ * 确保后端共享会话可用（供评论等需要 Cookie 鉴权的操作在提交前调用）
+ * 已有会话直接返回 true；否则尝试用本站 Logto 会话换取后端会话后再判断
+ */
+export async function ensureBackendSession() {
+  try {
+    const res = await fetch(`${API_BASE}/api/v2/auth/session`, {
+      method: 'GET',
+      credentials: 'include',
+    });
+    const json = await res.json();
+    if (json?.data?.authenticated) return true;
+  } catch {
+    return false;
+  }
+  if (!logtoConfigured) return false;
+  try {
+    const idToken = await getClient().getIdToken();
+    if (!idToken) return false;
+    const res = await fetch(`${API_BASE}/api/v2/auth/session`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ idToken }),
+    });
+    const json = await res.json();
+    return Boolean(json?.data?.authenticated);
+  } catch {
+    return false;
+  }
+}
+
 /** 刷新登录状态与用户信息（应用启动时自动调用一次） */
 export async function refreshAuth() {
   if (!logtoConfigured) return;

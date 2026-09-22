@@ -93,7 +93,7 @@
 
 <script setup>
 import { ref, computed, watch } from 'vue'
-import { authState, signIn, API_BASE } from '../services/logto.js'
+import { authState, signIn, ensureBackendSession, API_BASE } from '../services/logto.js'
 
 const props = defineProps({
   /** 评论对象类型：distro / docs / app */
@@ -158,6 +158,11 @@ async function submit() {
   if (!content || submitting.value) return
   submitting.value = true
   try {
+    // 提交前确保后端会话 Cookie 存在（页面加载时的会话同步可能失败或未完成）
+    const hasSession = await ensureBackendSession()
+    if (!hasSession) {
+      throw new Error('登录会话已失效，请点击登录后重试')
+    }
     const res = await fetch(`${API_BASE}/api/v2/comments`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
