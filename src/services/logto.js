@@ -163,12 +163,36 @@ export async function refreshAuth() {
   }
 }
 
+/** 登录来源页的 sessionStorage 键（回调页建立后端会话后跳回此页面） */
+const POST_REDIRECT_KEY = 'auth_post_redirect';
+
 /** 跳转 Logto 登录（登录完成后回到当前页） */
 export async function signIn() {
+  // 不把 postRedirectUri 交给 SDK：SDK 会在回调处理内立即自动跳转，
+  // 导致回调页还没建立后端共享会话就被卸载（POST session 被 abort）。
+  // 改为自行记录来源页，回调页完成 ensureBackendSession 后手动跳回。
+  sessionStorage.setItem(POST_REDIRECT_KEY, window.location.href);
   await getClient().signIn({
     redirectUri: window.location.origin + LOGTO_CALLBACK_PATH,
-    postRedirectUri: window.location.href,
   });
+}
+
+/** 读取并清除登录来源页（仅限同源地址，防开放重定向） */
+export function consumePostRedirect() {
+  let target = null;
+  try {
+    target = sessionStorage.getItem(POST_REDIRECT_KEY);
+    sessionStorage.removeItem(POST_REDIRECT_KEY);
+  } catch {
+    return null;
+  }
+  if (!target) return null;
+  try {
+    const url = new URL(target, window.location.origin);
+    return url.origin === window.location.origin ? url.pathname + url.search + url.hash : null;
+  } catch {
+    return null;
+  }
 }
 
 /** 退出登录（回到站点首页，同时清除后端共享会话） */
