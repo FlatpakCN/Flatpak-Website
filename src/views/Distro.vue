@@ -76,6 +76,9 @@
                 <CodeBlock v-else :code="seg.content" />
               </template>
             </div>
+
+            <!-- 发行版配置评论（按发行版关联） -->
+            <Comments v-if="selectedDistro" target-type="distro" :target-key="selectedDistro.name.toLowerCase()" class="mt-5" />
           </div>
 
           <!-- 右侧：FlatpakCN 运行时一键安装 -->
@@ -106,13 +109,15 @@ import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import Banner from '../components/Banner.vue'
 import CodeBlock from '../components/CodeBlock.vue'
+import Comments from '../components/Comments.vue'
 import { distroConfigs, distroIconMap } from '@/config/apps.js'
 
 export default {
   name: 'Distro',
   components: {
     Banner,
-    CodeBlock
+    CodeBlock,
+    Comments
   },
   setup() {
     const route = useRoute()

@@ -62,7 +62,11 @@
               </div>
               <p class="mt-2 text-muted">加载文档中...</p>
             </div>
-            <div v-else class="markdown-body" v-html="renderedContent" @click="handleContentClick"></div>
+            <div v-else class="col-content-wrapper">
+              <div class="markdown-body" v-html="renderedContent" @click="handleContentClick"></div>
+              <!-- 文档页评论（按文档 ID 关联） -->
+              <Comments v-if="selectedId" target-type="docs" :target-key="selectedId" class="mt-5" />
+            </div>
           </div>
         </div>
       </div>
@@ -74,6 +78,7 @@
 import { ref, computed, watch, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import MarkdownIt from 'markdown-it'
+import Comments from '../components/Comments.vue'
 
 // 使用 Vite 的 import.meta.glob 在构建时发现所有 .md 文件（eager 模式）
 const mdModules = import.meta.glob('../../docs/**/*.md', { query: '?raw', import: 'default', eager: true })
@@ -204,6 +209,7 @@ const navTree = buildNavTree(allDocs)
 
 export default {
   name: 'Docs',
+  components: { Comments },
   setup() {
     const route = useRoute()
     const router = useRouter()
