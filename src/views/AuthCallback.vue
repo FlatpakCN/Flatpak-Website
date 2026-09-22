@@ -19,7 +19,7 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
-import { getClient, refreshAuth } from '../services/logto.js'
+import { getClient, refreshAuth, ensureBackendSession } from '../services/logto.js'
 
 const error = ref('')
 
@@ -39,6 +39,8 @@ onMounted(async () => {
   try {
     // 登录回调处理：换取 token；若登录时带了 postRedirectUri，SDK 会自动跳回原页面
     await getClient().handleSignInCallback(window.location.href)
+    // 先把登录态落到后端共享会话（父域 Cookie，供跨站同步），再刷新全局登录状态
+    await ensureBackendSession()
     await refreshAuth()
   } catch (e) {
     // 没有进行中的登录会话（如直接访问本页）时静默回首页

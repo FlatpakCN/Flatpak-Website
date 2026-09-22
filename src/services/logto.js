@@ -123,38 +123,41 @@ export async function ensureBackendSession() {
 export async function refreshAuth() {
   if (!logtoConfigured) return;
   try {
-    let authenticated = await getClient().isAuthenticated();
-    let user = null;
-    if (authenticated) {
+    // 以后端共享会话（父域 Cookie）为登录态唯一事实源：
+    // 任一站点登录（写入 Cookie）后其他站点刷新即同步登录；
+    // 任一站点退出（清除 Cookie）后其他站点刷新即同步退出。
+    const session = await fetchBackendSession();
+
+    if (session?.authenticated && session.user) {
+      // 本站若有 Logto 会话则用 claims 补充昵称/头像，并顺带续期后端会话
+      let user = {
+        sub: null,
+        username: session.user.username,
+        name: session.user.displayName || null,
+        email: session.user.email || null,
+        picture: null,
+      };
       try {
-        const claims = await getClient().getIdTokenClaims();
-        user = {
-          sub: claims.sub,
-          username: claims.username || claims.name || claims.sub.slice(0, 8),
-          name: claims.name || null,
-          email: claims.email || null,
-          picture: claims.picture || null,
-        };
+        if (await getClient().isAuthenticated()) {
+          const claims = await getClient().getIdTokenClaims();
+          user = {
+            sub: claims.sub,
+            username: claims.username || claims.name || claims.sub.slice(0, 8),
+            name: claims.name || null,
+            email: claims.email || null,
+            picture: claims.picture || null,
+          };
+          syncBackendSession();
+        }
       } catch {
-        user = null;
+        // 用会话返回的用户信息即可
       }
-      // 把登录态同步到后端共享会话（其他站点打开即可检测到）
-      syncBackendSession();
-    } else {
-      // 本站无 Logto 会话：回退检测后端共享会话（主站登录后打开本站即登录态）
-      const session = await fetchBackendSession();
-      if (session?.authenticated && session.user) {
-        authenticated = true;
-        user = {
-          sub: null,
-          username: session.user.username,
-          name: session.user.displayName || null,
-          email: session.user.email || null,
-          picture: null,
-        };
-      }
+      authState.value = { ready: true, authenticated: true, user };
+      return;
     }
-    authState.value = { ready: true, authenticated, user };
+
+    // 后端无会话：一律视为未登录（其他站点的退出登录会同步到这里）
+    authState.value = { ready: true, authenticated: false, user: null };
   } catch {
     authState.value = { ready: false, authenticated: false, user: null };
   }
