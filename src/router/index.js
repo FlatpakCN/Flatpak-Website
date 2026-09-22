@@ -3,8 +3,10 @@ import Home from '../views/Home.vue'
 import About from '../views/About.vue'
 import Distro from '../views/Distro.vue'
 import Docs from '../views/Docs.vue'
+import AuthCallback from '../views/AuthCallback.vue'
 import NotFound from '../views/NotFound.vue'
 import { updatePageMeta } from '../config/meta.js'
+import { LOGTO_CALLBACK_PATH } from '../services/logto.js'
 
 const routes = [
   {
@@ -30,6 +32,12 @@ const routes = [
     name: 'Docs',
     component: Docs,
     meta: { pageKey: 'docs' }
+  },
+  {
+    // Logto 登录回调（路径由 services/logto.js 统一定义）
+    path: LOGTO_CALLBACK_PATH,
+    name: 'AuthCallback',
+    component: AuthCallback
   },
   {
     path: '/:pathMatch(.*)*',

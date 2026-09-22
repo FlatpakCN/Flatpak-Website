@@ -22,12 +22,40 @@
           <li class="nav-item">
             <router-link to="/about" class="nav-link" :class="{ active: isActive('/about') }"><i class="bi bi-info-circle me-1"></i>关于</router-link>
           </li>
+          <li class="nav-item">
+            <!-- 已登录：用户下拉菜单 -->
+            <div v-if="authState.authenticated && authState.user" class="dropdown">
+              <button
+                class="nav-link btn btn-link dropdown-toggle nav-user-btn"
+                type="button"
+                data-bs-toggle="dropdown"
+                aria-expanded="false"
+              >
+                <i class="bi bi-person-circle me-1"></i>{{ authState.user.username }}
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end">
+                <li v-if="authState.user.email">
+                  <span class="dropdown-item-text small text-truncate" style="max-width: 220px;">{{ authState.user.email }}</span>
+                </li>
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                  <button class="dropdown-item" type="button" @click="handleSignOut">
+                    <i class="bi bi-box-arrow-right me-2"></i>退出登录
+                  </button>
+                </li>
+              </ul>
+            </div>
+            <!-- 未登录：登录按钮 -->
+            <a v-else href="#" class="nav-link" @click.prevent="handleSignIn">
+              <i class="bi bi-box-arrow-in-right me-1"></i>登录
+            </a>
+          </li>
         </ul>
       </div>
 
       <!-- 移动端侧边栏遮罩 -->
       <div v-if="menuOpen" class="sidebar-backdrop" @click="closeMenu"></div>
-      
+
       <!-- 移动端侧边栏 -->
       <div :class="['sidebar-menu', { 'sidebar-open': menuOpen }]">
         <div class="sidebar-header">
@@ -44,6 +72,17 @@
           <router-link to="/about" class="sidebar-link" :class="{ active: isActive('/about') }" @click="closeMenu">
             <i class="bi bi-info-circle me-2"></i>关于
           </router-link>
+          <template v-if="authState.authenticated && authState.user">
+            <div class="sidebar-link text-muted" style="pointer-events: none;">
+              <i class="bi bi-person-circle me-2"></i>{{ authState.user.username }}
+            </div>
+            <a href="#" class="sidebar-link" @click.prevent="handleSignOut">
+              <i class="bi bi-box-arrow-right me-2"></i>退出登录
+            </a>
+          </template>
+          <a v-else href="#" class="sidebar-link" @click.prevent="handleSignIn">
+            <i class="bi bi-box-arrow-in-right me-2"></i>登录 / 注册
+          </a>
         </div>
       </div>
     </div>
@@ -54,6 +93,7 @@
 import { ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { siteConfig } from '@/config/apps.js';
+import { authState, signIn, signOut } from '../services/logto.js';
 
 export default {
   name: 'Navbar',
@@ -79,11 +119,31 @@ export default {
       return route.path.startsWith(target)
     }
 
+    // Jumbotron 账号登录 / 登出（均会离开当前页，由 Logto 回跳）
+    function handleSignIn() {
+      closeMenu()
+      signIn().catch(err => {
+        closeMenu()
+        window.alert(err?.message || '登录暂不可用，请稍后再试')
+      })
+    }
+
+    function handleSignOut() {
+      closeMenu()
+      signOut().catch(err => {
+        closeMenu()
+        window.alert(err?.message || '退出失败，请稍后再试')
+      })
+    }
+
     return {
       menuOpen,
       toggleMenu,
       closeMenu,
-      isActive
+      isActive,
+      authState,
+      handleSignIn,
+      handleSignOut
     }
   },
   computed: {
@@ -150,6 +210,17 @@ export default {
 .navbar .nav-link.router-link-active {
   border-bottom: 2px solid #fff;
   padding-bottom: calc(0.5rem - 2px);
+}
+
+/* 用户下拉按钮：覆盖 btn-link 默认色，保持与导航一致 */
+.navbar .nav-user-btn {
+  background: none;
+  border: none;
+  box-shadow: none;
+  color: #fff !important;
+  text-decoration: none !important;
+  margin-right: 1rem;
+  font-size: 1rem;
 }
 
 .navbar-brand.active,

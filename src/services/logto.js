@@ -1,0 +1,161 @@
+/**
+ * Logto 认证服务（OIDC / PKCE）
+ * - 配置来源：VITE_LOGTO_ENDPOINT / VITE_LOGTO_APP_ID / VITE_LOGTO_API_RESOURCE（见 .env.example）
+ * - 未配置时登录入口自动隐藏，不影响站点其他功能
+ *
+ * Logto 控制台需注册的重定向地址：
+ *   https://<站点域名>/auth/callback         （Sign-in redirect URIs）
+ *   https://<站点域名>/                      （Post sign-out redirect URIs）
+ */
+import LogtoClient from '@logto/browser';
+import { ref } from 'vue';
+
+const endpoint = import.meta.env.VITE_LOGTO_ENDPOINT || '';
+const appId = import.meta.env.VITE_LOGTO_APP_ID || '';
+const resource = import.meta.env.VITE_LOGTO_API_RESOURCE || '';
+
+/** 后端 API 地址（跨站会话中枢：api.flatpak.cn 以父域 Cookie 共享登录态） */
+const API_BASE = import.meta.env.VITE_API_BASE || 'https://api.flatpak.cn';
+
+/** 是否已在构建时配置 Logto */
+export const logtoConfigured = Boolean(endpoint && appId);
+
+/** 登录回调路由 */
+export const LOGTO_CALLBACK_PATH = '/auth/callback';
+
+let client = null;
+
+/** 获取 Logto 客户端单例（仅登录回调页直接使用） */
+export function getClient() {
+  if (!logtoConfigured) throw new Error('Logto 未配置（缺少 VITE_LOGTO_ENDPOINT / VITE_LOGTO_APP_ID）');
+  if (!client) {
+    client = new LogtoClient({
+      endpoint,
+      appId,
+      scopes: ['openid', 'profile', 'email', 'offline_access'],
+      resources: resource ? [resource] : undefined,
+    });
+  }
+  return client;
+}
+
+/** 全局登录状态（响应式，供组件直接引用） */
+export const authState = ref({ ready: false, authenticated: false, user: null });
+
+/** 把 idToken 交给后端换取共享会话 Cookie（登录成功后调用，供其他站点检测登录态） */
+async function syncBackendSession() {
+  try {
+    const idToken = await getClient().getIdToken();
+    if (!idToken) return;
+    await fetch(`${API_BASE}/api/v2/auth/session`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ idToken }),
+    });
+  } catch {
+    // 同步失败不影响本站登录态
+  }
+}
+
+/** 查询后端共享会话（返回 {authenticated, user} 或 null） */
+async function fetchBackendSession() {
+  try {
+    const res = await fetch(`${API_BASE}/api/v2/auth/session`, {
+      method: 'GET',
+      credentials: 'include',
+    });
+    if (!res.ok) return null;
+    const json = await res.json();
+    return json?.data || null;
+  } catch {
+    return null;
+  }
+}
+
+/** 清除后端共享会话（退出登录时调用，避免其他站点仍保持登录态） */
+async function clearBackendSession() {
+  try {
+    await fetch(`${API_BASE}/api/v2/auth/session`, {
+      method: 'DELETE',
+      credentials: 'include',
+    });
+  } catch {
+    // 忽略网络错误
+  }
+}
+
+/** 刷新登录状态与用户信息（应用启动时自动调用一次） */
+export async function refreshAuth() {
+  if (!logtoConfigured) return;
+  try {
+    let authenticated = await getClient().isAuthenticated();
+    let user = null;
+    if (authenticated) {
+      try {
+        const claims = await getClient().getIdTokenClaims();
+        user = {
+          sub: claims.sub,
+          username: claims.username || claims.name || claims.sub.slice(0, 8),
+          name: claims.name || null,
+          email: claims.email || null,
+          picture: claims.picture || null,
+        };
+      } catch {
+        user = null;
+      }
+      // 把登录态同步到后端共享会话（其他站点打开即可检测到）
+      syncBackendSession();
+    } else {
+      // 本站无 Logto 会话：回退检测后端共享会话（主站登录后打开本站即登录态）
+      const session = await fetchBackendSession();
+      if (session?.authenticated && session.user) {
+        authenticated = true;
+        user = {
+          sub: null,
+          username: session.user.username,
+          name: session.user.displayName || null,
+          email: session.user.email || null,
+          picture: null,
+        };
+      }
+    }
+    authState.value = { ready: true, authenticated, user };
+  } catch {
+    authState.value = { ready: false, authenticated: false, user: null };
+  }
+}
+
+/** 跳转 Logto 登录（登录完成后回到当前页） */
+export async function signIn() {
+  await getClient().signIn({
+    redirectUri: window.location.origin + LOGTO_CALLBACK_PATH,
+    postRedirectUri: window.location.href,
+  });
+}
+
+/** 退出登录（回到站点首页，同时清除后端共享会话） */
+export async function signOut() {
+  await clearBackendSession();
+  try {
+    await getClient().signOut(window.location.origin);
+  } finally {
+    authState.value = { ready: true, authenticated: false, user: null };
+  }
+}
+
+/**
+ * 获取面向后端 API 的 access token（未登录 / 未配置资源时返回 null）
+ * 用于给后端接口附加 Authorization: Bearer 头
+ */
+export async function getAccessToken() {
+  if (!logtoConfigured || !resource) return null;
+  try {
+    return await getClient().getAccessToken(resource);
+  } catch {
+    return null;
+  }
+}
+
+// 应用启动时初始化登录状态
+refreshAuth();
