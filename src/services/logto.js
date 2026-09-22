@@ -60,19 +60,18 @@ async function syncBackendSession() {
   }
 }
 
-/** 查询后端共享会话（返回 {authenticated, user} 或 null） */
+/**
+ * 查询后端共享会话（返回 {authenticated, user} 或 null）
+ * 请求失败时抛错（与「确认未登录」区分，供 refreshAuth 静默刷新时保持原状态）
+ */
 async function fetchBackendSession() {
-  try {
-    const res = await fetch(`${API_BASE}/api/v2/auth/session`, {
-      method: 'GET',
-      credentials: 'include',
-    });
-    if (!res.ok) return null;
-    const json = await res.json();
-    return json?.data || null;
-  } catch {
-    return null;
-  }
+  const res = await fetch(`${API_BASE}/api/v2/auth/session`, {
+    method: 'GET',
+    credentials: 'include',
+  });
+  if (!res.ok) throw new Error(`会话查询失败（${res.status}）`);
+  const json = await res.json();
+  return json?.data || null;
 }
 
 /** 清除后端共享会话（退出登录时调用，避免其他站点仍保持登录态） */
@@ -119,8 +118,11 @@ export async function ensureBackendSession() {
   }
 }
 
-/** 刷新登录状态与用户信息（应用启动时自动调用一次） */
-export async function refreshAuth() {
+/**
+ * 刷新登录状态与用户信息（应用启动时自动调用一次）
+ * @param {boolean} [silent] 静默模式（路由切换时使用）：请求失败保持原状态，不闪断登录态
+ */
+export async function refreshAuth(silent = false) {
   if (!logtoConfigured) return;
   try {
     // 以后端共享会话（父域 Cookie）为登录态唯一事实源：
@@ -160,7 +162,8 @@ export async function refreshAuth() {
     // 后端无会话：一律视为未登录（其他站点的退出登录会同步到这里）
     authState.value = { ready: true, authenticated: false, user: null };
   } catch {
-    authState.value = { ready: false, authenticated: false, user: null };
+    // 静默刷新（路由切换）失败时保持现状，避免网络抖动把已登录用户闪成未登录
+    if (!silent) authState.value = { ready: false, authenticated: false, user: null };
   }
 }
 
