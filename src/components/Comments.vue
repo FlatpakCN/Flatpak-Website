@@ -116,7 +116,7 @@ const hasMore = computed(() => comments.value.length < total.value)
 
 async function fetchComments(targetPage) {
   const res = await fetch(
-    `${API_BASE}/api/v2/comments?target_type=${encodeURIComponent(props.targetType)}&target_key=${encodeURIComponent(props.targetKey)}&page=${targetPage}&pageSize=${pageSize}`
+    `${API_BASE}/api/v2/comments?targetType=${encodeURIComponent(props.targetType)}&targetKey=${encodeURIComponent(props.targetKey)}&page=${targetPage}&pageSize=${pageSize}`
   )
   if (!res.ok) throw new Error('加载评论失败')
   const json = await res.json()
