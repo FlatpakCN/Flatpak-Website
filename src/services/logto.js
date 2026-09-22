@@ -145,8 +145,8 @@ export async function refreshAuth(silent = false) {
           user = {
             sub: claims.sub,
             username: claims.username || claims.name || claims.sub.slice(0, 8),
-            // 昵称以 Logto claims（账户中心可修改）为准，后端会话值仅作回退
-            name: claims.name || session.user.displayName || null,
+            // 昵称以后端会话（站内可修改）为准，Logto claims 仅作回退
+            name: session.user.displayName || claims.name || null,
             email: claims.email || null,
             picture: claims.picture || null,
           };
