@@ -10,9 +10,11 @@
 import LogtoClient from '@logto/browser';
 import { ref } from 'vue';
 
-const endpoint = import.meta.env.VITE_LOGTO_ENDPOINT || '';
-const appId = import.meta.env.VITE_LOGTO_APP_ID || '';
-const resource = import.meta.env.VITE_LOGTO_API_RESOURCE || '';
+// 生产配置直接写死为默认值（均为公开信息，SPA 应用 ID 本就随前端源码可见）；
+// 环境变量仍可覆盖，便于换租户或本地联调
+const endpoint = import.meta.env.VITE_LOGTO_ENDPOINT || 'https://auth.jumbotron.cn';
+const appId = import.meta.env.VITE_LOGTO_APP_ID || 'c2r6gi7qwog87l2gfw226';
+const resource = import.meta.env.VITE_LOGTO_API_RESOURCE || 'https://api.flatpak.cn';
 
 /** 后端 API 地址（跨站会话中枢：api.flatpak.cn 以父域 Cookie 共享登录态） */
 const API_BASE = import.meta.env.VITE_API_BASE || 'https://api.flatpak.cn';
