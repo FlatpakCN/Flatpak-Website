@@ -31,7 +31,7 @@
                 data-bs-toggle="dropdown"
                 aria-expanded="false"
               >
-                <i class="bi bi-person-circle me-1"></i>{{ authState.user.username }}
+                <i class="bi bi-person-circle me-1"></i>{{ authState.user.name || authState.user.username }}
               </button>
               <ul class="dropdown-menu dropdown-menu-end">
                 <li v-if="authState.user.email">
@@ -74,7 +74,7 @@
           </router-link>
           <template v-if="authState.authenticated && authState.user">
             <div class="sidebar-link text-muted" style="pointer-events: none;">
-              <i class="bi bi-person-circle me-2"></i>{{ authState.user.username }}
+              <i class="bi bi-person-circle me-2"></i>{{ authState.user.name || authState.user.username }}
             </div>
             <a href="#" class="sidebar-link" @click.prevent="handleSignOut">
               <i class="bi bi-box-arrow-right me-2"></i>退出登录
