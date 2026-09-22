@@ -39,6 +39,11 @@
                 </li>
                 <li><hr class="dropdown-divider"></li>
                 <li>
+                  <router-link class="dropdown-item" to="/account">
+                    <i class="bi bi-person-gear me-2"></i>账号设置
+                  </router-link>
+                </li>
+                <li>
                   <button class="dropdown-item" type="button" @click="handleSignOut">
                     <i class="bi bi-box-arrow-right me-2"></i>退出登录
                   </button>
@@ -76,6 +81,9 @@
             <div class="sidebar-link text-muted" style="pointer-events: none;">
               <i class="bi bi-person-circle me-2"></i>{{ authState.user.name || authState.user.username }}
             </div>
+            <router-link to="/account" class="sidebar-link" @click="closeMenu">
+              <i class="bi bi-person-gear me-2"></i>账号设置
+            </router-link>
             <a href="#" class="sidebar-link" @click.prevent="handleSignOut">
               <i class="bi bi-box-arrow-right me-2"></i>退出登录
             </a>

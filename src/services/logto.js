@@ -143,7 +143,8 @@ export async function refreshAuth() {
           user = {
             sub: claims.sub,
             username: claims.username || claims.name || claims.sub.slice(0, 8),
-            name: claims.name || null,
+            // 昵称以后端共享会话为准（账号设置页可自行修改），Logto claims 仅作回退
+            name: session.user.displayName || claims.name || null,
             email: claims.email || null,
             picture: claims.picture || null,
           };

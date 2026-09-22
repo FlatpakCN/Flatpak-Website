@@ -22,6 +22,11 @@ const routes = [
     meta: { pageKey: 'about' }
   },
   {
+    path: '/account',
+    name: 'Account',
+    component: () => import('../views/Account.vue')
+  },
+  {
     path: '/distro/:distroName?',
     name: 'Distro',
     component: Distro,
