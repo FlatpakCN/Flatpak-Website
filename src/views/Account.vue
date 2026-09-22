@@ -17,27 +17,41 @@
             </div>
             <div class="mb-3">
               <label class="form-label">邮箱</label>
-              <input class="form-control" :value="authState.user.email || '未绑定'" disabled>
-              <div class="form-text">邮箱由 Jumbotron 账号托管，如需修改请前往账户中心。</div>
+              <div class="d-flex gap-2">
+                <input class="form-control" :value="authState.user.email || '未绑定'" disabled>
+                <button type="button" class="btn btn-outline-secondary flex-shrink-0" @click="openAccountCenter('/account/email')">
+                  <i class="bi bi-pencil me-1"></i>修改邮箱
+                </button>
+              </div>
             </div>
-            <div class="mb-3">
+            <div class="mb-1">
               <label class="form-label">昵称</label>
-              <input class="form-control" :value="authState.user.name || '未设置'" disabled>
-              <div class="form-text">昵称与邮箱均由 Jumbotron 账号托管，如需修改请前往账户中心。</div>
+              <div class="d-flex gap-2">
+                <input class="form-control" :value="authState.user.name || '未设置'" disabled>
+                <button type="button" class="btn btn-outline-secondary flex-shrink-0" @click="openAccountCenter('/account/profile')">
+                  <i class="bi bi-pencil me-1"></i>修改昵称
+                </button>
+              </div>
+              <div class="form-text">昵称与邮箱由 Jumbotron 账号托管，修改完成后重新登录（或稍后）自动生效。</div>
             </div>
           </div>
         </div>
 
-        <!-- 账户中心 -->
+        <!-- 账号安全 -->
         <div class="card">
           <div class="card-body">
             <h2 class="h5 card-title mb-3">账号安全</h2>
             <p class="text-muted mb-3">
-              昵称与密码均由 Jumbotron 账号统一托管。前往账户中心可修改昵称、密码、绑定第三方登录等，修改后重新登录即可生效。
+              密码、MFA、关联账号等安全设置由 Jumbotron 账号统一托管。
             </p>
-            <button type="button" class="btn btn-outline-primary" @click="openAccountCenter">
-              <i class="bi bi-shield-lock me-1"></i>前往账户中心
-            </button>
+            <div class="d-flex flex-wrap gap-2">
+              <button type="button" class="btn btn-outline-primary" @click="openAccountCenter('/account/password')">
+                <i class="bi bi-shield-lock me-1"></i>修改密码
+              </button>
+              <button type="button" class="btn btn-outline-secondary" @click="openAccountCenter('/account/security')">
+                <i class="bi bi-shield me-1"></i>管理安全设置（MFA / 关联账号）
+              </button>
+            </div>
           </div>
         </div>
       </template>
@@ -58,11 +72,18 @@
 <script>
 import { authState, signIn } from '../services/logto.js';
 
+const ACCOUNT_CENTER = 'https://auth.jumbotron.cn';
+
+/**
+ * 前往 Jumbotron 账户中心的特定流程页
+ * 携带 redirect 参数：操作成功后自动返回本页（整页加载会重新拉取登录态）
+ */
 export default {
   name: 'Account',
   setup() {
-    function openAccountCenter() {
-      window.open('https://auth.jumbotron.cn/account', '_blank', 'noopener');
+    function openAccountCenter(path) {
+      const back = window.location.origin + window.location.pathname;
+      window.open(`${ACCOUNT_CENTER}${path}?redirect=${encodeURIComponent(back)}`, '_blank', 'noopener');
     }
 
     function handleSignIn() {
