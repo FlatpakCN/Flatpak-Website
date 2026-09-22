@@ -20,36 +20,23 @@
               <input class="form-control" :value="authState.user.email || '未绑定'" disabled>
               <div class="form-text">邮箱由 Jumbotron 账号托管，如需修改请前往账户中心。</div>
             </div>
-            <div class="mb-1">
-              <label class="form-label" for="nickname">昵称</label>
-              <div class="d-flex gap-2">
-                <input
-                  id="nickname"
-                  v-model="nickname"
-                  class="form-control"
-                  maxlength="50"
-                  placeholder="填写昵称（留空则显示用户名）"
-                  :disabled="saving"
-                  @keyup.enter="saveNickname"
-                >
-                <button type="button" class="btn btn-primary flex-shrink-0" :disabled="saving" @click="saveNickname">
-                  <span v-if="saving" class="spinner-border spinner-border-sm me-1"></span>保存
-                </button>
-              </div>
-              <div class="form-text">昵称会显示在导航栏与评论区，最多 50 个字符。</div>
+            <div class="mb-3">
+              <label class="form-label">昵称</label>
+              <input class="form-control" :value="authState.user.name || '未设置'" disabled>
+              <div class="form-text">昵称与邮箱均由 Jumbotron 账号托管，如需修改请前往账户中心。</div>
             </div>
           </div>
         </div>
 
-        <!-- 账号安全 -->
+        <!-- 账户中心 -->
         <div class="card">
           <div class="card-body">
             <h2 class="h5 card-title mb-3">账号安全</h2>
             <p class="text-muted mb-3">
-              密码由 Jumbotron 账号统一托管。前往账户中心可修改密码、绑定第三方登录等。
+              昵称与密码均由 Jumbotron 账号统一托管。前往账户中心可修改昵称、密码、绑定第三方登录等，修改后重新登录即可生效。
             </p>
             <button type="button" class="btn btn-outline-primary" @click="openAccountCenter">
-              <i class="bi bi-shield-lock me-1"></i>前往账户中心修改密码
+              <i class="bi bi-shield-lock me-1"></i>前往账户中心
             </button>
           </div>
         </div>
@@ -69,50 +56,11 @@
 </template>
 
 <script>
-import { ref, watch } from 'vue';
-import { authState, signIn, API_BASE } from '../services/logto.js';
+import { authState, signIn } from '../services/logto.js';
 
 export default {
   name: 'Account',
   setup() {
-    const nickname = ref('');
-    const saving = ref(false);
-
-    // 登录态就绪后同步当前昵称到输入框
-    watch(
-      () => (authState.value.ready ? authState.value.user : null),
-      (user) => {
-        if (user) nickname.value = user.name || '';
-      },
-      { immediate: true }
-    );
-
-    async function saveNickname() {
-      if (saving.value) return;
-      saving.value = true;
-      try {
-        const res = await fetch(`${API_BASE}/api/v2/auth/profile`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          credentials: 'include',
-          body: JSON.stringify({ displayName: nickname.value }),
-        });
-        const json = await res.json();
-        if (!res.ok || json?.code !== 0) {
-          throw new Error(json?.message || '保存失败');
-        }
-        // 立即更新本地登录态（导航栏昵称随之刷新）
-        if (authState.value.user) {
-          authState.value.user.name = json.data.displayName || null;
-        }
-        window.alert(json.message || '昵称已更新');
-      } catch (err) {
-        window.alert(err?.message || '保存失败，请稍后再试');
-      } finally {
-        saving.value = false;
-      }
-    }
-
     function openAccountCenter() {
       window.open('https://auth.jumbotron.cn/account', '_blank', 'noopener');
     }
@@ -123,7 +71,7 @@ export default {
       });
     }
 
-    return { nickname, saving, saveNickname, openAccountCenter, handleSignIn, authState };
+    return { openAccountCenter, handleSignIn, authState };
   }
 }
 </script>
