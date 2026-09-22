@@ -16,7 +16,7 @@
         v-model="draft"
         class="form-control"
         rows="3"
-        :placeholder="replyTo ? `回复 @${replyTo.author.displayName}...` : '发表你的评论...'"
+        :placeholder="replyTo ? `回复 @${replyTo.author.displayName}...` : '发表你的评论...（支持 Markdown）'"
         maxlength="2000"
         :disabled="submitting"
       ></textarea>
@@ -58,7 +58,7 @@
             <span v-if="comment.isPinned" class="badge rounded-pill text-bg-primary">置顶</span>
             <span class="comment-time text-muted">{{ formatTime(comment.createdAt) }}</span>
           </div>
-          <div class="comment-content">{{ comment.content }}</div>
+          <div class="comment-content markdown-body" v-html="renderMarkdown(comment.content)"></div>
           <!-- 回复按钮（仅登录用户） -->
           <div v-if="authState.ready && authState.authenticated" class="mt-1">
             <a href="#" class="comment-reply-link" @click.prevent="startReply(comment)">回复</a>
@@ -71,7 +71,7 @@
                 <span class="comment-author">{{ reply.author.displayName }}</span>
                 <span class="comment-time text-muted">{{ formatTime(reply.createdAt) }}</span>
               </div>
-              <div class="comment-content">{{ reply.content }}</div>
+              <div class="comment-content markdown-body" v-html="renderMarkdown(reply.content)"></div>
               <div v-if="authState.ready && authState.authenticated" class="mt-1">
                 <a href="#" class="comment-reply-link" @click.prevent="startReply(comment)">回复</a>
               </div>
@@ -94,6 +94,7 @@
 <script setup>
 import { ref, computed, watch } from 'vue'
 import { authState, signIn, ensureBackendSession, API_BASE } from '../services/logto.js'
+import { renderMarkdown } from '../utils/markdown.js'
 
 const props = defineProps({
   /** 评论对象类型：distro / docs / app */
@@ -297,9 +298,93 @@ watch(() => [props.targetType, props.targetKey], load, { immediate: true })
 .comment-content {
   font-size: 0.925rem;
   line-height: 1.6;
-  white-space: pre-wrap;
   word-break: break-word;
-  color: #343a40;
+}
+
+/* ===== Markdown 内容样式（v-html 渲染，需 :deep 穿透） ===== */
+
+/* 图片：限制尺寸避免撑爆版面，点击可看原图 */
+.comment-content :deep(img) {
+  max-width: 100%;
+  max-height: 320px;
+  width: auto;
+  border-radius: 6px;
+  border: 1px solid #dee2e6;
+  cursor: zoom-in;
+}
+
+/* 行内代码 */
+.comment-content :deep(code) {
+  background: #f1f3f5;
+  border-radius: 4px;
+  padding: 0.1em 0.4em;
+  font-size: 0.85em;
+}
+
+/* 代码块 */
+.comment-content :deep(pre) {
+  background: #f6f8fa;
+  border: 1px solid #e1e4e8;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  overflow-x: auto;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  margin: 0.5rem 0;
+}
+
+.comment-content :deep(pre code) {
+  background: transparent;
+  padding: 0;
+  font-size: inherit;
+}
+
+/* 引用 */
+.comment-content :deep(blockquote) {
+  border-left: 3px solid #00449e;
+  background: #f0f4ff;
+  margin: 0.5rem 0;
+  padding: 0.35rem 0.9rem;
+  border-radius: 0 6px 6px 0;
+  color: #495057;
+}
+
+/* 表格 */
+.comment-content :deep(table) {
+  border-collapse: collapse;
+  margin: 0.5rem 0;
+  font-size: 0.875rem;
+  display: block;
+  overflow-x: auto;
+}
+
+.comment-content :deep(th),
+.comment-content :deep(td) {
+  border: 1px solid #dee2e6;
+  padding: 0.35rem 0.7rem;
+}
+
+.comment-content :deep(th) {
+  background: #f8f9fa;
+}
+
+/* 其他块级元素间距 */
+.comment-content :deep(p) {
+  margin-bottom: 0.4rem;
+}
+
+.comment-content :deep(p:last-child) {
+  margin-bottom: 0;
+}
+
+.comment-content :deep(ul),
+.comment-content :deep(ol) {
+  margin: 0.4rem 0;
+  padding-left: 1.4rem;
+}
+
+.comment-content :deep(a) {
+  color: #00449e;
 }
 
 .comment-reply-link {
