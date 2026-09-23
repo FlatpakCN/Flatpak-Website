@@ -277,13 +277,13 @@ pre {
   object-fit: contain;
 }
 
-/* 下拉选择按钮（无边框 + 阴影，与卡片风格一致） */
+/* 下拉选择按钮（无边框 + 阴影，比卡片更重一档以突出交互控件） */
 .btn-distro-select {
   background-color: #fff;
   border: none;
   color: #333;
   min-height: 46px;
-  box-shadow: var(--app-shadow);
+  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.2);
 }
 
 .btn-distro-select:hover,

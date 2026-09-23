@@ -30,8 +30,9 @@ export default {
 }
 
 /* 卡片 / 下拉菜单：参考 Apps 站风格——去边框，统一阴影 */
+/* 主站页面为纯白底，阴影需比 Apps 站更明显才能区分层级 */
 :root {
-  --app-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  --app-shadow: 0 2px 12px rgba(0, 0, 0, 0.16);
 }
 .card {
   border: none;
