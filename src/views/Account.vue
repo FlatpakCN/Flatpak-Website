@@ -150,8 +150,5 @@ export default {
 .account-page {
   padding: 6rem 0 3rem;
 }
-.account-page .card {
-  border: none;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
-}
+/* 卡片边框与阴影走全局统一样式（.card 无边框 + 阴影） */
 </style>

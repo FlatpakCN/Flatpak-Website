@@ -83,7 +83,7 @@
 
           <!-- 右侧：FlatpakCN 运行时一键安装 -->
           <div class="col-lg-4">
-            <div class="card card-flatpakcn h-100">
+            <div class="card h-100">
               <div class="card-header card-header-green">
                 <h5 class="mb-0">安装 FlatpakCN 运行时（可选）</h5>
               </div>
@@ -247,11 +247,7 @@ export default {
 </script>
 
 <style scoped>
-/* 卡片边框与导航栏同色 */
-.card {
-  border-color: #00449e;
-}
-
+/* 卡片边框由全局统一样式去除（无边框 + 阴影），此处只保留 header 配色 */
 .card-header {
   display: flex;
   justify-content: space-between;
@@ -260,11 +256,7 @@ export default {
   color: #fff;
 }
 
-/* FlatpakCN 安装卡片：边框与标题栏使用 Bootstrap success 主题色 */
-.card-flatpakcn {
-  border-color: var(--bs-success) !important;
-}
-
+/* FlatpakCN 安装卡片：标题栏使用 Bootstrap success 主题色 */
 .card-header-green {
   background-color: var(--bs-success) !important;
 }
@@ -285,12 +277,13 @@ pre {
   object-fit: contain;
 }
 
-/* 下拉选择按钮（白底中性样式，不使用选中色背景） */
+/* 下拉选择按钮（无边框 + 阴影，与卡片风格一致） */
 .btn-distro-select {
   background-color: #fff;
-  border-color: #ced4da;
+  border: none;
   color: #333;
   min-height: 46px;
+  box-shadow: var(--app-shadow);
 }
 
 .btn-distro-select:hover,
@@ -298,9 +291,12 @@ pre {
 .btn-distro-select:active,
 .btn-distro-select:focus-visible {
   background-color: #f8f9fa;
-  border-color: #00449e;
   color: #333;
-  box-shadow: none;
+}
+
+.btn-distro-select:focus,
+.btn-distro-select:focus-visible {
+  box-shadow: 0 0 0 0.2rem rgba(0, 68, 158, 0.25);
 }
 
 /* 下拉容器宽度（置于配置说明上方，不占满整行） */

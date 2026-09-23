@@ -9,7 +9,7 @@
         <div class="row g-4">
           <!-- 左侧导航 -->
           <div class="col-md-3">
-            <div class="card shadow-sm sticky-top" style="top: 96px;">
+            <div class="card sticky-top" style="top: 96px;">
               <div class="card-body p-0">
                 <div class="docs-sidebar">
                   <div
