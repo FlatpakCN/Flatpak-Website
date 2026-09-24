@@ -126,6 +126,7 @@ import {
   updateAccountProfile,
   uploadAvatarData,
 } from '../services/logto.js';
+import { showAlert } from '../services/alertModal.js';
 
 const ACCOUNT_CENTER = 'https://auth.jumbotron.cn';
 const MAX_AVATAR_MB = 2;
@@ -184,11 +185,11 @@ export default {
       e.target.value = '';
       if (!file) return;
       if (!AVATAR_TYPES.includes(file.type)) {
-        window.alert('仅支持 PNG / JPG / WebP / GIF 图片');
+        showAlert('仅支持 PNG / JPG / WebP / GIF 图片', { title: '图片格式不支持', variant: 'warning' });
         return;
       }
       if (file.size > MAX_AVATAR_MB * 1024 * 1024) {
-        window.alert(`图片不能超过 ${MAX_AVATAR_MB}MB`);
+        showAlert(`图片不能超过 ${MAX_AVATAR_MB}MB`, { title: '图片过大', variant: 'warning' });
         return;
       }
       const reader = new FileReader();
@@ -200,12 +201,12 @@ export default {
           applyProfile(await updateAccountProfile({ avatar: url }));
           setStatus('头像已更新');
         } catch (err) {
-          window.alert(err?.message || '头像上传失败，请稍后再试');
+          showAlert(err?.message || '头像上传失败，请稍后再试', { title: '更换头像失败', variant: 'danger' });
         } finally {
           avatarBusy.value = false;
         }
       };
-      reader.onerror = () => window.alert('读取图片失败，请重试');
+      reader.onerror = () => showAlert('读取图片失败，请重试', { title: '更换头像失败', variant: 'danger' });
       reader.readAsDataURL(file);
     }
 
@@ -217,7 +218,7 @@ export default {
         applyProfile(await updateAccountProfile({ displayName }));
         setStatus('昵称已保存');
       } catch (err) {
-        window.alert(err?.message || '保存失败，请稍后再试');
+        showAlert(err?.message || '保存失败，请稍后再试', { title: '保存失败', variant: 'danger' });
       } finally {
         nameBusy.value = false;
       }
@@ -230,7 +231,7 @@ export default {
 
     function handleSignIn() {
       signIn().catch((err) => {
-        window.alert(err?.message || '登录暂不可用，请稍后再试');
+        showAlert(err?.message || '登录暂不可用，请稍后再试', { title: '登录失败', variant: 'danger' });
       });
     }
 

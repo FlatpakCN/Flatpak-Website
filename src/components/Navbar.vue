@@ -104,6 +104,7 @@ import { ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { siteConfig } from '@/config/apps.js';
 import { authState, signIn, signOut } from '../services/logto.js';
+import { showAlert } from '../services/alertModal.js';
 
 export default {
   name: 'Navbar',
@@ -134,7 +135,7 @@ export default {
       closeMenu()
       signIn().catch(err => {
         closeMenu()
-        window.alert(err?.message || '登录暂不可用，请稍后再试')
+        showAlert(err?.message || '登录暂不可用，请稍后再试', { title: '登录失败', variant: 'danger' })
       })
     }
 
@@ -142,7 +143,7 @@ export default {
       closeMenu()
       signOut().catch(err => {
         closeMenu()
-        window.alert(err?.message || '退出失败，请稍后再试')
+        showAlert(err?.message || '退出失败，请稍后再试', { title: '操作失败', variant: 'danger' })
       })
     }
 

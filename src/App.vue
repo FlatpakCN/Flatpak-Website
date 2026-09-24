@@ -3,18 +3,21 @@
     <Navbar />
     <router-view />
     <Footer />
+    <AlertModal />
   </div>
 </template>
 
 <script>
 import Navbar from './components/Navbar.vue'
 import Footer from './components/Footer.vue'
+import AlertModal from './components/AlertModal.vue'
 
 export default {
   name: 'App',
   components: {
     Navbar,
-    Footer
+    Footer,
+    AlertModal
   }
 }
 </script>

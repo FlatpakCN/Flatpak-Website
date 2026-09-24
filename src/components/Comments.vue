@@ -163,6 +163,7 @@
 import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import { authState, signIn, ensureBackendSession, API_BASE } from '../services/logto.js'
 import { renderMarkdown } from '../utils/markdown.js'
+import { showAlert } from '../services/alertModal.js'
 
 const props = defineProps({
   /** 评论对象类型：distro / docs / app */
@@ -295,7 +296,7 @@ async function submit() {
     showPreview.value = false
     await load()
   } catch (err) {
-    alert(err.message || '发表失败，请稍后重试')
+    showAlert(err.message || '发表失败，请稍后重试', { title: '发表失败', variant: 'danger' })
   } finally {
     submitting.value = false
   }
@@ -341,7 +342,7 @@ async function submitReply() {
     closeReply()
     await load()
   } catch (err) {
-    alert(err.message || '发表失败，请稍后重试')
+    showAlert(err.message || '发表失败，请稍后重试', { title: '发表失败', variant: 'danger' })
   } finally {
     submitting.value = false
   }
