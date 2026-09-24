@@ -22,6 +22,57 @@
           <li class="nav-item">
             <router-link to="/about" class="nav-link" :class="{ active: isActive('/about') }"><i class="bi bi-info-circle me-1"></i>关于</router-link>
           </li>
+          <li v-if="authState.authenticated && authState.user" class="nav-item">
+            <!-- 通知铃铛（已登录） -->
+            <div class="dropdown">
+              <button
+                class="nav-link btn btn-link nav-bell-btn position-relative"
+                type="button"
+                data-bs-toggle="dropdown"
+                aria-expanded="false"
+                aria-label="通知"
+                @click="onBellClick"
+              >
+                <i class="bi bi-bell"></i>
+                <span v-if="unreadCount > 0" class="badge rounded-pill bg-danger notif-badge">{{ unreadCount > 99 ? '99+' : unreadCount }}</span>
+              </button>
+              <div class="dropdown-menu dropdown-menu-end notif-menu">
+                <div class="d-flex align-items-center notif-header">
+                  <span class="fw-semibold">通知</span>
+                  <button v-if="unreadCount > 0" type="button" class="btn btn-sm btn-link text-decoration-none ms-auto p-0" @click="markAllRead">全部已读</button>
+                </div>
+                <div class="notif-list">
+                  <template v-if="notifications.length > 0">
+                    <button
+                      v-for="n in notifications"
+                      :key="n.id"
+                      type="button"
+                      class="notif-item"
+                      :class="{ 'is-unread': !n.isRead }"
+                      @click="openNotification(n)"
+                    >
+                      <img v-if="n.actor?.avatar" :src="n.actor.avatar" alt="" class="notif-avatar">
+                      <i v-else :class="['bi', n.type === 'mention' ? 'bi-at' : 'bi-chat-left-text', 'notif-icon']"></i>
+                      <div class="notif-body">
+                        <div class="notif-text">
+                          <strong>{{ n.actor?.displayName || '有人' }}</strong>{{ n.type === 'mention' ? ' 在评论中提到了你' : ' 回复了你的评论' }}
+                        </div>
+                        <div class="notif-excerpt text-truncate">{{ n.excerpt }}</div>
+                        <div class="notif-meta">
+                          <span>{{ targetLabel(n.targetType) }}</span>
+                          <span class="ms-auto">{{ timeAgo(n.createdAt) }}</span>
+                        </div>
+                      </div>
+                      <span v-if="!n.isRead" class="notif-dot" title="未读"></span>
+                    </button>
+                  </template>
+                  <div v-else class="text-center text-muted py-4 small">
+                    {{ notificationsLoaded ? '暂无通知' : '加载中...' }}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </li>
           <li class="nav-item">
             <!-- 已登录：用户下拉菜单 -->
             <div v-if="authState.authenticated && authState.user" class="dropdown">
@@ -100,16 +151,25 @@
 </template>
 
 <script>
-import { ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { ref, watch, onUnmounted } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { siteConfig } from '@/config/apps.js';
 import { authState, signIn, signOut } from '../services/logto.js';
 import { showAlert } from '../services/alertModal.js';
+import {
+  unreadCount,
+  notifications,
+  notificationsLoaded,
+  fetchUnreadCount,
+  fetchNotifications,
+  markNotificationsRead
+} from '../services/notifications.js';
 
 export default {
   name: 'Navbar',
   setup() {
     const route = useRoute()
+    const router = useRouter()
     const menuOpen = ref(false)
 
     function toggleMenu() {
@@ -147,6 +207,77 @@ export default {
       })
     }
 
+    // ===== 通知铃铛（已登录时每 60 秒轮询未读数） =====
+    let notifTimer = null
+
+    function startNotifPolling() {
+      stopNotifPolling()
+      if (!authState.value.authenticated) return
+      fetchUnreadCount()
+      notifTimer = setInterval(fetchUnreadCount, 60 * 1000)
+    }
+
+    function stopNotifPolling() {
+      if (notifTimer) {
+        clearInterval(notifTimer)
+        notifTimer = null
+      }
+    }
+
+    function onBellClick() {
+      fetchNotifications()
+    }
+
+    function markAllRead() {
+      markNotificationsRead({ all: true })
+    }
+
+    const NOTIF_TARGET_LABELS = { distro: '发行版配置', docs: '文档', app: '应用' }
+    function targetLabel(type) {
+      return NOTIF_TARGET_LABELS[type] || '评论'
+    }
+
+    /** 通知跳转地址：distro/docs 站内路由；app 跳 Apps 站 */
+    function notificationLink(n) {
+      if (!n.targetType || !n.targetKey) return null
+      if (n.targetType === 'distro') return `/distro/${encodeURIComponent(n.targetKey)}`
+      if (n.targetType === 'docs') return `/docs/${encodeURIComponent(n.targetKey)}`
+      if (n.targetType === 'app') return `https://apps.flatpak.cn/app/${encodeURIComponent(n.targetKey)}`
+      return null
+    }
+
+    function timeAgo(dateStr) {
+      const t = new Date(dateStr).getTime()
+      if (!Number.isFinite(t)) return ''
+      const diff = Math.floor((Date.now() - t) / 1000)
+      if (diff < 60) return '刚刚'
+      if (diff < 3600) return `${Math.floor(diff / 60)} 分钟前`
+      if (diff < 86400) return `${Math.floor(diff / 3600)} 小时前`
+      if (diff < 86400 * 30) return `${Math.floor(diff / 86400)} 天前`
+      return new Date(dateStr).toLocaleDateString('zh-CN')
+    }
+
+    function openNotification(n) {
+      if (!n.isRead) markNotificationsRead({ ids: [n.id] })
+      const link = notificationLink(n)
+      if (link) {
+        // 触发 Bootstrap dropdown 的外部点击关闭
+        document.body.click()
+        if (link.startsWith('http')) {
+          window.open(link, '_blank')
+        } else {
+          router.push(link)
+        }
+      }
+    }
+
+    watch(() => authState.value.authenticated, (authed) => {
+      if (authed) startNotifPolling()
+      else stopNotifPolling()
+    }, { immediate: true })
+
+    onUnmounted(stopNotifPolling)
+
     return {
       menuOpen,
       toggleMenu,
@@ -154,7 +285,15 @@ export default {
       isActive,
       authState,
       handleSignIn,
-      handleSignOut
+      handleSignOut,
+      unreadCount,
+      notifications,
+      notificationsLoaded,
+      onBellClick,
+      markAllRead,
+      targetLabel,
+      timeAgo,
+      openNotification
     }
   },
   computed: {
@@ -242,6 +381,112 @@ export default {
   object-fit: cover;
   background: rgba(255, 255, 255, 0.9);
   flex-shrink: 0;
+}
+
+/* ===== 通知铃铛 ===== */
+.nav-bell-btn {
+  background: none;
+  border: none;
+  box-shadow: none;
+  color: #fff !important;
+  text-decoration: none !important;
+  margin-right: 0.5rem;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.notif-badge {
+  position: absolute;
+  top: -4px;
+  right: -8px;
+  font-size: 0.6rem;
+  padding: 0.15rem 0.3rem;
+  line-height: 1.2;
+}
+
+.notif-menu {
+  width: 320px;
+  max-width: calc(100vw - 2rem);
+  padding: 0;
+}
+
+.notif-header {
+  padding: 0.65rem 1rem;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.notif-list {
+  max-height: 380px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.notif-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.65rem 1rem;
+  background: none;
+  border: none;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  text-align: left;
+  font-size: 0.875rem;
+  color: var(--bs-body-color);
+}
+.notif-item:last-child {
+  border-bottom: none;
+}
+.notif-item:hover {
+  background: rgba(0, 0, 0, 0.04);
+}
+.notif-item.is-unread {
+  background: rgba(0, 68, 158, 0.05);
+}
+
+.notif-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.notif-icon {
+  font-size: 1.25rem;
+  color: #6c757d;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.notif-body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.notif-text {
+  line-height: 1.4;
+}
+.notif-excerpt {
+  color: #6c757d;
+  margin-top: 2px;
+}
+.notif-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #adb5bd;
+  font-size: 0.75rem;
+  margin-top: 4px;
+}
+
+.notif-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #dc3545;
+  flex-shrink: 0;
+  margin-top: 6px;
 }
 
 .navbar-brand.active,
