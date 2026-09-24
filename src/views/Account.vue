@@ -110,7 +110,7 @@
         <div class="card-body text-center py-5">
           <p class="mb-3">登录后即可管理你的账号信息。</p>
           <button type="button" class="btn btn-primary" @click="handleSignIn">
-            <i class="bi bi-box-arrow-in-right me-1"></i>登录
+            <i class="bi bi-box-arrow-in-right me-1"></i>登录 / 注册
           </button>
         </div>
       </div>

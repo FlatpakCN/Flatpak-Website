@@ -74,9 +74,9 @@
                 </li>
               </ul>
             </div>
-            <!-- 未登录：登录按钮 -->
+            <!-- 未登录：登录 / 注册按钮 -->
             <a v-else href="#" class="nav-link" @click.prevent="handleSignIn">
-              <i class="bi bi-box-arrow-in-right me-1"></i>登录
+              <i class="bi bi-box-arrow-in-right me-1"></i>登录 / 注册
             </a>
           </li>
         </ul>
