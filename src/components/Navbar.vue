@@ -534,21 +534,21 @@ export default {
 .sidebar-body {
   flex: 1;
   overflow-y: auto;
-  padding: 0.5rem 0;
+  padding: 0;
 }
 
-/* 侧边栏 Tabs（菜单 / 用户）：吸顶，品牌蓝下划线激活态 */
+/* 侧边栏 Tabs（菜单 / 用户）：与导航同色品牌蓝底，选中项淡白背景块（同 Apps 底部导航） */
 .sidebar-tabs {
   display: flex;
   position: sticky;
   top: 0;
   z-index: 1;
-  background: #fff;
-  border-bottom: 1px solid #e9ecef;
+  background: #00449e;
 }
 
 .sidebar-tab {
   flex: 1;
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -556,17 +556,32 @@ export default {
   padding: 0.7rem 0;
   background: none;
   border: none;
-  border-bottom: 2px solid transparent;
-  color: #666;
+  color: rgba(255, 255, 255, 0.75);
   font: inherit;
   font-size: 0.95rem;
-  margin-bottom: -1px;
+}
+
+.sidebar-tab:hover,
+.sidebar-tab.active {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.12);
 }
 
 .sidebar-tab.active {
-  color: #00449e;
   font-weight: 600;
-  border-bottom-color: #00449e;
+}
+
+/* 选中指示条：贴 Tab 底部，与 Apps 底部导航呼应 */
+.sidebar-tab.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 2.5rem;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: #fff;
 }
 
 .sidebar-link {
