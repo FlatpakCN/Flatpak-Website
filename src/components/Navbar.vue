@@ -385,6 +385,8 @@ export default {
 
 /* ===== 通知铃铛 ===== */
 .nav-bell-btn {
+  display: inline-flex;
+  align-items: center;
   background: none;
   border: none;
   box-shadow: none;
@@ -393,6 +395,9 @@ export default {
   margin-right: 0.5rem;
   font-size: 1.1rem;
   line-height: 1;
+  /* 与相邻 nav-link 的上下内边距保持一致，避免图标相对导航文字偏上 */
+  padding-top: 0.5rem;
+  padding-bottom: calc(0.5rem - 2px);
 }
 
 .notif-badge {
