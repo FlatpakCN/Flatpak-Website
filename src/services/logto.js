@@ -37,7 +37,8 @@ export function getClient() {
     client = new LogtoClient({
       endpoint,
       appId,
-      scopes: ['openid', 'profile', 'email', 'offline_access'],
+      // 'all' 为旧版 Logto Account API 的资料读写作用域（新版会忽略未知作用域）
+      scopes: ['openid', 'profile', 'email', 'offline_access', 'all'],
       resources: resource ? [resource] : undefined,
     });
   }
@@ -157,6 +158,8 @@ export async function refreshAuth(silent = false) {
         name: session.user.displayName || null,
         email: session.user.email || null,
         picture: session.user.avatar || null,
+        // avatar 为 picture 的别名（组件统一读 user.avatar）
+        avatar: session.user.avatar || null,
       };
       try {
         if (await getClient().isAuthenticated()) {
@@ -168,6 +171,7 @@ export async function refreshAuth(silent = false) {
             name: session.user.displayName || claims.name || null,
             email: claims.email || null,
             picture: session.user.avatar || claims.picture || null,
+            avatar: session.user.avatar || claims.picture || null,
           };
           syncBackendSession();
         }
@@ -239,6 +243,56 @@ export async function getAccessToken() {
   } catch {
     return null;
   }
+}
+
+/** 获取 Account API 访问令牌（站内修改姓名/头像时随请求交给后端转发 Jumbotron） */
+export async function getAccountToken() {
+  try {
+    return (await getClient().getAccessToken(ACCOUNT_API_RESOURCE)) || null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * 站内修改姓名/头像（后端转发 Jumbotron Account API，再更新本地资料）
+ * @param {{displayName?: string, avatar?: string}} fields
+ * @returns {Promise<{displayName: ?string, avatar: ?string}>}
+ */
+export async function updateAccountProfile(fields) {
+  const accountToken = await getAccountToken();
+  if (!accountToken) {
+    throw new Error('无法获取账户令牌，请退出后重新登录再试');
+  }
+  const res = await fetch(`${API_BASE}/api/v2/auth/profile`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
+    body: JSON.stringify({ ...fields, accountToken }),
+  });
+  const json = await res.json();
+  if (!res.ok || json?.code !== 0) {
+    throw new Error(json?.message || '保存失败，请稍后再试');
+  }
+  return json.data;
+}
+
+/**
+ * 上传头像文件（dataURL），后端转存 COS 并返回地址
+ * @param {string} imageData - data:image/png;base64,... 形式的图片数据
+ */
+export async function uploadAvatarData(imageData) {
+  const res = await fetch(`${API_BASE}/api/v2/auth/avatar`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
+    body: JSON.stringify({ imageData }),
+  });
+  const json = await res.json();
+  if (!res.ok || json?.code !== 0) {
+    throw new Error(json?.message || '头像上传失败');
+  }
+  return json.data.url;
 }
 
 // 应用启动时初始化登录状态
