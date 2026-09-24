@@ -92,38 +92,54 @@
           <button class="sidebar-close" @click="closeMenu">&times;</button>
         </div>
         <div class="sidebar-body">
-          <router-link to="/distro" class="sidebar-link" :class="{ active: isActive('/distro') }" @click="closeMenu">
-            <i class="bi bi-gear me-2"></i>发行版配置
-          </router-link>
-          <router-link to="/docs" class="sidebar-link" :class="{ active: isActive('/docs') }" @click="closeMenu">
-            <i class="bi bi-book me-2"></i>文档
-          </router-link>
-          <router-link to="/about" class="sidebar-link" :class="{ active: isActive('/about') }" @click="closeMenu">
-            <i class="bi bi-info-circle me-2"></i>关于
-          </router-link>
-          <template v-if="authState.authenticated && authState.user">
-            <div class="sidebar-link text-muted" style="pointer-events: none;">
-              <img v-if="authState.user.avatar" :src="authState.user.avatar" alt="" class="nav-avatar me-2">
-              <i v-else class="bi bi-person-circle me-2"></i>{{ authState.user.name || authState.user.username }}
-            </div>
-            <!-- 通知（侧边栏内嵌展开列表） -->
-            <button type="button" class="sidebar-link" @click="toggleSidebarNotif">
-              <i class="bi bi-bell me-2"></i>通知
-              <span v-if="unreadCount > 0" class="badge rounded-pill bg-danger ms-auto notif-side-badge">{{ unreadCount > 99 ? '99+' : unreadCount }}</span>
+          <!-- 侧边栏 Tabs：菜单 / 用户 -->
+          <div class="sidebar-tabs" role="tablist">
+            <button type="button" class="sidebar-tab" :class="{ active: sidebarTab === 'menu' }" @click="sidebarTab = 'menu'">菜单</button>
+            <button type="button" class="sidebar-tab" :class="{ active: sidebarTab === 'user' }" @click="sidebarTab = 'user'">
+              用户
+              <span v-if="authState.authenticated && authState.user && unreadCount > 0" class="badge rounded-pill bg-danger notif-side-badge">{{ unreadCount > 99 ? '99+' : unreadCount }}</span>
             </button>
-            <div v-if="sidebarNotifOpen" class="sidebar-notif">
-              <NotifList @navigate="closeSidebarNotif" />
-            </div>
-            <router-link to="/account" class="sidebar-link" @click="closeMenu">
-              <i class="bi bi-person-gear me-2"></i>账号设置
+          </div>
+
+          <!-- 菜单 Tab：导航链接 -->
+          <div v-if="sidebarTab === 'menu'" class="sidebar-tab-pane">
+            <router-link to="/distro" class="sidebar-link" :class="{ active: isActive('/distro') }" @click="closeMenu">
+              <i class="bi bi-gear me-2"></i>发行版配置
             </router-link>
-            <a href="#" class="sidebar-link" @click.prevent="handleSignOut">
-              <i class="bi bi-box-arrow-right me-2"></i>退出登录
+            <router-link to="/docs" class="sidebar-link" :class="{ active: isActive('/docs') }" @click="closeMenu">
+              <i class="bi bi-book me-2"></i>文档
+            </router-link>
+            <router-link to="/about" class="sidebar-link" :class="{ active: isActive('/about') }" @click="closeMenu">
+              <i class="bi bi-info-circle me-2"></i>关于
+            </router-link>
+          </div>
+
+          <!-- 用户 Tab：账号相关 -->
+          <div v-else class="sidebar-tab-pane">
+            <template v-if="authState.authenticated && authState.user">
+              <div class="sidebar-link text-muted" style="pointer-events: none;">
+                <img v-if="authState.user.avatar" :src="authState.user.avatar" alt="" class="nav-avatar me-2">
+                <i v-else class="bi bi-person-circle me-2"></i>{{ authState.user.name || authState.user.username }}
+              </div>
+              <!-- 通知（侧边栏内嵌展开列表） -->
+              <button type="button" class="sidebar-link" @click="toggleSidebarNotif">
+                <i class="bi bi-bell me-2"></i>通知
+                <span v-if="unreadCount > 0" class="badge rounded-pill bg-danger ms-auto notif-side-badge">{{ unreadCount > 99 ? '99+' : unreadCount }}</span>
+              </button>
+              <div v-if="sidebarNotifOpen" class="sidebar-notif">
+                <NotifList @navigate="closeSidebarNotif" />
+              </div>
+              <router-link to="/account" class="sidebar-link" @click="closeMenu">
+                <i class="bi bi-person-gear me-2"></i>账号设置
+              </router-link>
+              <a href="#" class="sidebar-link" @click.prevent="handleSignOut">
+                <i class="bi bi-box-arrow-right me-2"></i>退出登录
+              </a>
+            </template>
+            <a v-else href="#" class="sidebar-link" @click.prevent="handleSignIn">
+              <i class="bi bi-box-arrow-in-right me-2"></i>登录 / 注册
             </a>
-          </template>
-          <a v-else href="#" class="sidebar-link" @click.prevent="handleSignIn">
-            <i class="bi bi-box-arrow-in-right me-2"></i>登录 / 注册
-          </a>
+          </div>
         </div>
       </div>
     </div>
@@ -219,8 +235,17 @@ export default {
       document.body.click()
     }
 
-    // ===== 移动端侧边栏：内嵌通知列表 =====
+    // ===== 移动端侧边栏：Tabs（菜单 / 用户）+ 内嵌通知列表 =====
+    const sidebarTab = ref('menu')
     const sidebarNotifOpen = ref(false)
+
+    // 侧边栏关闭时回到「菜单」Tab 并收起通知列表
+    watch(menuOpen, (open) => {
+      if (!open) {
+        sidebarTab.value = 'menu'
+        sidebarNotifOpen.value = false
+      }
+    })
 
     function toggleSidebarNotif() {
       sidebarNotifOpen.value = !sidebarNotifOpen.value
@@ -253,6 +278,7 @@ export default {
       onBellClick,
       markAllRead,
       closeNotifPanel,
+      sidebarTab,
       sidebarNotifOpen,
       toggleSidebarNotif,
       closeSidebarNotif
@@ -509,6 +535,38 @@ export default {
   flex: 1;
   overflow-y: auto;
   padding: 0.5rem 0;
+}
+
+/* 侧边栏 Tabs（菜单 / 用户）：吸顶，品牌蓝下划线激活态 */
+.sidebar-tabs {
+  display: flex;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #fff;
+  border-bottom: 1px solid #e9ecef;
+}
+
+.sidebar-tab {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.7rem 0;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: #666;
+  font: inherit;
+  font-size: 0.95rem;
+  margin-bottom: -1px;
+}
+
+.sidebar-tab.active {
+  color: #00449e;
+  font-weight: 600;
+  border-bottom-color: #00449e;
 }
 
 .sidebar-link {
