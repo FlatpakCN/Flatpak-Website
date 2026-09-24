@@ -66,6 +66,7 @@
       <div class="comments-list">
         <div v-for="comment in comments" :key="comment.id" class="comment-item">
           <div class="d-flex align-items-center gap-2 mb-1">
+            <img v-if="comment.author.avatar" :src="comment.author.avatar" alt="" class="comment-avatar">
             <span class="comment-author">{{ comment.author.displayName }}</span>
             <span v-if="comment.isPinned" class="badge rounded-pill text-bg-primary">置顶</span>
             <span class="comment-time text-muted">{{ formatTime(comment.createdAt) }}</span>
@@ -80,6 +81,7 @@
           <div v-if="comment.replies.length" class="comment-replies">
             <div v-for="reply in comment.replies" :key="reply.id" class="comment-item reply">
               <div class="d-flex align-items-center gap-2 mb-1">
+                <img v-if="reply.author.avatar" :src="reply.author.avatar" alt="" class="comment-avatar">
                 <span class="comment-author">{{ reply.author.displayName }}</span>
                 <span class="comment-time text-muted">{{ formatTime(reply.createdAt) }}</span>
               </div>
@@ -541,6 +543,15 @@ watch(() => [props.targetType, props.targetKey], load, { immediate: true })
   font-weight: 600;
   font-size: 0.9rem;
   color: #212529;
+}
+
+/* 评论者头像（跟随 Jumbotron 账号资料） */
+.comment-avatar {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
 }
 
 .comment-time {

@@ -31,7 +31,8 @@
                 data-bs-toggle="dropdown"
                 aria-expanded="false"
               >
-                <i class="bi bi-person-circle me-1"></i>{{ authState.user.name || authState.user.username }}
+                <img v-if="authState.user.avatar" :src="authState.user.avatar" alt="" class="nav-avatar me-1">
+                <i v-else class="bi bi-person-circle me-1"></i>{{ authState.user.name || authState.user.username }}
               </button>
               <ul class="dropdown-menu dropdown-menu-end">
                 <li v-if="authState.user.email">
@@ -79,7 +80,8 @@
           </router-link>
           <template v-if="authState.authenticated && authState.user">
             <div class="sidebar-link text-muted" style="pointer-events: none;">
-              <i class="bi bi-person-circle me-2"></i>{{ authState.user.name || authState.user.username }}
+              <img v-if="authState.user.avatar" :src="authState.user.avatar" alt="" class="nav-avatar me-2">
+              <i v-else class="bi bi-person-circle me-2"></i>{{ authState.user.name || authState.user.username }}
             </div>
             <router-link to="/account" class="sidebar-link" @click="closeMenu">
               <i class="bi bi-person-gear me-2"></i>账号设置
@@ -229,6 +231,16 @@ export default {
   text-decoration: none !important;
   margin-right: 1rem;
   font-size: 1rem;
+}
+
+/* 登录用户头像（跟随 Jumbotron 账号资料） */
+.nav-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: rgba(255, 255, 255, 0.9);
+  flex-shrink: 0;
 }
 
 .navbar-brand.active,

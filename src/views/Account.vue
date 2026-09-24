@@ -26,22 +26,14 @@
               <div class="form-text">邮箱由 Jumbotron 账号托管，如需修改请前往账户中心。</div>
             </div>
             <div class="mb-1">
-              <label class="form-label" for="nickname">昵称</label>
+              <label class="form-label">昵称</label>
               <div class="d-flex gap-2">
-                <input
-                  id="nickname"
-                  v-model="nickname"
-                  class="form-control"
-                  maxlength="50"
-                  placeholder="填写昵称（留空则显示用户名）"
-                  :disabled="saving"
-                  @keyup.enter="saveNickname"
-                >
-                <button type="button" class="btn btn-primary flex-shrink-0" :disabled="saving" @click="saveNickname">
-                  <span v-if="saving" class="spinner-border spinner-border-sm me-1"></span>保存
+                <input class="form-control" :value="authState.user.name || '未设置'" disabled>
+                <button type="button" class="btn btn-outline-secondary flex-shrink-0" @click="openAccountCenter('/account/profile')">
+                  <i class="bi bi-pencil me-1"></i>修改昵称
                 </button>
               </div>
-              <div class="form-text">昵称会显示在导航栏与评论区，最多 50 个字符。</div>
+              <div class="form-text">昵称与头像跟随 Jumbotron 账号资料，修改后重新登录本站即可同步。</div>
             </div>
           </div>
         </div>
@@ -79,8 +71,7 @@
 </template>
 
 <script>
-import { ref, watch } from 'vue';
-import { authState, signIn, API_BASE } from '../services/logto.js';
+import { authState, signIn } from '../services/logto.js';
 
 const ACCOUNT_CENTER = 'https://auth.jumbotron.cn';
 
@@ -91,45 +82,6 @@ const ACCOUNT_CENTER = 'https://auth.jumbotron.cn';
 export default {
   name: 'Account',
   setup() {
-    const nickname = ref('');
-    const saving = ref(false);
-
-    // 登录态就绪后同步当前昵称到输入框
-    watch(
-      () => (authState.value.ready ? authState.value.user : null),
-      (user) => {
-        if (user) nickname.value = user.name || '';
-      },
-      { immediate: true }
-    );
-
-    /** 站内修改昵称（后端更新后立即同步本地登录态） */
-    async function saveNickname() {
-      if (saving.value) return;
-      saving.value = true;
-      try {
-        const res = await fetch(`${API_BASE}/api/v2/auth/profile`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          credentials: 'include',
-          body: JSON.stringify({ displayName: nickname.value }),
-        });
-        const json = await res.json();
-        if (!res.ok || json?.code !== 0) {
-          throw new Error(json?.message || '保存失败');
-        }
-        // 立即更新本地登录态（导航栏昵称随之刷新）
-        if (authState.value.user) {
-          authState.value.user.name = json.data.displayName || null;
-        }
-        window.alert(json.message || '昵称已更新');
-      } catch (err) {
-        window.alert(err?.message || '保存失败，请稍后再试');
-      } finally {
-        saving.value = false;
-      }
-    }
-
     function openAccountCenter(path) {
       const back = window.location.origin + window.location.pathname;
       window.open(`${ACCOUNT_CENTER}${path}?redirect=${encodeURIComponent(back)}`, '_blank', 'noopener');
@@ -141,7 +93,7 @@ export default {
       });
     }
 
-    return { nickname, saving, saveNickname, openAccountCenter, handleSignIn, authState };
+    return { openAccountCenter, handleSignIn, authState };
   }
 }
 </script>

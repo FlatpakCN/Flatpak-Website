@@ -25,6 +25,9 @@ export const logtoConfigured = Boolean(endpoint && appId);
 /** 登录回调路由 */
 export const LOGTO_CALLBACK_PATH = '/auth/callback';
 
+/** Logto Account API 资源标识（后端用它实时拉取 Jumbotron 账号的姓名/头像） */
+const ACCOUNT_API_RESOURCE = 'https://default.logto.io/account';
+
 let client = null;
 
 /** 获取 Logto 客户端单例（仅登录回调页直接使用） */
@@ -47,13 +50,22 @@ export const authState = ref({ ready: false, authenticated: false, user: null })
 /** 把 idToken 交给后端换取共享会话 Cookie（登录成功后调用，供其他站点检测登录态） */
 async function syncBackendSession() {
   try {
-    const idToken = await getClient().getIdToken();
+    const client = getClient();
+    const idToken = await client.getIdToken();
     if (!idToken) return;
+    // 附带 Account API 访问令牌（可选）：后端用它实时拉取 Jumbotron 账号的姓名/头像；
+    // 获取失败不影响会话建立，后端会回退用 idToken claims 同步
+    let accountToken = null;
+    try {
+      accountToken = (await client.getAccessToken(ACCOUNT_API_RESOURCE)) || null;
+    } catch {
+      // 旧版 Logto 或未启用 Account API 时忽略
+    }
     await fetch(`${API_BASE}/api/v2/auth/session`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'include',
-      body: JSON.stringify({ idToken }),
+      body: JSON.stringify({ idToken, accountToken }),
     });
   } catch {
     // 同步失败不影响本站登录态
@@ -103,13 +115,20 @@ export async function ensureBackendSession() {
   }
   if (!logtoConfigured) return false;
   try {
-    const idToken = await getClient().getIdToken();
+    const client = getClient();
+    const idToken = await client.getIdToken();
     if (!idToken) return false;
+    let accountToken = null;
+    try {
+      accountToken = (await client.getAccessToken(ACCOUNT_API_RESOURCE)) || null;
+    } catch {
+      // 同 syncBackendSession：Account API 令牌可选
+    }
     const res = await fetch(`${API_BASE}/api/v2/auth/session`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'include',
-      body: JSON.stringify({ idToken }),
+      body: JSON.stringify({ idToken, accountToken }),
     });
     const json = await res.json();
     return Boolean(json?.data?.authenticated);
@@ -137,7 +156,7 @@ export async function refreshAuth(silent = false) {
         username: session.user.username,
         name: session.user.displayName || null,
         email: session.user.email || null,
-        picture: null,
+        picture: session.user.avatar || null,
       };
       try {
         if (await getClient().isAuthenticated()) {
@@ -145,10 +164,10 @@ export async function refreshAuth(silent = false) {
           user = {
             sub: claims.sub,
             username: claims.username || claims.name || claims.sub.slice(0, 8),
-            // 昵称以后端会话（站内可修改）为准，Logto claims 仅作回退
+            // 昵称/头像以后端会话（登录时从 Jumbotron 账号资料同步）为准，Logto claims 仅作回退
             name: session.user.displayName || claims.name || null,
             email: claims.email || null,
-            picture: claims.picture || null,
+            picture: session.user.avatar || claims.picture || null,
           };
           syncBackendSession();
         }
