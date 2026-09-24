@@ -25,9 +25,6 @@ export const logtoConfigured = Boolean(endpoint && appId);
 /** 登录回调路由 */
 export const LOGTO_CALLBACK_PATH = '/auth/callback';
 
-/** Logto Account API 资源标识（后端用它实时拉取 Jumbotron 账号的姓名/头像） */
-const ACCOUNT_API_RESOURCE = 'https://default.logto.io/account';
-
 let client = null;
 
 /** 获取 Logto 客户端单例（仅登录回调页直接使用） */
@@ -37,8 +34,9 @@ export function getClient() {
     client = new LogtoClient({
       endpoint,
       appId,
-      // 'all' 为旧版 Logto Account API 的资料读写作用域（新版会忽略未知作用域）
-      scopes: ['openid', 'profile', 'email', 'offline_access', 'all'],
+      // 旧版 Logto 不识别 Account API 作用域，只请求基础 OIDC 作用域；
+      // 资料修改走后端 Management API（M2M），与前端令牌无关
+      scopes: ['openid', 'profile', 'email', 'offline_access'],
       resources: resource ? [resource] : undefined,
     });
   }
@@ -54,13 +52,13 @@ async function syncBackendSession() {
     const client = getClient();
     const idToken = await client.getIdToken();
     if (!idToken) return;
-    // 附带 Account API 访问令牌（可选）：后端用它实时拉取 Jumbotron 账号的姓名/头像；
-    // 获取失败不影响会话建立，后端会回退用 idToken claims 同步
+    // 附带 Account API 不透明令牌（可选，getAccessToken 不带 resource 参数）：
+    // 后端用它实时拉取 Jumbotron 账号的姓名/头像；获取失败不影响会话建立
     let accountToken = null;
     try {
-      accountToken = (await client.getAccessToken(ACCOUNT_API_RESOURCE)) || null;
+      accountToken = (await client.getAccessToken()) || null;
     } catch {
-      // 旧版 Logto 或未启用 Account API 时忽略
+      // 未启用 Account API 时忽略
     }
     await fetch(`${API_BASE}/api/v2/auth/session`, {
       method: 'POST',
@@ -121,7 +119,7 @@ export async function ensureBackendSession() {
     if (!idToken) return false;
     let accountToken = null;
     try {
-      accountToken = (await client.getAccessToken(ACCOUNT_API_RESOURCE)) || null;
+      accountToken = (await client.getAccessToken()) || null;
     } catch {
       // 同 syncBackendSession：Account API 令牌可选
     }
@@ -245,10 +243,13 @@ export async function getAccessToken() {
   }
 }
 
-/** 获取 Account API 访问令牌（站内修改姓名/头像时随请求交给后端转发 Jumbotron） */
+/**
+ * 获取 Account API 不透明令牌（新版 Logto 用 getAccessToken 不带 resource 参数获取；
+ * 传资源标识会报 oidc.invalid_target）。失败返回 null
+ */
 export async function getAccountToken() {
   try {
-    return (await getClient().getAccessToken(ACCOUNT_API_RESOURCE)) || null;
+    return (await getClient().getAccessToken()) || null;
   } catch {
     return null;
   }
