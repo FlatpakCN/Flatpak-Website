@@ -571,17 +571,9 @@ export default {
   font-weight: 600;
 }
 
-/* 选中指示条：贴 Tab 底部，与 Apps 底部导航呼应 */
-.sidebar-tab.active::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 2.5rem;
-  height: 3px;
-  border-radius: 3px 3px 0 0;
-  background: #fff;
+/* Tabs 与下方内容的间距 */
+.sidebar-tab-pane {
+  padding-top: 0.5rem;
 }
 
 .sidebar-link {
