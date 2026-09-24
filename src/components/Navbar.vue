@@ -129,7 +129,7 @@
               <div v-if="sidebarNotifOpen" class="sidebar-notif">
                 <NotifList @navigate="closeSidebarNotif" />
               </div>
-              <router-link to="/account" class="sidebar-link" @click="closeMenu">
+              <router-link to="/account" class="sidebar-link" :class="{ active: isActive('/account') }" @click="closeMenu">
                 <i class="bi bi-person-gear me-2"></i>账号设置
               </router-link>
               <a href="#" class="sidebar-link" @click.prevent="handleSignOut">
@@ -436,9 +436,11 @@ export default {
   border-bottom: 2px solid #fff;
 }
 
-/* 导航激活态加粗变白；排除下拉菜单项，避免下拉内 router-link 激活时白字白底不可见 */
-.router-link-active:not(.dropdown-item),
-.active:not(.dropdown-item) {
+/* 导航激活态加粗变白；排除下拉菜单项与侧边栏链接，
+   避免下拉/侧边栏内 router-link 激活时白字落在浅色背景上不可见
+   （侧边栏激活态由 .sidebar-link.active 的蓝底白字处理） */
+.router-link-active:not(.dropdown-item):not(.sidebar-link),
+.active:not(.dropdown-item):not(.sidebar-link) {
   color: #fff !important;
   font-weight: bold;
   text-decoration: none !important;
