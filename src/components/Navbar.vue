@@ -248,7 +248,9 @@ export default {
   border-bottom: 2px solid #fff;
 }
 
-.router-link-active, .active {
+/* 导航激活态加粗变白；排除下拉菜单项，避免下拉内 router-link 激活时白字白底不可见 */
+.router-link-active:not(.dropdown-item),
+.active:not(.dropdown-item) {
   color: #fff !important;
   font-weight: bold;
   text-decoration: none !important;
