@@ -27,6 +27,33 @@ export const pageMeta = {
     ogUrl: 'https://flatpak.cn/privacy',
     ogType: 'website'
   },
+  terms: {
+    title: '用户协议 - FlatpakCN',
+    description: 'FlatpakCN 用户协议（服务条款）：约定您使用本站服务时的权利与义务。',
+    keywords: 'FlatpakCN,用户协议,服务条款,条款',
+    ogTitle: '用户协议 - FlatpakCN',
+    ogDescription: 'Flatpak——应用分发的未来',
+    ogUrl: 'https://flatpak.cn/terms',
+    ogType: 'website'
+  },
+  copyright: {
+    title: '版权声明 - FlatpakCN',
+    description: 'FlatpakCN 版权声明：原创内容转载规范、Flatpak 官方内容许可与应用图标版权归属。',
+    keywords: 'FlatpakCN,版权声明,版权,知识产权,CC BY-SA',
+    ogTitle: '版权声明 - FlatpakCN',
+    ogDescription: 'Flatpak——应用分发的未来',
+    ogUrl: 'https://flatpak.cn/copyright',
+    ogType: 'website'
+  },
+  infringement: {
+    title: '侵权投诉 - FlatpakCN',
+    description: 'FlatpakCN 侵权投诉：投诉邮箱、"通知—删除"机制说明与处理流程。',
+    keywords: 'FlatpakCN,侵权投诉,通知删除,版权投诉,DMCA',
+    ogTitle: '侵权投诉 - FlatpakCN',
+    ogDescription: 'Flatpak——应用分发的未来',
+    ogUrl: 'https://flatpak.cn/infringement',
+    ogType: 'website'
+  },
   distro: {
     title: '发行版配置指南 - FlatpakCN',
     description: 'Linux 发行版 Flatpak 安装配置指南。',

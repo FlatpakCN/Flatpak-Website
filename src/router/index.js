@@ -33,6 +33,24 @@ const routes = [
     meta: { pageKey: 'privacy' }
   },
   {
+    path: '/terms',
+    name: 'Terms',
+    component: () => import('../views/Terms.vue'),
+    meta: { pageKey: 'terms' }
+  },
+  {
+    path: '/copyright',
+    name: 'Copyright',
+    component: () => import('../views/Copyright.vue'),
+    meta: { pageKey: 'copyright' }
+  },
+  {
+    path: '/infringement',
+    name: 'Infringement',
+    component: () => import('../views/Infringement.vue'),
+    meta: { pageKey: 'infringement' }
+  },
+  {
     path: '/distro/:distroName?',
     name: 'Distro',
     component: Distro,

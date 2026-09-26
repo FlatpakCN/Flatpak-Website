@@ -30,8 +30,18 @@
                 <li><a href="//apps.flatpak.cn" target="_blank" class="text-white text-decoration-none"><i class="bi bi-box-arrow-up-right me-2"></i>浏览应用</a></li>
                 <li><a href="https://flatpak.org/" target="_blank" class="text-white text-decoration-none"><i class="bi bi-arrow-up-right me-2"></i>Flatpak 官网</a></li>
                 <li><a href="/sitemap.xml" class="text-white text-decoration-none"><i class="bi bi-diagram-3 me-2"></i>网站地图</a></li>
-                <li><router-link to="/privacy" class="text-white text-decoration-none"><i class="bi bi-shield-lock me-2"></i>隐私政策</router-link></li>
                 <li><a href="https://cnb.cool/FlatpakCN/Flatpak-Website" target="_blank" class="text-white text-decoration-none"><i class="bi bi-github me-2"></i>云原生构建</a></li>
+              </ul>
+            </div>
+
+            <!-- 协议与声明 -->
+            <div>
+              <div class="footer-title">协议与声明</div>
+              <ul class="list-unstyled mb-0">
+                <li><router-link to="/privacy" class="text-white text-decoration-none"><i class="bi bi-shield-lock me-2"></i>隐私政策</router-link></li>
+                <li><router-link to="/terms" class="text-white text-decoration-none"><i class="bi bi-file-earmark-text me-2"></i>用户协议</router-link></li>
+                <li><router-link to="/copyright" class="text-white text-decoration-none"><i class="bi bi-c-circle me-2"></i>版权声明</router-link></li>
+                <li><router-link to="/infringement" class="text-white text-decoration-none"><i class="bi bi-envelope-exclamation me-2"></i>侵权投诉</router-link></li>
               </ul>
             </div>
 
