@@ -18,6 +18,15 @@ export const pageMeta = {
     ogUrl: 'https://flatpak.cn/about',
     ogType: 'website'
   },
+  privacy: {
+    title: '隐私政策 - FlatpakCN',
+    description: 'FlatpakCN 隐私政策：说明本站收集哪些信息、如何使用 Cookie 与本地存储，以及您享有的权利。',
+    keywords: 'FlatpakCN,隐私政策,隐私,Cookie,数据保护',
+    ogTitle: '隐私政策 - FlatpakCN',
+    ogDescription: 'Flatpak——应用分发的未来',
+    ogUrl: 'https://flatpak.cn/privacy',
+    ogType: 'website'
+  },
   distro: {
     title: '发行版配置指南 - FlatpakCN',
     description: 'Linux 发行版 Flatpak 安装配置指南。',

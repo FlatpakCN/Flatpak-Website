@@ -27,6 +27,12 @@ const routes = [
     component: () => import('../views/Account.vue')
   },
   {
+    path: '/privacy',
+    name: 'Privacy',
+    component: () => import('../views/Privacy.vue'),
+    meta: { pageKey: 'privacy' }
+  },
+  {
     path: '/distro/:distroName?',
     name: 'Distro',
     component: Distro,

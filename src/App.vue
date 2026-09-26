@@ -4,6 +4,17 @@
     <router-view />
     <Footer />
     <AlertModal />
+
+    <!-- Cookie 隐私提示（Bootstrap Alert，首次访问显示，点击后本地记住不再弹出） -->
+    <div v-if="!cookieNoticeDismissed" class="alert alert-primary cookie-notice" role="alert">
+      <div class="container d-flex flex-wrap align-items-center justify-content-center justify-content-md-between gap-2">
+        <span class="small">
+          <i class="bi bi-cookie me-1" aria-hidden="true"></i>我们使用 Cookie 与本地存储保持登录状态并改善浏览体验。
+          继续访问即表示同意<a href="/privacy" class="alert-link text-decoration-none">隐私政策</a>。
+        </span>
+        <button type="button" class="btn-close flex-shrink-0" aria-label="关闭" @click="dismissCookieNotice"></button>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -12,12 +23,37 @@ import Navbar from './components/Navbar.vue'
 import Footer from './components/Footer.vue'
 import AlertModal from './components/AlertModal.vue'
 
+const COOKIE_NOTICE_KEY = 'cookie_notice_dismissed'
+
 export default {
   name: 'App',
   components: {
     Navbar,
     Footer,
     AlertModal
+  },
+  data() {
+    return {
+      // 首次访问显示 Cookie 提示；同意后写入 localStorage，之后不再弹出
+      cookieNoticeDismissed: false
+    }
+  },
+  mounted() {
+    try {
+      this.cookieNoticeDismissed = !!localStorage.getItem(COOKIE_NOTICE_KEY)
+    } catch {
+      // 存储不可用（如隐私模式）时每次会话内提示一次
+    }
+  },
+  methods: {
+    dismissCookieNotice() {
+      this.cookieNoticeDismissed = true
+      try {
+        localStorage.setItem(COOKIE_NOTICE_KEY, '1')
+      } catch {
+        // 忽略持久化失败，仅本次会话不再提示
+      }
+    }
   }
 }
 </script>
@@ -43,6 +79,16 @@ export default {
 }
 .dropdown-menu {
   border: none;
+  box-shadow: var(--app-shadow);
+}
+
+/* Cookie 隐私提示条：Bootstrap Alert 底部悬浮 */
+.cookie-notice {
+  position: fixed;
+  left: 1rem;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 1045;
   box-shadow: var(--app-shadow);
 }
 </style>
