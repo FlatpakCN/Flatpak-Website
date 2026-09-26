@@ -11,7 +11,7 @@
           </div>
         </div>
         
-        <!-- 左侧：下拉选择 + 配置说明；右侧：FlatpakCN 运行时 -->
+        <!-- 左侧：下拉选择 + 配置说明；右侧：FlatpakCN 本地服务 -->
         <div class="row mt-4">
           <div class="col-lg-8">
             <!-- 发行版下拉选择（位于配置说明上方） -->
@@ -81,19 +81,19 @@
             <Comments v-if="selectedDistro" target-type="distro" :target-key="selectedDistro.name.toLowerCase()" class="mt-5" />
           </div>
 
-          <!-- 右侧：FlatpakCN 运行时一键安装 -->
+          <!-- 右侧：FlatpakCN 本地服务一键安装 -->
           <div class="col-lg-4">
             <div class="card h-100">
               <div class="card-header card-header-green">
-                <h5 class="mb-0">安装 FlatpakCN 运行时（可选）</h5>
+                <h5 class="mb-0">安装 FlatpakCN 本地服务（可选）</h5>
               </div>
               <div class="card-body">
-                <p>想在浏览器里图形化管理 Flatpak 应用？运行以下一键命令安装 FlatpakCN 运行时（自动识别架构、注册开机自启）：</p>
+                <p>想在浏览器里图形化管理 Flatpak 应用？运行以下一键命令安装 FlatpakCN 本地服务（自动识别架构、注册开机自启）：</p>
                 <CodeBlock code="curl -fsSL https://cnb.cool/FlatpakCN/Flatpak-Runtime/-/git/raw/master/scripts/install.sh | sudo sh" />
                 <p>安装后访问 <a href="https://apps.flatpak.cn/">应用商店</a> 即可通过网页管理已安装应用。卸载请运行：</p>
                 <CodeBlock code="curl -fsSL https://cnb.cool/FlatpakCN/Flatpak-Runtime/-/git/raw/master/scripts/uninstall.sh | sudo sh" />
                 <div class="alert alert-primary alert-opensource mb-0 mt-3" role="alert">
-                  FlatpakCN 运行时为开源软件，源码仓库：<a href="https://cnb.cool/FlatpakCN/Flatpak-Runtime" class="alert-link" target="_blank" rel="noopener">cnb.cool/FlatpakCN/Flatpak-Runtime</a>
+                  FlatpakCN 本地服务为开源软件，仅在本地监听，不会上传您的个人数据。源码仓库：<a href="https://cnb.cool/FlatpakCN/Flatpak-Runtime" class="alert-link" target="_blank" rel="noopener">cnb.cool/FlatpakCN/Flatpak-Runtime</a>
                 </div>
               </div>
             </div>

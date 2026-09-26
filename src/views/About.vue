@@ -22,6 +22,46 @@
           </div>
         </div>
 
+        <!-- FlatpakCN 应用商店 -->
+        <div class="row mb-5">
+          <div class="col-12">
+            <h3 class="mb-3">FlatpakCN 应用商店</h3>
+            <p class="fs-6">FlatpakCN 应用商店（apps.flatpak.cn）专注于 Flatpak 应用分发，为中文用户提供应用的浏览、搜索、安装与管理体验。</p>
+            <ul>
+              <li><strong>海量应用，随心选择</strong> — 从熟悉的大厂应用到新兴的独立开发者佳作，数千款应用满足您的所需。</li>
+              <li><strong>透明安全</strong> — 清晰可见应用是否已通过开发者验证、所需权限，以及是否开源并可审计。</li>
+              <li><strong>精心策划</strong> — 通过首页轮播、每日推荐与分类精选，发现有趣且优质的应用。</li>
+              <li><strong>随处可用，设备无界</strong> — 无论 Steam Deck、Linux 工作站、树莓派还是罕见的 Linux 手机，都能获得合适的应用。</li>
+              <li><strong>无需命令行</strong> — 配合 FlatpakCN 本地服务，可直接在网页中完成安装、卸载与更新。</li>
+            </ul>
+            <p class="mb-2">开发者可通过 Flathub 发布应用，触达多个发行版的用户群；应用数据基于 Flathub 公开数据构建。</p>
+            <div class="d-flex flex-wrap gap-3">
+              <a href="https://apps.flatpak.cn" target="_blank" class="btn btn-primary">
+                <i class="bi bi-box me-2"></i>打开应用商店
+              </a>
+              <a href="https://docs.flathub.org/docs/category/for-app-authors" target="_blank" rel="noopener" class="btn btn-outline-secondary">
+                发布应用 <i class="bi bi-arrow-up-right"></i>
+              </a>
+              <a href="https://cnb.cool/FlatpakCN/Flatpak-Apps" target="_blank" rel="noopener" class="btn btn-outline-secondary">
+                源代码 <i class="bi bi-arrow-up-right"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- FlatpakCN 本地服务 -->
+        <div class="row mb-5">
+          <div class="col-12">
+            <h3 class="mb-3">FlatpakCN 本地服务</h3>
+            <p class="fs-6">FlatpakCN 本地服务运行在您的电脑后台，为应用商店的「应用管理」提供安装、卸载、更新等本地 Flatpak 操作能力，通过本地 HTTP API 与网页通信，自动识别架构、可注册开机自启。</p>
+            <p class="mb-2">安装后，您可以在应用商店直接管理已安装的应用与运行时：查看列表、检查更新、一键卸载、导出/导入应用列表等，无需命令行。</p>
+            <p class="text-muted small mb-3">该服务为开源软件，仅在本地监听，不会上传您的个人数据。</p>
+            <a href="https://cnb.cool/FlatpakCN/Flatpak-Runtime" target="_blank" rel="noopener" class="btn btn-outline-secondary">
+              源代码仓库 <i class="bi bi-arrow-up-right"></i>
+            </a>
+          </div>
+        </div>
+
         <!-- 法律信息 -->
         <div class="row mb-5">
           <div class="col-12">
