@@ -321,6 +321,9 @@ export default {
 .navbar-flatpak-logo {
   display: inline-flex;
   align-items: center;
+  /* 行高归一：让 "Flatpak" 文本以实际字形盒与图标居中，
+     避免继承的 1.5 行高产生半行距把文字压低（对齐 Apps 端品牌） */
+  line-height: 1;
 }
 
 .navbar-flatpak-logo::before {
