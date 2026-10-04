@@ -61,7 +61,8 @@ export default {
 <style>
 /* 全局样式 */
 #app-wrapper {
-  padding-top: 76px; /* 为固定导航栏留出空间 */
+  /* 与 navbar 实际高度（60px）一致，避免导航与内容之间露出页面白底 */
+  padding-top: 60px;
 }
 
 .home, .distro, .about {
