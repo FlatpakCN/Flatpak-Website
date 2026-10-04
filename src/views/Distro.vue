@@ -39,6 +39,7 @@
                       type="text"
                       class="form-control form-control-sm"
                       placeholder="搜索发行版..."
+                      aria-label="搜索发行版"
                     >
                   </div>
                 </li>

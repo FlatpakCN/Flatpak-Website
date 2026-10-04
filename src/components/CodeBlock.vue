@@ -5,6 +5,7 @@
       class="form-control code-input"
       :value="code"
       readonly
+      aria-label="命令代码（只读，点击全选）"
       @click="$event.target.select()"
     />
     <button

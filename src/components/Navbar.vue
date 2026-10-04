@@ -1,7 +1,7 @@
 <template>
   <nav class="navbar navbar-expand-lg navbar-transparent">
     <div class="container">
-      <router-link class="navbar-brand" to="/" active-class="active">
+      <router-link class="navbar-brand" to="/" active-class="active" aria-label="Flatpak 首页">
         <span class="navbar-flatpak-logo"></span>
       </router-link>
       
