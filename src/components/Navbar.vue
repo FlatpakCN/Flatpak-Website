@@ -14,13 +14,13 @@
       <div class="collapse navbar-collapse d-none d-lg-flex">
         <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
           <li class="nav-item">
-            <router-link to="/distro" class="nav-link" :class="{ active: isActive('/distro') }"><i class="bi bi-gear me-1"></i>发行版配置</router-link>
+            <router-link to="/" class="nav-link" :class="{ active: isActive('/') }"><i class="bi bi-house me-1"></i>首页</router-link>
+          </li>
+          <li class="nav-item">
+            <router-link to="/distro" class="nav-link" :class="{ active: isActive('/distro') }"><i class="bi bi-gear me-1"></i>配置</router-link>
           </li>
           <li class="nav-item">
             <router-link to="/docs" class="nav-link" :class="{ active: isActive('/docs') }"><i class="bi bi-book me-1"></i>文档</router-link>
-          </li>
-          <li class="nav-item">
-            <router-link to="/about" class="nav-link" :class="{ active: isActive('/about') }"><i class="bi bi-info-circle me-1"></i>关于</router-link>
           </li>
           <li v-if="authState.authenticated && authState.user" class="nav-item">
             <!-- 通知铃铛（已登录） -->
@@ -103,14 +103,14 @@
 
           <!-- 菜单 Tab：导航链接 -->
           <div v-if="sidebarTab === 'menu'" class="sidebar-tab-pane">
+            <router-link to="/" class="sidebar-link" :class="{ active: isActive('/') }" @click="closeMenu">
+              <i class="bi bi-house me-2"></i>首页
+            </router-link>
             <router-link to="/distro" class="sidebar-link" :class="{ active: isActive('/distro') }" @click="closeMenu">
-              <i class="bi bi-gear me-2"></i>发行版配置
+              <i class="bi bi-gear me-2"></i>配置
             </router-link>
             <router-link to="/docs" class="sidebar-link" :class="{ active: isActive('/docs') }" @click="closeMenu">
               <i class="bi bi-book me-2"></i>文档
-            </router-link>
-            <router-link to="/about" class="sidebar-link" :class="{ active: isActive('/about') }" @click="closeMenu">
-              <i class="bi bi-info-circle me-2"></i>关于
             </router-link>
           </div>
 
@@ -183,8 +183,10 @@ export default {
       sidebarNotifOpen.value = false
     })
 
-    // 手动路由匹配：当前路径以 target 开头即为激活
+    // 手动路由匹配：当前路径以 target 开头即为激活；首页用精确匹配
+    // （'/' 用 startsWith 会让所有路径都命中首页高亮）
     function isActive(target) {
+      if (target === '/') return route.path === '/'
       return route.path.startsWith(target)
     }
 
@@ -335,19 +337,25 @@ export default {
 .navbar .nav-link {
   color: #fff !important;
   text-decoration: none !important;
-  margin-right: 1rem;
+  margin: 0 0.25rem;
   font-size: 1rem;
-  padding-bottom: calc(0.5rem - 2px);
+  padding: 0.5rem 0.625rem;
+  border-radius: 0.5rem;
+  border-bottom: 2px solid transparent;
+  transition: background-color 0.15s ease-in-out, color 0.15s ease-in-out;
 }
 
+/* 参考 Apps 端 navbar：悬浮圆角半透明白底 */
 .navbar .nav-link:hover {
-  color: rgba(255, 255, 255, 0.8) !important;
+  color: #fff !important;
+  background: rgba(255, 255, 255, 0.12);
 }
 
 .navbar .nav-link.active,
 .navbar .nav-link.router-link-active {
-  border-bottom: 2px solid #fff;
-  padding-bottom: calc(0.5rem - 2px);
+  border-bottom-color: transparent;
+  background: rgba(255, 255, 255, 0.12);
+  font-weight: 600;
 }
 
 /* 用户下拉按钮：覆盖 btn-link 默认色，保持与导航一致 */
@@ -357,8 +365,10 @@ export default {
   box-shadow: none;
   color: #fff !important;
   text-decoration: none !important;
-  margin-right: 1rem;
+  margin: 0 0.25rem;
   font-size: 1rem;
+  padding: 0.5rem 0.625rem;
+  border-radius: 0.5rem;
 }
 
 /* 登录用户头像（跟随 Jumbotron 账号资料） */
@@ -380,12 +390,12 @@ export default {
   box-shadow: none;
   color: #fff !important;
   text-decoration: none !important;
-  margin-right: 0.5rem;
+  margin: 0 0.25rem;
   font-size: 1.1rem;
   line-height: 1;
-  /* 与相邻 nav-link 的上下内边距保持一致，避免图标相对导航文字偏上 */
-  padding-top: 0.5rem;
-  padding-bottom: calc(0.5rem - 2px);
+  /* 与相邻 nav-link 的内边距保持一致，避免图标相对导航文字偏上 */
+  padding: 0.5rem 0.625rem;
+  border-radius: 0.5rem;
 }
 
 .notif-badge {
