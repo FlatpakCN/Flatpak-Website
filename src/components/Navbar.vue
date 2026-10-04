@@ -441,11 +441,6 @@ export default {
   padding: 0.15rem 0.4rem;
 }
 
-.navbar-brand.active,
-.navbar-brand.router-link-active {
-  border-bottom: 2px solid #fff;
-}
-
 /* 导航激活态加粗变白；排除下拉菜单项与侧边栏链接，
    避免下拉/侧边栏内 router-link 激活时白字落在浅色背景上不可见
    （侧边栏激活态由 .sidebar-link.active 的蓝底白字处理） */
