@@ -303,6 +303,8 @@ export default {
   padding-top: 0;
   padding-bottom: 0;
   align-items: center;
+  /* 底边投影与 Apps 端一致，突出顶栏与内容的层次 */
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
 }
 
 .navbar-brand {
