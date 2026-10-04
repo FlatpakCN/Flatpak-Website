@@ -298,8 +298,9 @@ export default {
 .navbar-transparent {
   background-color: #00449e !important;
   z-index: 1030;
-  padding-top: 1rem;
-  padding-bottom: 1rem;
+  /* 与 Apps 端 navbar 高度（4.75rem = 上下各 0.375rem + 内容 4rem）一致 */
+  padding-top: 0.375rem;
+  padding-bottom: 0.375rem;
 }
 
 .navbar-brand {
