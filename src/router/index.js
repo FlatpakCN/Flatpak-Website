@@ -78,8 +78,16 @@ const routes = [
 const router = createRouter({
   history: createWebHistory(),
   routes,
-  scrollBehavior() {
-    return { top: 0 }
+  scrollBehavior(to, from, savedPosition) {
+    // 滚动发生在 .site-content 容器内（navbar 以下），window 滚动已禁用
+    if (savedPosition) return savedPosition;
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        const container = document.querySelector('.site-content');
+        if (container) container.scrollTo({ top: 0 });
+        resolve({ top: 0 });
+      }, 100);
+    });
   }
 })
 

@@ -1,5 +1,5 @@
 <template>
-  <nav class="navbar navbar-expand-lg navbar-transparent fixed-top">
+  <nav class="navbar navbar-expand-lg navbar-transparent">
     <div class="container">
       <router-link class="navbar-brand" to="/" active-class="active">
         <span class="navbar-flatpak-logo"></span>
@@ -297,8 +297,8 @@ export default {
 <style scoped>
 .navbar-transparent {
   background-color: #00449e !important;
-  z-index: 1030;
-  /* 与 Apps 端 navbar 一致：固定高度 4.75rem（76px），内容垂直居中 */
+  /* Apps 端同款：navbar 为固定高度 flex 子项，不参与页面滚动 */
+  flex-shrink: 0;
   height: 4.75rem;
   padding-top: 0;
   padding-bottom: 0;

@@ -1,8 +1,11 @@
 <template>
   <div id="app-wrapper">
     <Navbar />
-    <router-view />
-    <Footer />
+    <!-- 滚动区在 navbar 以下（参考 Apps 端）：navbar 不参与滚动 -->
+    <div class="site-content">
+      <router-view />
+      <Footer />
+    </div>
     <AlertModal />
 
     <!-- Cookie 隐私提示（Bootstrap Alert，首次访问显示，点击后本地记住不再弹出） -->
@@ -60,9 +63,17 @@ export default {
 
 <style>
 /* 全局样式 */
+/* 参考 Apps 端布局：navbar 固定高度，滚动条只出现在 navbar 以下的内容区 */
 #app-wrapper {
-  /* 与 Apps 端 navbar 高度一致（76px），为固定导航栏留出空间 */
-  padding-top: 76px;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.site-content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .home, .distro, .about {
