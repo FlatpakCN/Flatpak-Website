@@ -2,40 +2,23 @@
   <div class="home">
     <Banner title="Linux 应用的未来" />
 
-    <!-- 应用展示 & 快速行动卡片 -->
+    <!-- 应用展示：左侧文案+图标，右侧按钮垂直居中 -->
     <section class="py-5">
       <div class="container">
-        <p class="fs-5 mb-0">立即使用 Flatpak，从丰富的应用库中安装所需应用</p>
-        <AppShowcase />
-
-        <div class="row g-3 g-md-4 mt-4">
-          <div class="col-12 col-md-6">
-            <button type="button" class="cta-card c-primary w-100 text-start" @click="goToDistro">
-              <div class="cta-card__icon c-blue">
-                <i class="bi bi-gear" aria-hidden="true"></i>
-              </div>
-              <div class="flex-grow-1">
-                <div class="fw-bold">立即配置</div>
-                <div class="small text-body-secondary">为你的 Linux 发行版添加 Flatpak 支持</div>
-              </div>
-              <i class="bi bi-chevron-right ms-auto" aria-hidden="true"></i>
-            </button>
+        <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center gap-3">
+          <div class="flex-grow-1 min-w-0">
+            <p class="fs-5 mb-1">立即使用 Flatpak，从丰富的应用库中安装所需应用</p>
+            <AppShowcase />
           </div>
-          <div class="col-12 col-md-6">
-            <a href="//apps.flatpak.cn" target="_blank" rel="noopener" class="cta-card c-success w-100 text-start text-decoration-none">
-              <div class="cta-card__icon c-green">
-                <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
-              </div>
-              <div class="flex-grow-1">
-                <div class="fw-bold">访问商店</div>
-                <div class="small text-body-secondary">浏览应用集，发现更多 Linux 应用</div>
-              </div>
-              <i class="bi bi-chevron-right ms-auto" aria-hidden="true"></i>
-            </a>
-          </div>
+          <a href="https://apps.flatpak.cn" target="_blank" rel="noopener" class="store-link text-decoration-none flex-shrink-0 align-self-start align-self-md-auto">
+            前往应用商店 <i class="bi bi-box-arrow-up-right"></i>
+          </a>
         </div>
       </div>
     </section>
+
+    <!-- 四步上手：选发行版 → 复制命令 -->
+    <QuickStart />
     
     <!-- 特性介绍区域：卡片化网格 -->
     <section class="feature-section py-5">
@@ -89,12 +72,14 @@
 <script>
 import Banner from '../components/Banner.vue'
 import AppShowcase from '../components/AppShowcase.vue'
+import QuickStart from '../components/QuickStart.vue'
 
 export default {
   name: 'Home',
   components: {
     Banner,
-    AppShowcase
+    AppShowcase,
+    QuickStart
   },
   data() {
     return {
@@ -111,9 +96,6 @@ export default {
     }
   },
   methods: {
-    goToDistro() {
-      this.$router.push('/distro')
-    }
   }
 }
 </script>
@@ -138,50 +120,31 @@ export default {
   height: 100%;
 }
 
-/* 快速行动卡片（立即配置 / 访问商店）：与特性卡片同风格 */
-.cta-card {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  border: 0;
-  border-radius: 0.75rem;
-  padding: 1.25rem;
-  color: #fff;
-  text-decoration: none !important;
-  transition: filter 0.15s ease;
-}
-
-.cta-card:hover {
-  filter: brightness(1.08);
-}
-
-.cta-card:active {
-  filter: brightness(0.95);
-}
-
-/* 配置：品牌蓝；商店：绿色区分 */
-.cta-card.c-primary { background: linear-gradient(135deg, #00449e, #0062cc); }
-.cta-card.c-success { background: linear-gradient(135deg, #146c43, #1a9a5c); }
-
-.cta-card .fw-bold { font-size: 1.05rem; }
-.cta-card .text-body-secondary { color: rgba(255, 255, 255, 0.82) !important; }
-
-.cta-card__icon {
-  width: 3rem;
-  height: 3rem;
-  border-radius: 0.625rem;
+/* 应用展示标题行的商店引导按钮（实心） */
+.store-link {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  font-size: 1.3rem;
-  flex-shrink: 0;
-  background: rgba(255, 255, 255, 0.16);
+  gap: 0.35rem;
+  padding: 0.45rem 1.1rem;
+  background: #00449e;
+  border: 1.5px solid #00449e;
+  border-radius: 999px;
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.store-link:hover {
+  background: #0062cc;
+  border-color: #0062cc;
   color: #fff;
 }
 
-.cta-card .bi-chevron-right {
-  color: rgba(255, 255, 255, 0.7);
-  font-size: 1.1rem;
+.store-link .bi {
+  font-size: 0.9em;
 }
 
 .feature-card__icon {

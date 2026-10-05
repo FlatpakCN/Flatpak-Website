@@ -11,7 +11,52 @@
           <div class="col-md-3">
             <div class="card sticky-top" style="top: 96px;">
               <div class="card-body p-0">
-                <div class="docs-sidebar">
+                <!-- 文档搜索 -->
+                <div class="docs-search">
+                  <div class="search-wrapper">
+                    <i class="bi bi-search"></i>
+                    <input
+                      v-model="searchQuery"
+                      type="text"
+                      class="form-control form-control-sm"
+                      placeholder="搜索文档..."
+                      aria-label="搜索文档"
+                      @keydown.enter.prevent="goToFirstResult"
+                      @keydown.esc="searchQuery = ''"
+                    >
+                  </div>
+                </div>
+
+                <!-- 搜索结果（有关键词时替代导航树） -->
+                <template v-if="searchQuery.trim()">
+                  <div v-if="!searchIndexReady" class="search-state text-muted">
+                    <span class="spinner-border spinner-border-sm me-1"></span>正在建立索引...
+                  </div>
+                  <template v-else-if="searchResults.length">
+                    <div class="docs-sidebar">
+                      <div class="search-count text-muted small">匹配 {{ searchResults.length }} 篇文档</div>
+                      <a
+                        v-for="r in searchResults"
+                        :key="r.id"
+                        class="sidebar-link search-hit"
+                        :class="{ active: selectedId === r.id }"
+                        @click="openSearchResult(r.id)"
+                      >
+                        <span class="search-hit-title">
+                          <span class="sidebar-num">{{ r.num }}</span>
+                          {{ r.title }}
+                        </span>
+                        <span class="search-hit-snippet" v-html="highlightSnippet(r.snippet)"></span>
+                      </a>
+                    </div>
+                  </template>
+                  <div v-else class="search-state text-muted">
+                    <i class="bi bi-emoji-frown me-1"></i>没有匹配的文档
+                  </div>
+                </template>
+
+                <!-- 文档导航树 -->
+                <div v-else class="docs-sidebar">
                   <div
                     v-for="item in navTree"
                     :key="item.id"
@@ -75,13 +120,17 @@
 </template>
 
 <script>
-import { ref, computed, watch, onMounted } from 'vue'
+import { ref, watch, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import MarkdownIt from 'markdown-it'
 import Comments from '../components/Comments.vue'
-
-// 使用 Vite 的 import.meta.glob 在构建时发现所有 .md 文件（eager 模式）
-const mdModules = import.meta.glob('../../docs/**/*.md', { query: '?raw', import: 'default', eager: true })
+import {
+  allDocs,
+  loadDocContent,
+  ensureSearchIndex,
+  searchIndexReady,
+  searchDocs
+} from '../services/docsIndex.js'
 
 const md = new MarkdownIt({
   html: true,
@@ -124,61 +173,6 @@ md.renderer.rules.link_open = function(tokens, idx, options, env, self) {
 }
 
 /**
- * 从文件路径中提取文档 ID（去掉目录前缀和 .md 后缀）
- * 例: "../../docs/01-introduction.md" → "01-introduction"
- */
-function getDocId(filepath) {
-  return filepath.replace(/^.*[\/\\]/, '').replace(/\.md$/, '')
-}
-
-/**
- * 从文档 ID 中提取编号部分
- * 例: "02.1-basic-concepts" → "02.1"
- */
-function extractNum(id) {
-  const m = id.match(/^(\d+(?:\.\d+)*)/)
-  return m ? m[0] : ''
-}
-
-/**
- * 从文档 ID 中提取标题部分（去掉编号前缀和开头的 -）
- * 例: "02.1-basic-concepts" → "basic-concepts"
- */
-function extractSlug(id) {
-  return id.replace(/^\d+(?:\.\d+)*\-/, '')
-}
-
-/**
- * 将 kebab-case 转为正常显示标题
- * 例: "basic-concepts" → "Basic Concepts"
- */
-function slugToTitle(slug) {
-  return slug
-    .split('-')
-    .map(w => w.charAt(0).toUpperCase() + w.slice(1))
-    .join(' ')
-}
-
-/**
- * 从 markdown 内容中提取第一个 H1 标题
- */
-function extractH1(content) {
-  const m = content.match(/^#\s+(.+)/m)
-  return m ? m[1].trim() : ''
-}
-
-// 构建时准备好所有文档数据
-const allDocs = Object.entries(mdModules).map(([filepath, content]) => {
-  const id = getDocId(filepath)
-  const num = extractNum(id)
-  const slug = extractSlug(id)
-  const h1 = extractH1(content)
-  const title = h1 || slugToTitle(slug)
-  const depth = num.split('.').length
-  return { id, num, slug, title, content, depth, filepath }
-}).sort((a, b) => a.num.localeCompare(b.num, undefined, { numeric: true }))
-
-/**
  * 将扁平文档列表构建为导航树（前两级：章节 → 小节）
  * 第三级及更深归入其父级
  */
@@ -207,6 +201,16 @@ function buildNavTree(docs) {
 
 const navTree = buildNavTree(allDocs)
 
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, (c) => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+  ))
+}
+
+function escapeRegExp(value) {
+  return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
 export default {
   name: 'Docs',
   components: { Comments },
@@ -216,6 +220,38 @@ export default {
     const selectedId = ref('')
     const loading = ref(false)
     const renderedContent = ref('')
+
+    // ===== 全文搜索（索引与检索逻辑在 services/docsIndex.js，与全局搜索共用） =====
+    const searchQuery = ref('')
+    const searchResults = ref([])
+
+    function doSearch() {
+      searchResults.value = searchDocs(searchQuery.value, 20)
+    }
+
+    watch(searchQuery, doSearch)
+    // 索引后台预热完成时重放当前关键词（可能用户已输入）
+    watch(searchIndexReady, doSearch)
+
+    /** 摘录中高亮关键词（先转义再包 mark，防 XSS） */
+    function highlightSnippet(text) {
+      const html = escapeHtml(text)
+      const tokens = [...new Set(searchQuery.value.trim().toLowerCase().split(/\s+/))].filter(Boolean)
+      if (!tokens.length) return html
+      const pattern = tokens.map(t => escapeRegExp(escapeHtml(t))).join('|')
+      return html.replace(new RegExp(`(${pattern})`, 'gi'), '<mark>$1</mark>')
+    }
+
+    function openSearchResult(id) {
+      searchQuery.value = ''
+      selectDoc(id)
+    }
+
+    function goToFirstResult() {
+      if (searchResults.value.length) {
+        openSearchResult(searchResults.value[0].id)
+      }
+    }
 
     // 从 URL 参数获取 docId，不存在时跳转 404
     function resolveDocId() {
@@ -231,13 +267,14 @@ export default {
       return allDocs.length > 0 ? allDocs[0].id : ''
     }
 
-    function renderDoc(id) {
+    async function renderDoc(id) {
       const doc = allDocs.find(d => d.id === id)
       if (!doc) return
       loading.value = true
-      // 微任务延迟，让加载状态先显示
-      Promise.resolve().then(() => {
-        renderedContent.value = md.render(doc.content)
+      try {
+        const content = await loadDocContent(id)
+        renderedContent.value = content ? md.render(content) : ''
+      } finally {
         loading.value = false
         // 滚动到内容区顶部，留出 navbar 高度（76px）+ 额外间距
         const contentEl = document.querySelector('.docs .col-md-9')
@@ -245,7 +282,7 @@ export default {
           const top = contentEl.getBoundingClientRect().top + window.scrollY - 76 - 16
           window.scrollTo({ top, behavior: 'smooth' })
         }
-      })
+      }
     }
 
     // 监听路由参数变化，加载对应文档
@@ -261,6 +298,8 @@ export default {
       const id = resolveDocId()
       selectedId.value = id
       renderDoc(id)
+      // 后台预热：加载全部文档建立搜索索引（同时预热切换缓存）
+      ensureSearchIndex()
     })
 
     function selectDoc(id) {
@@ -305,7 +344,13 @@ export default {
       navTree,
       selectDoc,
       handleContentClick,
-      getGrandchildren
+      getGrandchildren,
+      searchQuery,
+      searchResults,
+      searchIndexReady,
+      highlightSnippet,
+      openSearchResult,
+      goToFirstResult
     }
   }
 }
@@ -365,6 +410,78 @@ export default {
 .sidebar-link.grandchild {
   padding-left: 3rem;
   font-size: 0.8rem;
+}
+
+/* ===== 文档搜索 ===== */
+.docs-search {
+  padding: 0.75rem 0.75rem 0.5rem;
+  border-bottom: 1px solid #eef1f5;
+}
+
+.search-wrapper {
+  position: relative;
+}
+
+.search-wrapper .bi-search {
+  position: absolute;
+  left: 0.65rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #6c757d;
+  font-size: 0.8rem;
+}
+
+.search-wrapper input {
+  padding-left: 1.8rem;
+  border-radius: 0.5rem;
+}
+
+.search-state {
+  padding: 1rem;
+  font-size: 0.85rem;
+}
+
+.search-count {
+  padding: 0.5rem 1rem 0.25rem;
+}
+
+/* 搜索结果项：标题 + 命中摘录两行 */
+.sidebar-link.search-hit {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.15rem;
+}
+
+.search-hit-title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.25rem;
+}
+
+.search-hit-snippet {
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: #6c757d;
+  padding-left: calc(1.5em + 0.25rem);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.sidebar-link.active .search-hit-snippet {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.search-hit-snippet :deep(mark) {
+  background: rgba(255, 193, 7, 0.35);
+  color: inherit;
+  padding: 0 1px;
+  border-radius: 2px;
+}
+
+.sidebar-link.active .search-hit-snippet :deep(mark) {
+  background: rgba(255, 255, 255, 0.3);
 }
 
 /* Markdown 渲染样式 */

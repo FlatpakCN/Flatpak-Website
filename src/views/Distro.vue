@@ -1,6 +1,5 @@
 <template>
   <div class="distro">
-    
     <!-- 发行版配置内容 -->
     <section class="py-5">
       <div class="container">
@@ -10,11 +9,25 @@
             <p>Flatpak 在所有主流 Linux 发行版上均可使用。请选择您正在使用的发行版以获取特定的安装和配置说明。</p>
           </div>
         </div>
-        
-        <!-- 左侧：下拉选择 + 配置说明；右侧：FlatpakCN 本地服务 -->
+
+        <!-- 热门发行版快捷入口 -->
+        <div class="distro-quick-picks d-flex flex-wrap gap-2 mt-4">
+          <button
+            v-for="name in popularDistros"
+            :key="name"
+            type="button"
+            class="distro-chip"
+            :class="{ active: selectedDistro && selectedDistro.name === name }"
+            @click="selectByName(name)"
+          >
+            <img v-if="getDistroIcon(name)" :src="getDistroIcon(name)" :alt="name">
+            <span>{{ name }}</span>
+          </button>
+        </div>
+
         <div class="row mt-4">
           <div class="col-lg-8">
-            <!-- 发行版下拉选择（位于配置说明上方） -->
+            <!-- 发行版下拉选择 -->
             <div class="dropdown distro-select mb-4" ref="dropdownRef">
               <button
                 type="button"
@@ -63,28 +76,43 @@
               </ul>
             </div>
 
-            <!-- 配置说明内容 -->
+            <!-- 未选择时的空状态 -->
             <div v-if="!selectedDistro" class="text-center py-5">
               <i class="bi bi-info-circle-fill text-primary" style="font-size: 3rem;"></i>
               <h4 class="mt-3">请选择一个发行版</h4>
-              <p class="text-muted">从上方下拉列表中选择您的 Linux 发行版以查看详细的配置说明</p>
+              <p class="text-muted">点击上方热门发行版快速开始，或从下拉列表中选择</p>
             </div>
 
-            <!-- 选定发行版的配置说明 -->
+            <!-- 选定发行版的步骤化配置指南 -->
             <div v-if="selectedDistro">
-              <template v-for="(seg, i) in guideSegments" :key="i">
-                <div v-if="seg.type === 'text'" v-html="seg.content"></div>
-                <CodeBlock v-else :code="seg.content" />
-              </template>
-            </div>
+              <ol class="guide-steps list-unstyled mb-0">
+                <li v-for="(step, i) in guideSteps" :key="i" class="guide-step">
+                  <span class="guide-step-num">{{ i + 1 }}</span>
+                  <div class="guide-step-body">
+                    <div v-if="step.desc" class="guide-step-desc" v-html="step.desc"></div>
+                    <CodeBlock v-for="(cmd, j) in step.cmds" :key="j" :code="cmd" />
+                  </div>
+                </li>
+              </ol>
 
-            <!-- 发行版配置评论（按发行版关联） -->
-            <Comments v-if="selectedDistro" target-type="distro" :target-key="selectedDistro.name.toLowerCase()" class="mt-5" />
+              <!-- 结尾说明（重启提示等） -->
+              <div v-if="guideNote" class="guide-note" v-html="guideNote"></div>
+
+              <!-- 国内镜像加速提示 -->
+              <div class="mirror-card mt-4">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                  <i class="bi bi-lightning-charge-fill mirror-icon" aria-hidden="true"></i>
+                  <strong>国内镜像加速（可选）</strong>
+                </div>
+                <p class="small text-body-secondary mb-2">完成上述配置后，可将 Flathub 仓库的下载地址切换到国内镜像，应用下载更快：</p>
+                <CodeBlock :code="mirrorCmd" />
+              </div>
+            </div>
           </div>
 
           <!-- 右侧：FlatpakCN 本地服务一键安装 -->
           <div class="col-lg-4">
-            <div class="card h-100">
+            <div class="card">
               <div class="card-header card-header-green">
                 <h5 class="mb-0">安装 FlatpakCN 本地服务（可选）</h5>
               </div>
@@ -100,6 +128,13 @@
             </div>
           </div>
         </div>
+
+        <!-- 发行版配置评论：通栏，移动端位于本地服务卡片之后 -->
+        <div v-if="selectedDistro" class="row mt-4">
+          <div class="col-12">
+            <Comments target-type="distro" :target-key="selectedDistro.name.toLowerCase()" />
+          </div>
+        </div>
       </div>
     </section>
   </div>
@@ -108,15 +143,17 @@
 <script>
 import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import Banner from '../components/Banner.vue'
 import CodeBlock from '../components/CodeBlock.vue'
 import Comments from '../components/Comments.vue'
 import { distroConfigs, distroIconMap } from '@/config/apps.js'
+import { extractDistroCommands, buildMirrorCommand } from '../utils/distroSetup.js'
+
+// 热门发行版快捷入口（图标均在 distroIconMap 中）
+const POPULAR_DISTROS = ['Ubuntu', 'Fedora', 'Debian', 'Arch', 'Linux Mint', 'Deepin', 'Manjaro', 'openSUSE']
 
 export default {
   name: 'Distro',
   components: {
-    Banner,
     CodeBlock,
     Comments
   },
@@ -125,6 +162,7 @@ export default {
     const router = useRouter()
     const selectedDistro = ref(null)
     const distros = distroConfigs
+    const popularDistros = POPULAR_DISTROS
     const dropdownOpen = ref(false)
     const dropdownRef = ref(null)
     const searchQuery = ref('')
@@ -161,29 +199,43 @@ export default {
       return null
     }
 
-    const guideSegments = computed(() => {
-      if (!selectedDistro.value) return []
+    /**
+     * 把指南 HTML 的 text/code 段落序列重排为编号步骤（单趟解析）：
+     * 说明文字持续累积，遇到命令块即成一步（累积文字为该步描述）；
+     * 最后一段剩余文字（重启提示等）作为结尾说明。
+     */
+    const setup = computed(() => selectedDistro.value ? extractDistroCommands(selectedDistro.value.guide) : null)
+
+    const guideParsed = computed(() => {
+      if (!selectedDistro.value) return { steps: [], note: '' }
       const guide = selectedDistro.value.guide
       const codeRegex = /<pre class="bg-light p-3"><code>([\s\S]*?)<\/code><\/pre>/g
-      const segments = []
+      const steps = []
+      let pendingDesc = ''
       let lastIndex = 0
       let match
 
       while ((match = codeRegex.exec(guide)) !== null) {
         if (match.index > lastIndex) {
-          segments.push({ type: 'text', content: guide.slice(lastIndex, match.index) })
+          pendingDesc += guide.slice(lastIndex, match.index)
         }
         const code = match[1].replace(/<br\s*\/?>/gi, '\n')
-        segments.push({ type: 'code', content: code })
+        steps.push({ desc: pendingDesc.trim(), cmds: [code] })
+        pendingDesc = ''
         lastIndex = match.index + match[0].length
       }
 
       if (lastIndex < guide.length) {
-        segments.push({ type: 'text', content: guide.slice(lastIndex) })
+        pendingDesc += guide.slice(lastIndex)
       }
-
-      return segments
+      return { steps, note: pendingDesc.trim() }
     })
+
+    const guideSteps = computed(() => guideParsed.value.steps)
+    const guideNote = computed(() => guideParsed.value.note)
+
+    // 镜像加速命令（与首页四步第四步同源）
+    const mirrorCmd = computed(() => buildMirrorCommand(setup.value?.repoCmd))
 
     // 监听路由参数变化
     watch(() => route.params.distroName, () => {
@@ -205,6 +257,12 @@ export default {
         router.push({ name: 'Distro', params: { distroName: name } })
       }
       closeDropdown()
+    }
+
+    // 热门发行版快捷切换
+    function selectByName(name) {
+      const distro = distros.find(d => d.name === name)
+      if (distro) selectDistro(distro)
     }
 
     function toggleDropdown() {
@@ -233,8 +291,12 @@ export default {
     return {
       selectedDistro,
       distros,
-      guideSegments,
+      popularDistros,
+      guideSteps,
+      guideNote,
+      mirrorCmd,
       selectDistro,
+      selectByName,
       getDistroIcon,
       dropdownOpen,
       dropdownRef,
@@ -278,7 +340,123 @@ pre {
   object-fit: contain;
 }
 
-/* 下拉选择按钮（无边框 + 阴影，比卡片更重一档以突出交互控件） */
+/* ===== 热门发行版快捷入口 ===== */
+.distro-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.85rem;
+  border: 1px solid rgba(0, 68, 158, 0.18);
+  border-radius: 999px;
+  background: #fff;
+  color: #37424f;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.distro-chip img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+
+.distro-chip:hover {
+  border-color: #00449e;
+  color: #00449e;
+  background: #f0f4ff;
+}
+
+.distro-chip.active {
+  background: #00449e;
+  border-color: #00449e;
+  color: #fff;
+  font-weight: 600;
+}
+
+/* ===== 步骤化指南 ===== */
+.guide-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.guide-step {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+}
+
+.guide-step-num {
+  width: 1.65rem;
+  height: 1.65rem;
+  border-radius: 50%;
+  background: #00449e;
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 0.15rem;
+}
+
+.guide-step-body {
+  flex: 1;
+  min-width: 0;
+}
+
+/* 步骤描述沿用指南内嵌 HTML 的原生排版 */
+.guide-step-desc {
+  line-height: 1.7;
+  color: #212529;
+  margin-bottom: 0.75rem;
+}
+
+.guide-step-desc :deep(p) {
+  margin-bottom: 0.5rem;
+}
+
+.guide-step-desc :deep(p:last-child) {
+  margin-bottom: 0;
+}
+
+.guide-step-desc :deep(a) {
+  color: #00449e;
+}
+
+.guide-step-desc :deep(strong) {
+  font-weight: 600;
+}
+
+/* 结尾说明（重启提示等） */
+.guide-note {
+  margin-top: 1.25rem;
+  margin-left: calc(1.65rem + 0.75rem);
+  line-height: 1.7;
+  color: #37424f;
+}
+
+.guide-note :deep(a) {
+  color: #00449e;
+}
+
+/* ===== 国内镜像加速提示卡 ===== */
+.mirror-card {
+  border: 1px solid rgba(0, 68, 158, 0.15);
+  border-radius: 0.75rem;
+  padding: 1rem 1.1rem;
+  background: #f8fafd;
+}
+
+.mirror-icon {
+  color: #f0a020;
+  font-size: 1.05rem;
+}
+
+/* ===== 下拉选择 ===== */
 .btn-distro-select {
   background-color: #fff;
   border: none;

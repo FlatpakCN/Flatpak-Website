@@ -5,10 +5,23 @@
         <span class="navbar-flatpak-logo"></span>
       </router-link>
       
+      <!-- 移动端搜索按钮（桌面端用导航栏放大镜） -->
+      <button
+        class="btn btn-link nav-mobile-search-btn d-lg-none"
+        type="button"
+        aria-label="搜索应用"
+        @click="openGlobalSearch"
+      >
+        <i class="bi bi-search"></i>
+      </button>
+
       <!-- 移动端导航切换按钮 -->
       <button class="navbar-toggler" :class="{ 'd-none': menuOpen }" type="button" @click="toggleMenu" aria-label="Toggle navigation">
         <span class="navbar-toggler-icon"></span>
       </button>
+
+      <!-- 全站应用搜索（命令面板，Ctrl/⌘+K 或 / 唤起） -->
+      <GlobalSearch ref="globalSearchRef" />
       
       <!-- 桌面端导航 -->
       <div class="collapse navbar-collapse d-none d-lg-flex">
@@ -21,6 +34,17 @@
           </li>
           <li class="nav-item">
             <router-link to="/docs" class="nav-link" :class="{ active: isActive('/docs') }"><i class="bi bi-book me-1"></i>文档</router-link>
+          </li>
+          <li class="nav-item">
+            <button
+              class="nav-link btn btn-link nav-search-btn"
+              type="button"
+              aria-label="搜索应用"
+              title="搜索应用（Ctrl+K）"
+              @click="openGlobalSearch"
+            >
+              <i class="bi bi-search"></i>
+            </button>
           </li>
           <li v-if="authState.authenticated && authState.user" class="nav-item">
             <!-- 通知铃铛（已登录） -->
@@ -103,6 +127,10 @@
 
           <!-- 菜单 Tab：导航链接 -->
           <div v-if="sidebarTab === 'menu'" class="sidebar-tab-pane">
+            <button type="button" class="sidebar-link" @click="openGlobalSearch">
+              <i class="bi bi-search me-2"></i>搜索应用
+              <span class="sidebar-kbd ms-auto">Ctrl K</span>
+            </button>
             <router-link to="/" class="sidebar-link" :class="{ active: isActive('/') }" @click="closeMenu">
               <i class="bi bi-house me-2"></i>首页
             </router-link>
@@ -161,13 +189,20 @@ import {
   markNotificationsRead
 } from '../services/notifications.js';
 import NotifList from './NotifList.vue';
+import GlobalSearch from './GlobalSearch.vue';
 
 export default {
   name: 'Navbar',
-  components: { NotifList },
+  components: { NotifList, GlobalSearch },
   setup() {
     const route = useRoute()
     const menuOpen = ref(false)
+    const globalSearchRef = ref(null)
+
+    function openGlobalSearch() {
+      closeMenu()
+      globalSearchRef.value?.show()
+    }
 
     function toggleMenu() {
       menuOpen.value = !menuOpen.value
@@ -270,6 +305,8 @@ export default {
       menuOpen,
       toggleMenu,
       closeMenu,
+      globalSearchRef,
+      openGlobalSearch,
       isActive,
       authState,
       handleSignIn,
@@ -387,6 +424,48 @@ export default {
   object-fit: cover;
   background: rgba(255, 255, 255, 0.9);
   flex-shrink: 0;
+}
+
+/* ===== 全站搜索按钮（桌面导航 + 移动端顶栏） ===== */
+.navbar .nav-search-btn {
+  display: inline-flex;
+  align-items: center;
+  background: none;
+  border: none;
+  box-shadow: none;
+  color: #fff !important;
+  text-decoration: none !important;
+  margin: 0 0.25rem;
+  font-size: 1.05rem;
+  line-height: 1;
+  padding: 0.5rem 0.625rem;
+  border-radius: 0.5rem;
+}
+
+.navbar .nav-search-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.nav-mobile-search-btn {
+  color: #fff;
+  font-size: 1.15rem;
+  padding: 0.25rem 0.5rem;
+  margin-left: auto;
+}
+
+.nav-mobile-search-btn:hover,
+.nav-mobile-search-btn:focus {
+  color: #fff;
+}
+
+/* 侧边栏“搜索应用”行的快捷键角标 */
+.sidebar-kbd {
+  font-size: 0.65rem;
+  color: #8a93a3;
+  background: #f1f3f6;
+  border: 1px solid #dfe3ea;
+  border-radius: 4px;
+  padding: 0.05rem 0.3rem;
 }
 
 /* ===== 通知铃铛 ===== */

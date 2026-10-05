@@ -24,7 +24,8 @@ const routes = [
   {
     path: '/account',
     name: 'Account',
-    component: () => import('../views/Account.vue')
+    component: () => import('../views/Account.vue'),
+    meta: { pageKey: 'account' }
   },
   {
     path: '/privacy',
@@ -81,6 +82,9 @@ const router = createRouter({
   scrollBehavior(to, from, savedPosition) {
     // 滚动发生在 .site-content 容器内（navbar 以下），window 滚动已禁用
     if (savedPosition) return savedPosition;
+    // 同一发行版配置页内的参数切换（选择另一个发行版）保持滚动位置，
+    // 避免在指南中部点快捷入口/下拉时被拉回页顶
+    if (to.name === 'Distro' && from.name === 'Distro') return false;
     return new Promise((resolve) => {
       setTimeout(() => {
         const container = document.querySelector('.site-content');
