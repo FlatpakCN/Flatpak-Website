@@ -2,23 +2,36 @@
   <div class="home">
     <Banner title="Linux 应用的未来" />
 
-    <!-- 应用展示 & 按钮区域 -->
+    <!-- 应用展示 & 快速行动卡片 -->
     <section class="py-5">
       <div class="container">
-        <div class="row align-items-center">
-          <div class="col-md-7">
-            <p class="fs-5">立即使用 Flatpak，从丰富的应用库中安装所需应用</p>
-            <AppShowcase />
+        <p class="fs-5 mb-0">立即使用 Flatpak，从丰富的应用库中安装所需应用</p>
+        <AppShowcase />
+
+        <div class="row g-3 g-md-4 mt-4">
+          <div class="col-12 col-md-6">
+            <button type="button" class="cta-card c-primary w-100 text-start" @click="goToDistro">
+              <div class="cta-card__icon c-blue">
+                <i class="bi bi-gear" aria-hidden="true"></i>
+              </div>
+              <div class="flex-grow-1">
+                <div class="fw-bold">立即配置</div>
+                <div class="small text-body-secondary">为你的 Linux 发行版添加 Flatpak 支持</div>
+              </div>
+              <i class="bi bi-chevron-right ms-auto" aria-hidden="true"></i>
+            </button>
           </div>
-          <div class="col-md-5 mt-4 mt-md-0">
-            <div class="d-flex flex-column gap-2 align-items-end">
-              <button class="btn btn-primary home-btn-mobile" @click="goToDistro">
-                <i class="bi bi-gear me-2"></i>立即配置
-              </button>
-              <a href="//apps.flatpak.cn" target="_blank" class="btn btn-success home-btn-mobile">
-                <i class="bi bi-box-arrow-up-right me-2"></i>浏览应用
-              </a>
-            </div>
+          <div class="col-12 col-md-6">
+            <a href="//apps.flatpak.cn" target="_blank" rel="noopener" class="cta-card c-success w-100 text-start text-decoration-none">
+              <div class="cta-card__icon c-green">
+                <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+              </div>
+              <div class="flex-grow-1">
+                <div class="fw-bold">访问商店</div>
+                <div class="small text-body-secondary">浏览应用集，发现更多 Linux 应用</div>
+              </div>
+              <i class="bi bi-chevron-right ms-auto" aria-hidden="true"></i>
+            </a>
           </div>
         </div>
       </div>
@@ -123,12 +136,52 @@ export default {
   border-radius: 0.75rem;
   padding: 1.25rem 1.25rem 1rem;
   height: 100%;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.feature-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 6px 18px rgba(0, 68, 158, 0.1);
+/* 快速行动卡片（立即配置 / 访问商店）：与特性卡片同风格 */
+.cta-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  border: 0;
+  border-radius: 0.75rem;
+  padding: 1.25rem;
+  color: #fff;
+  text-decoration: none !important;
+  transition: filter 0.15s ease;
+}
+
+.cta-card:hover {
+  filter: brightness(1.08);
+}
+
+.cta-card:active {
+  filter: brightness(0.95);
+}
+
+/* 配置：品牌蓝；商店：绿色区分 */
+.cta-card.c-primary { background: linear-gradient(135deg, #00449e, #0062cc); }
+.cta-card.c-success { background: linear-gradient(135deg, #146c43, #1a9a5c); }
+
+.cta-card .fw-bold { font-size: 1.05rem; }
+.cta-card .text-body-secondary { color: rgba(255, 255, 255, 0.82) !important; }
+
+.cta-card__icon {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.625rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+
+.cta-card .bi-chevron-right {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 1.1rem;
 }
 
 .feature-card__icon {

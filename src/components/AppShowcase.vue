@@ -9,7 +9,7 @@
       ></div>
     </div>
 
-    <!-- 应用图标 -->
+    <!-- 应用图标：底座式展示，悬浮上浮 -->
     <div v-else class="d-flex flex-wrap gap-3 mt-3">
       <a
         v-for="app in processedApps"
@@ -20,11 +20,13 @@
         :title="app.name"
         :aria-label="app.name"
       >
-        <img
-          :src="app.icon"
-          :alt="app.name"
-          class="app-icon"
-        >
+        <span class="app-icon-tile">
+          <img
+            :src="app.icon"
+            :alt="app.name"
+            class="app-icon"
+          >
+        </span>
       </a>
     </div>
   </div>
@@ -93,27 +95,39 @@ export default {
 </script>
 
 <style scoped>
-.app-icon {
-  width: 50px;
-  height: 50px;
-  object-fit: contain;
-  transition: transform 0.2s ease;
-  border-radius: 8px;
-}
-
-.app-icon:hover {
-  transform: scale(1.1);
-}
-
 .app-link {
   display: inline-block;
+  text-decoration: none !important;
+}
+
+/* 图标底座：浅灰圆角方块衬托彩色图标，悬浮上浮 + 投影 */
+.app-icon-tile {
+  width: 72px;
+  height: 72px;
+  border-radius: 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #f5f7fa;
+  border: 1px solid rgba(0, 68, 158, 0.06);
+  transition: background-color 0.2s ease;
+}
+
+.app-link:hover .app-icon-tile {
+  background: #fff;
+}
+
+.app-icon {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
 }
 
 .app-icon-placeholder {
-  width: 50px;
-  height: 50px;
-  border-radius: 8px;
-  background: linear-gradient(90deg, #e0e0e0 25%, #f0f0f0 50%, #e0e0e0 75%);
+  width: 72px;
+  height: 72px;
+  border-radius: 1rem;
+  background: linear-gradient(90deg, #e8ecf2 25%, #f2f5f9 50%, #e8ecf2 75%);
   background-size: 200% 100%;
   animation: shimmer 1.5s infinite;
 }
