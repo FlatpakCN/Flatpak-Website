@@ -17,7 +17,7 @@
           <div class="col-12">
             <h2 class="h4 mb-3">二、投诉方式</h2>
             <p>请将侵权通知发送至本站唯一受理邮箱：</p>
-            <p><a href="mailto:yan@zhiming.xyz" class="fs-5"><i class="bi bi-envelope me-2"></i>yan@zhiming.xyz</a></p>
+            <p><a href="mailto:flatpak@jumbotron.cn" class="fs-5"><i class="bi bi-envelope me-2"></i>flatpak@jumbotron.cn</a></p>
             <p class="mb-0">为便于快速定位与处理，请在邮件标题中注明【侵权投诉】。</p>
           </div>
         </div>

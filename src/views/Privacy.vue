@@ -89,7 +89,7 @@
         <div class="row">
           <div class="col-12">
             <h2 class="h4 mb-3">九、联系我们</h2>
-            <p class="mb-0">如对本政策有任何疑问、意见或请求，请通过邮箱联系：<a href="mailto:yan@zhiming.xyz">yan@zhiming.xyz</a></p>
+            <p class="mb-0">如对本政策有任何疑问、意见或请求，请通过邮箱联系：<a href="mailto:flatpak@jumbotron.cn">flatpak@jumbotron.cn</a></p>
           </div>
         </div>
       </div>

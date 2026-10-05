@@ -89,7 +89,7 @@
         <div class="row">
           <div class="col-12">
             <h2 class="h4 mb-3">十、联系我们</h2>
-            <p class="mb-0">如对本协议有任何疑问，请通过邮箱联系：<a href="mailto:yan@zhiming.xyz">yan@zhiming.xyz</a></p>
+            <p class="mb-0">如对本协议有任何疑问，请通过邮箱联系：<a href="mailto:flatpak@jumbotron.cn">flatpak@jumbotron.cn</a></p>
           </div>
         </div>
       </div>

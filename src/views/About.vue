@@ -80,7 +80,7 @@
         <div class="row">
           <div class="col-12">
             <h3 class="mb-3">联系我们</h3>
-            <p class="mb-0">如有问题或建议，欢迎通过邮箱联系我们：<a href="mailto:yan@zhiming.xyz">yan@zhiming.xyz</a></p>
+            <p class="mb-0">如有问题或建议，欢迎通过邮箱联系我们：<a href="mailto:flatpak@jumbotron.cn">flatpak@jumbotron.cn</a></p>
           </div>
         </div>
       </div>
