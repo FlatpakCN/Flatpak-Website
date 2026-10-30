@@ -33,13 +33,13 @@ export default {
       copied: false
     }
   },
+  beforeUnmount() {
+    clearTimeout(this._copiedTimer)
+  },
   methods: {
     copyCode() {
       navigator.clipboard.writeText(this.code).then(() => {
-        this.copied = true
-        setTimeout(() => {
-          this.copied = false
-        }, 2000)
+        this.markCopied()
       }).catch(() => {
         // fallback for older browsers
         const textarea = document.createElement('textarea')
@@ -48,11 +48,15 @@ export default {
         textarea.select()
         document.execCommand('copy')
         document.body.removeChild(textarea)
-        this.copied = true
-        setTimeout(() => {
-          this.copied = false
-        }, 2000)
+        this.markCopied()
       })
+    },
+    markCopied() {
+      this.copied = true
+      clearTimeout(this._copiedTimer)
+      this._copiedTimer = setTimeout(() => {
+        this.copied = false
+      }, 2000)
     }
   }
 }

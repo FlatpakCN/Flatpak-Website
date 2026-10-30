@@ -123,6 +123,7 @@
 import { ref, watch, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import MarkdownIt from 'markdown-it'
+import DOMPurify from 'dompurify'
 import Comments from '../components/Comments.vue'
 import {
   allDocs,
@@ -137,6 +138,15 @@ const md = new MarkdownIt({
   linkify: true,
   typographer: true
 })
+
+// markdown 输出统一经 DOMPurify 消毒后再 v-html，防止文档 PR 夹带恶意 HTML
+function sanitize(html) {
+  return DOMPurify.sanitize(html, {
+    ADD_ATTR: ['target'],
+    FORBID_TAGS: ['style', 'iframe', 'form'],
+    FORBID_ATTR: ['style']
+  })
+}
 
 // 自定义图片渲染：将相对路径 images/ 指向 /docs/images/
 const defaultRender = md.renderer.rules.image || function(tokens, idx, options, env, self) {
@@ -267,15 +277,24 @@ export default {
       return allDocs.length > 0 ? allDocs[0].id : ''
     }
 
+    // 竞态守卫：快速切文档时旧响应晚到不得覆盖新状态
+    let renderSeq = 0
+
     async function renderDoc(id) {
       const doc = allDocs.find(d => d.id === id)
       if (!doc) return
+      const seq = ++renderSeq
       loading.value = true
       try {
         const content = await loadDocContent(id)
-        renderedContent.value = content ? md.render(content) : ''
+        if (seq !== renderSeq) return // 已有更新的切换，丢弃本次结果
+        renderedContent.value = content ? sanitize(md.render(content)) : ''
+      } catch (err) {
+        console.error('渲染文档失败:', err)
+        if (seq === renderSeq) renderedContent.value = ''
       } finally {
-        loading.value = false
+        if (seq === renderSeq) loading.value = false
+        if (seq !== renderSeq) return // 过期响应不触发滚动
         // 滚动到内容区顶部，留出 navbar 高度（76px）+ 额外间距
         const contentEl = document.querySelector('.docs .col-md-9')
         if (contentEl) {

@@ -43,6 +43,7 @@
               <li><strong>Jumbotron 账号（auth.jumbotron.cn）</strong>：注册、登录、邮箱/密码/两步验证等账号安全能力由 Jumbotron 账号中心提供，相关资料的处理受 Jumbotron 账号中心隐私政策约束。</li>
               <li><strong>腾讯云对象存储（COS）</strong>：头像、应用图标与截图等静态资源存储于腾讯云，并通过 CDN 分发。</li>
               <li><strong>页面托管与分发</strong>：本站页面由 EdgeOne Pages 提供托管与加速服务。</li>
+              <li><strong>51.la 网站统计</strong>：本站使用 51.la 统计页面访问量（仅页面路径与来源等基础数据，已关闭屏幕回放功能）。统计数据仅用于改进本站内容与体验，不与其他站点数据关联，不用于跨站跟踪。</li>
             </ul>
           </div>
         </div>

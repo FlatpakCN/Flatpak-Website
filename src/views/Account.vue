@@ -245,7 +245,7 @@
 </template>
 
 <script>
-import { ref, computed, watch } from 'vue';
+import { ref, computed, watch, onBeforeUnmount } from 'vue';
 import {
   authState,
   signIn,
@@ -304,6 +304,7 @@ export default {
       clearTimeout(statusTimer);
       statusTimer = setTimeout(() => { statusMsg.value = ''; }, 3000);
     }
+    onBeforeUnmount(() => clearTimeout(statusTimer));
 
     // 把接口返回的资料写回全局登录态（导航栏/评论区立即生效）
     function applyProfile(profile) {
