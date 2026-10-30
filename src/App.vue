@@ -12,7 +12,7 @@
     <div v-if="!cookieNoticeDismissed" class="alert alert-primary cookie-notice" role="alert">
       <div class="container d-flex flex-wrap align-items-center justify-content-center justify-content-md-between gap-2">
         <span class="small">
-          <i class="bi bi-cookie me-1" aria-hidden="true"></i>我们使用 Cookie 与本地存储保持登录状态并改善浏览体验。
+          <i class="bi bi-cookie me-1" aria-hidden="true"></i>我们使用 Cookie 与本地存储记住界面偏好并改善浏览体验。
           继续访问即表示同意<a href="/privacy" class="alert-link text-decoration-none">隐私政策</a>。
         </span>
         <button type="button" class="btn-close flex-shrink-0" aria-label="关闭" @click="dismissCookieNotice"></button>

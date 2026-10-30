@@ -58,7 +58,8 @@
 <script>
 import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
-import { API_BASE } from '../services/logto.js'
+// 后端 API 地址（原引用 services/logto.js，登录下线后改为本地常量）
+const API_BASE = import.meta.env.VITE_API_BASE || 'https://api.flatpak.cn'
 import { ensureSearchIndex, searchIndexReady, searchDocs } from '../services/docsIndex.js'
 
 const APPS_STORE = 'https://apps.flatpak.cn'

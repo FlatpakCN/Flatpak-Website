@@ -109,8 +109,6 @@
             </div>
             <div v-else class="col-content-wrapper">
               <div class="markdown-body" v-html="renderedContent" @click="handleContentClick"></div>
-              <!-- 文档页评论（按文档 ID 关联） -->
-              <Comments v-if="selectedId" target-type="docs" :target-key="selectedId" class="mt-5" />
             </div>
           </div>
         </div>
@@ -124,7 +122,6 @@ import { ref, watch, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import MarkdownIt from 'markdown-it'
 import DOMPurify from 'dompurify'
-import Comments from '../components/Comments.vue'
 import {
   allDocs,
   loadDocContent,
@@ -223,7 +220,6 @@ function escapeRegExp(value) {
 
 export default {
   name: 'Docs',
-  components: { Comments },
   setup() {
     const route = useRoute()
     const router = useRouter()

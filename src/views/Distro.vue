@@ -129,12 +129,6 @@
           </div>
         </div>
 
-        <!-- 发行版配置评论：通栏，移动端位于本地服务卡片之后 -->
-        <div v-if="selectedDistro" class="row mt-4">
-          <div class="col-12">
-            <Comments target-type="distro" :target-key="selectedDistro.name.toLowerCase()" />
-          </div>
-        </div>
       </div>
     </section>
   </div>
@@ -144,7 +138,6 @@
 import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import CodeBlock from '../components/CodeBlock.vue'
-import Comments from '../components/Comments.vue'
 import { distroConfigs, distroIconMap } from '@/config/apps.js'
 import { extractDistroCommands, buildMirrorCommand } from '../utils/distroSetup.js'
 
@@ -154,8 +147,7 @@ const POPULAR_DISTROS = ['Ubuntu', 'Fedora', 'Debian', 'Arch', 'Linux Mint', 'De
 export default {
   name: 'Distro',
   components: {
-    CodeBlock,
-    Comments
+    CodeBlock
   },
   setup() {
     const route = useRoute()

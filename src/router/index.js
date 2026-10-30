@@ -3,10 +3,8 @@ import Home from '../views/Home.vue'
 import About from '../views/About.vue'
 import Distro from '../views/Distro.vue'
 import Docs from '../views/Docs.vue'
-import AuthCallback from '../views/AuthCallback.vue'
 import NotFound from '../views/NotFound.vue'
 import { updatePageMeta } from '../config/meta.js'
-import { LOGTO_CALLBACK_PATH, refreshAuth } from '../services/logto.js'
 
 const routes = [
   {
@@ -20,12 +18,6 @@ const routes = [
     name: 'About',
     component: About,
     meta: { pageKey: 'about' }
-  },
-  {
-    path: '/account',
-    name: 'Account',
-    component: () => import('../views/Account.vue'),
-    meta: { pageKey: 'account' }
   },
   {
     path: '/privacy',
@@ -64,12 +56,6 @@ const routes = [
     meta: { pageKey: 'docs' }
   },
   {
-    // Logto 登录回调（路径由 services/logto.js 统一定义）
-    path: LOGTO_CALLBACK_PATH,
-    name: 'AuthCallback',
-    component: AuthCallback
-  },
-  {
     path: '/:pathMatch(.*)*',
     name: 'NotFound',
     component: NotFound
@@ -105,11 +91,6 @@ router.beforeEach((to, from, next) => {
     }, 0)
   }
   next()
-})
-
-// 切换页面时静默刷新登录态（在账户中心修改昵称/密码后切页即可同步，失败不闪断）
-router.afterEach((to, from) => {
-  if (to.path !== from.path) refreshAuth(true)
 })
 
 export default router

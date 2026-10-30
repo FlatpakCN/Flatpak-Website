@@ -46,63 +46,6 @@
               <i class="bi bi-search"></i>
             </button>
           </li>
-          <li v-if="authState.authenticated && authState.user" class="nav-item">
-            <!-- 通知铃铛（已登录） -->
-            <div class="dropdown">
-              <button
-                class="nav-link btn btn-link nav-bell-btn position-relative"
-                type="button"
-                data-bs-toggle="dropdown"
-                aria-expanded="false"
-                aria-label="通知"
-                @click="onBellClick"
-              >
-                <i class="bi bi-bell"></i>
-                <span v-if="unreadCount > 0" class="badge rounded-pill bg-danger notif-badge">{{ unreadCount > 99 ? '99+' : unreadCount }}</span>
-              </button>
-              <div class="dropdown-menu dropdown-menu-end notif-menu">
-                <div class="d-flex align-items-center notif-header">
-                  <span class="fw-semibold">通知</span>
-                  <button v-if="unreadCount > 0" type="button" class="btn btn-sm btn-link text-decoration-none ms-auto p-0" @click="markAllRead">全部已读</button>
-                </div>
-                <NotifList @navigate="closeNotifPanel" />
-              </div>
-            </div>
-          </li>
-          <li class="nav-item">
-            <!-- 已登录：用户下拉菜单 -->
-            <div v-if="authState.authenticated && authState.user" class="dropdown">
-              <button
-                class="nav-link btn btn-link dropdown-toggle nav-user-btn"
-                type="button"
-                data-bs-toggle="dropdown"
-                aria-expanded="false"
-              >
-                <img v-if="authState.user.avatar" :src="authState.user.avatar" alt="" class="nav-avatar me-1">
-                <i v-else class="bi bi-person-circle me-1"></i>{{ authState.user.name || authState.user.username }}
-              </button>
-              <ul class="dropdown-menu dropdown-menu-end">
-                <li v-if="authState.user.email">
-                  <span class="dropdown-item-text small text-truncate" style="max-width: 220px;">{{ authState.user.email }}</span>
-                </li>
-                <li><hr class="dropdown-divider"></li>
-                <li>
-                  <router-link class="dropdown-item" to="/account">
-                    <i class="bi bi-person-gear me-2"></i>账号设置
-                  </router-link>
-                </li>
-                <li>
-                  <button class="dropdown-item" type="button" @click="handleSignOut">
-                    <i class="bi bi-box-arrow-right me-2"></i>退出登录
-                  </button>
-                </li>
-              </ul>
-            </div>
-            <!-- 未登录：登录 / 注册按钮 -->
-            <a v-else href="#" class="nav-link" @click.prevent="handleSignIn">
-              <i class="bi bi-box-arrow-in-right me-1"></i>登录 / 注册
-            </a>
-          </li>
         </ul>
       </div>
 
@@ -116,17 +59,8 @@
           <button class="sidebar-close" @click="closeMenu">&times;</button>
         </div>
         <div class="sidebar-body">
-          <!-- 侧边栏 Tabs：菜单 / 用户 -->
-          <div class="sidebar-tabs" role="tablist">
-            <button type="button" class="sidebar-tab" :class="{ active: sidebarTab === 'menu' }" @click="sidebarTab = 'menu'">菜单</button>
-            <button type="button" class="sidebar-tab" :class="{ active: sidebarTab === 'user' }" @click="sidebarTab = 'user'">
-              用户
-              <span v-if="authState.authenticated && authState.user && unreadCount > 0" class="badge rounded-pill bg-danger notif-side-badge">{{ unreadCount > 99 ? '99+' : unreadCount }}</span>
-            </button>
-          </div>
-
-          <!-- 菜单 Tab：导航链接 -->
-          <div v-if="sidebarTab === 'menu'" class="sidebar-tab-pane">
+          <!-- 菜单：导航链接 -->
+          <div class="sidebar-tab-pane">
             <button type="button" class="sidebar-link" @click="openGlobalSearch">
               <i class="bi bi-search me-2"></i>搜索应用
               <span class="sidebar-kbd ms-auto">Ctrl K</span>
@@ -141,33 +75,6 @@
               <i class="bi bi-book me-2"></i>文档
             </router-link>
           </div>
-
-          <!-- 用户 Tab：账号相关 -->
-          <div v-else class="sidebar-tab-pane">
-            <template v-if="authState.authenticated && authState.user">
-              <div class="sidebar-link text-muted" style="pointer-events: none;">
-                <img v-if="authState.user.avatar" :src="authState.user.avatar" alt="" class="nav-avatar me-2">
-                <i v-else class="bi bi-person-circle me-2"></i>{{ authState.user.name || authState.user.username }}
-              </div>
-              <!-- 通知（侧边栏内嵌展开列表） -->
-              <button type="button" class="sidebar-link" @click="toggleSidebarNotif">
-                <i class="bi bi-bell me-2"></i>通知
-                <span v-if="unreadCount > 0" class="badge rounded-pill bg-danger ms-auto notif-side-badge">{{ unreadCount > 99 ? '99+' : unreadCount }}</span>
-              </button>
-              <div v-if="sidebarNotifOpen" class="sidebar-notif">
-                <NotifList @navigate="closeSidebarNotif" />
-              </div>
-              <router-link to="/account" class="sidebar-link" :class="{ active: isActive('/account') }" @click="closeMenu">
-                <i class="bi bi-person-gear me-2"></i>账号设置
-              </router-link>
-              <a href="#" class="sidebar-link" @click.prevent="handleSignOut">
-                <i class="bi bi-box-arrow-right me-2"></i>退出登录
-              </a>
-            </template>
-            <a v-else href="#" class="sidebar-link" @click.prevent="handleSignIn">
-              <i class="bi bi-box-arrow-in-right me-2"></i>登录 / 注册
-            </a>
-          </div>
         </div>
       </div>
     </div>
@@ -175,25 +82,14 @@
 </template>
 
 <script>
-import { ref, watch, onUnmounted } from 'vue'
+import { ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { siteConfig } from '@/config/apps.js';
-import { authState, signIn, signOut } from '../services/logto.js';
-import { showAlert } from '../services/alertModal.js';
-import {
-  unreadCount,
-  notifications,
-  notificationsLoaded,
-  fetchUnreadCount,
-  fetchNotifications,
-  markNotificationsRead
-} from '../services/notifications.js';
-import NotifList from './NotifList.vue';
 import GlobalSearch from './GlobalSearch.vue';
 
 export default {
   name: 'Navbar',
-  components: { NotifList, GlobalSearch },
+  components: { GlobalSearch },
   setup() {
     const route = useRoute()
     const menuOpen = ref(false)
@@ -215,7 +111,6 @@ export default {
     // 路由切换时自动关闭侧边栏
     watch(() => route.path, () => {
       closeMenu()
-      sidebarNotifOpen.value = false
     })
 
     // 手动路由匹配：当前路径以 target 开头即为激活；首页用精确匹配
@@ -225,102 +120,13 @@ export default {
       return route.path.startsWith(target)
     }
 
-    // Jumbotron 账号登录 / 登出（均会离开当前页，由 Logto 回跳）
-    function handleSignIn() {
-      closeMenu()
-      signIn().catch(err => {
-        closeMenu()
-        showAlert(err?.message || '登录暂不可用，请稍后再试', { title: '登录失败', variant: 'danger' })
-      })
-    }
-
-    function handleSignOut() {
-      closeMenu()
-      signOut().catch(err => {
-        closeMenu()
-        showAlert(err?.message || '退出失败，请稍后再试', { title: '操作失败', variant: 'danger' })
-      })
-    }
-
-    // ===== 通知铃铛（已登录时每 60 秒轮询未读数） =====
-    let notifTimer = null
-
-    function startNotifPolling() {
-      stopNotifPolling()
-      if (!authState.value.authenticated) return
-      fetchUnreadCount()
-      notifTimer = setInterval(fetchUnreadCount, 60 * 1000)
-    }
-
-    function stopNotifPolling() {
-      if (notifTimer) {
-        clearInterval(notifTimer)
-        notifTimer = null
-      }
-    }
-
-    function onBellClick() {
-      fetchNotifications()
-    }
-
-    function markAllRead() {
-      markNotificationsRead({ all: true })
-    }
-
-    /** 桌面下拉：点击通知项后关闭下拉（触发 Bootstrap 的外部点击关闭） */
-    function closeNotifPanel() {
-      document.body.click()
-    }
-
-    // ===== 移动端侧边栏：Tabs（菜单 / 用户）+ 内嵌通知列表 =====
-    const sidebarTab = ref('menu')
-    const sidebarNotifOpen = ref(false)
-
-    // 侧边栏关闭时回到「菜单」Tab 并收起通知列表
-    watch(menuOpen, (open) => {
-      if (!open) {
-        sidebarTab.value = 'menu'
-        sidebarNotifOpen.value = false
-      }
-    })
-
-    function toggleSidebarNotif() {
-      sidebarNotifOpen.value = !sidebarNotifOpen.value
-      if (sidebarNotifOpen.value) fetchNotifications()
-    }
-
-    function closeSidebarNotif() {
-      sidebarNotifOpen.value = false
-      closeMenu()
-    }
-
-    watch(() => authState.value.authenticated, (authed) => {
-      if (authed) startNotifPolling()
-      else stopNotifPolling()
-    }, { immediate: true })
-
-    onUnmounted(stopNotifPolling)
-
     return {
       menuOpen,
       toggleMenu,
       closeMenu,
       globalSearchRef,
       openGlobalSearch,
-      isActive,
-      authState,
-      handleSignIn,
-      handleSignOut,
-      unreadCount,
-      notifications,
-      notificationsLoaded,
-      onBellClick,
-      markAllRead,
-      closeNotifPanel,
-      sidebarTab,
-      sidebarNotifOpen,
-      toggleSidebarNotif,
-      closeSidebarNotif
+      isActive
     }
   },
   computed: {
@@ -403,29 +209,6 @@ export default {
   font-weight: 600;
 }
 
-/* 用户下拉按钮：覆盖 btn-link 默认色，保持与导航一致 */
-.navbar .nav-user-btn {
-  background: none;
-  border: none;
-  box-shadow: none;
-  color: #fff !important;
-  text-decoration: none !important;
-  margin: 0 0.25rem;
-  font-size: 1rem;
-  padding: 0.5rem 0.625rem;
-  border-radius: 0.5rem;
-}
-
-/* 登录用户头像（跟随 Jumbotron 账号资料） */
-.nav-avatar {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  object-fit: cover;
-  background: rgba(255, 255, 255, 0.9);
-  flex-shrink: 0;
-}
-
 /* ===== 全站搜索按钮（桌面导航 + 移动端顶栏） ===== */
 .navbar .nav-search-btn {
   display: inline-flex;
@@ -468,64 +251,9 @@ export default {
   padding: 0.05rem 0.3rem;
 }
 
-/* ===== 通知铃铛 ===== */
-.nav-bell-btn {
-  display: inline-flex;
-  align-items: center;
-  background: none;
-  border: none;
-  box-shadow: none;
-  color: #fff !important;
-  text-decoration: none !important;
-  margin: 0 0.25rem;
-  font-size: 1.1rem;
-  line-height: 1;
-  /* 与相邻 nav-link 的内边距保持一致，避免图标相对导航文字偏上 */
-  padding: 0.5rem 0.625rem;
-  border-radius: 0.5rem;
-}
-
-.notif-badge {
-  position: absolute;
-  top: -4px;
-  right: -8px;
-  font-size: 0.6rem;
-  padding: 0.15rem 0.3rem;
-  line-height: 1.2;
-}
-
-.notif-menu {
-  width: 320px;
-  max-width: calc(100vw - 2rem);
-  padding: 0;
-}
-
-.notif-header {
-  padding: 0.65rem 1rem;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
-}
-
-/* 导航项垂直居中：铃铛等高度不同的项与菜单文字齐平 */
+/* 导航项垂直居中 */
 .navbar .navbar-nav {
   align-items: center;
-}
-
-/* ===== 移动端侧边栏：内嵌通知 ===== */
-.sidebar-notif {
-  max-height: 45vh;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  background: #f8f9fa;
-  border-bottom: 1px solid #e9ecef;
-}
-
-.sidebar-notif .notif-list {
-  max-height: none;
-}
-
-.notif-side-badge {
-  font-size: 0.65rem;
-  padding: 0.15rem 0.4rem;
 }
 
 /* 导航激活态加粗变白；排除下拉菜单项与侧边栏链接，
@@ -631,41 +359,6 @@ export default {
   padding: 0;
 }
 
-/* 侧边栏 Tabs（菜单 / 用户）：与导航同色品牌蓝底，选中项淡白背景块（同 Apps 底部导航） */
-.sidebar-tabs {
-  display: flex;
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  background: #00449e;
-}
-
-.sidebar-tab {
-  flex: 1;
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.35rem;
-  padding: 0.7rem 0;
-  background: none;
-  border: none;
-  color: rgba(255, 255, 255, 0.75);
-  font: inherit;
-  font-size: 0.95rem;
-}
-
-.sidebar-tab:hover,
-.sidebar-tab.active {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.12);
-}
-
-.sidebar-tab.active {
-  font-weight: 600;
-}
-
-/* Tabs 与下方内容的间距 */
 .sidebar-tab-pane {
   padding-top: 0.5rem;
 }
@@ -700,22 +393,6 @@ export default {
 
 .sidebar-link.external:hover {
   color: #00449e;
-}
-
-/* button 形态的侧边栏项（通知折叠行）：去除按钮默认样式 */
-button.sidebar-link {
-  width: 100%;
-  background: none;
-  border: none;
-  border-left: 3px solid transparent;
-  text-align: left;
-  font: inherit;
-}
-
-.sidebar-divider {
-  height: 1px;
-  background: #e0e0e0;
-  margin: 0.5rem 1.25rem;
 }
 
 /* 动画 */

@@ -71,15 +71,6 @@ export const pageMeta = {
     ogDescription: 'Flatpak 官方文档中文版',
     ogUrl: 'https://flatpak.cn/docs',
     ogType: 'website'
-  },
-  account: {
-    title: '账号设置 - FlatpakCN',
-    description: '管理你的 FlatpakCN 账号资料、收藏与评论。',
-    keywords: 'FlatpakCN,账号设置,我的收藏,我的评论',
-    ogTitle: '账号设置 - FlatpakCN',
-    ogDescription: '管理你的 FlatpakCN 账号',
-    ogUrl: 'https://flatpak.cn/account',
-    ogType: 'website'
   }
 }
 
