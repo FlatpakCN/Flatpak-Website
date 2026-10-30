@@ -56,7 +56,7 @@
             <p class="fs-6">FlatpakCN 本地服务运行在您的电脑后台，为应用商店的「应用管理」提供安装、卸载、更新等本地 Flatpak 操作能力，通过本地 HTTP API 与网页通信，自动识别架构、可注册开机自启。</p>
             <p class="mb-2">安装后，您可以在应用商店直接管理已安装的应用与运行时：查看列表、检查更新、一键卸载、导出/导入应用列表等，无需命令行。</p>
             <p class="text-muted small mb-3">该服务为开源软件，仅在本地监听，不会上传您的个人数据。</p>
-            <a href="https://cnb.cool/FlatpakCN/Flatpak-Runtime" target="_blank" rel="noopener" class="btn btn-outline-secondary">
+            <a href="https://cnb.cool/FlatpakCN/Flatpakcn-service" target="_blank" rel="noopener" class="btn btn-outline-secondary">
               源代码仓库 <i class="bi bi-arrow-up-right"></i>
             </a>
           </div>

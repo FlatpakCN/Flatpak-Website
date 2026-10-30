@@ -118,11 +118,11 @@
               </div>
               <div class="card-body">
                 <p>想在浏览器里图形化管理 Flatpak 应用？运行以下一键命令安装 FlatpakCN 本地服务（自动识别架构、注册开机自启）：</p>
-                <CodeBlock code="curl -fsSL https://cnb.cool/FlatpakCN/Flatpak-Runtime/-/git/raw/master/scripts/install.sh | sudo sh" />
+                <CodeBlock code="curl -fsSL https://cnb.cool/FlatpakCN/Flatpakcn-service/-/git/raw/master/scripts/install.sh | sudo sh" />
                 <p>安装后访问 <a href="https://apps.flatpak.cn/">应用商店</a> 即可通过网页管理已安装应用。卸载请运行：</p>
-                <CodeBlock code="curl -fsSL https://cnb.cool/FlatpakCN/Flatpak-Runtime/-/git/raw/master/scripts/uninstall.sh | sudo sh" />
+                <CodeBlock code="curl -fsSL https://cnb.cool/FlatpakCN/Flatpakcn-service/-/git/raw/master/scripts/uninstall.sh | sudo sh" />
                 <div class="alert alert-primary alert-opensource mb-0 mt-3" role="alert">
-                  FlatpakCN 本地服务为开源软件，仅在本地监听，不会上传您的个人数据。源码仓库：<a href="https://cnb.cool/FlatpakCN/Flatpak-Runtime" class="alert-link" target="_blank" rel="noopener">cnb.cool/FlatpakCN/Flatpak-Runtime</a>
+                  FlatpakCN 本地服务为开源软件，仅在本地监听，不会上传您的个人数据。源码仓库：<a href="https://cnb.cool/FlatpakCN/Flatpakcn-service" class="alert-link" target="_blank" rel="noopener">cnb.cool/FlatpakCN/Flatpakcn-service</a>
                 </div>
               </div>
             </div>
