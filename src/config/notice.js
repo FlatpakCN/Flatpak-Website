@@ -12,7 +12,7 @@ const recoverLabel = `${Number(recoverMonth)} 月 ${Number(recoverDay)} 日`;
  */
 export const siteNotice = {
   // 公告开关：提前恢复时改为 false
-  enabled: false,
+  enabled: true,
   // 自动下线时间：恢复日当天结束后隐藏，长开的标签页无需刷新
   endAt: `${RECOVER_DATE}T23:59:59+08:00`,
   // 顶部横幅文案
