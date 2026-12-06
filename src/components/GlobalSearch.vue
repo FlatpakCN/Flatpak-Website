@@ -18,6 +18,11 @@
           </div>
 
           <div ref="listRef" class="gs-list">
+            <!-- 应用搜索接口失败时的说明行（仅站点公告生效时显示；不参与键盘导航） -->
+            <div v-if="showAppSearchNotice" class="gs-notice">
+              <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>{{ siteNotice.searchText }}
+            </div>
+
             <template v-for="(row, i) in rows" :key="row.type + '-' + (row.app ? row.app.app_id : row.doc ? row.doc.id : row.to || row.kw)">
               <div v-if="row.header" class="gs-header">{{ row.header }}</div>
               <div
@@ -61,6 +66,7 @@ import { useRouter } from 'vue-router'
 // 后端 API 地址（原引用 services/logto.js，登录下线后改为本地常量）
 const API_BASE = import.meta.env.VITE_API_BASE || 'https://api.flatpak.cn'
 import { ensureSearchIndex, searchIndexReady, searchDocs } from '../services/docsIndex.js'
+import { siteNotice, siteNoticeActive } from '../config/notice.js'
 
 const APPS_STORE = 'https://apps.flatpak.cn'
 
@@ -73,9 +79,16 @@ export default {
     const apps = ref([])
     const docResults = ref([])
     const searching = ref(false)
+    // 最近一次应用搜索是否失败（接口报错 / 网络错误 / 返回结构异常）
+    const appSearchFailed = ref(false)
     const highlightIndex = ref(0)
     const inputRef = ref(null)
     const listRef = ref(null)
+
+    // 应用搜索失败且站点公告生效时，在结果列表顶部说明原因（文档结果与「查看全部」仍可用）
+    const showAppSearchNotice = computed(
+      () => siteNoticeActive.value && appSearchFailed.value && !searching.value
+    )
 
     let searchTimer = null
     let searchSeq = 0
@@ -112,6 +125,7 @@ export default {
       if (!kw) {
         apps.value = []
         docResults.value = []
+        appSearchFailed.value = false
         searching.value = false
         return
       }
@@ -123,9 +137,14 @@ export default {
           const res = await fetch(`${API_BASE}/api/v2/search?keyword=${encodeURIComponent(kw)}&page=1&pageSize=8`)
           const json = await res.json()
           if (seq !== searchSeq) return
-          apps.value = json?.code === 0 ? (json.data?.list || []).filter(a => a.app_id) : []
+          const ok = json?.code === 0
+          apps.value = ok ? (json.data?.list || []).filter(a => a.app_id) : []
+          appSearchFailed.value = !ok
         } catch {
-          if (seq === searchSeq) apps.value = []
+          if (seq === searchSeq) {
+            apps.value = []
+            appSearchFailed.value = true
+          }
         } finally {
           if (seq === searchSeq) searching.value = false
         }
@@ -144,6 +163,7 @@ export default {
       query.value = ''
       apps.value = []
       docResults.value = []
+      appSearchFailed.value = false
       highlightIndex.value = 0
       // 预热文档全文索引（已就绪时为空操作）
       ensureSearchIndex()
@@ -267,6 +287,7 @@ export default {
     return {
       open, query, rows, searching, highlightIndex,
       inputRef, listRef,
+      siteNotice, showAppSearchNotice,
       close, executeRow,
       rowIconUrl, rowIcon, rowLabel, rowSub, isExternalRow,
     }
@@ -338,6 +359,17 @@ export default {
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 0.375rem;
+}
+
+/* 应用搜索失败的说明行：Bootstrap warning 语义色，与顶部公告横幅一致 */
+.gs-notice {
+  margin: 0.25rem 0;
+  padding: 0.5rem 0.625rem;
+  border-radius: 0.625rem;
+  background: var(--bs-warning-bg-subtle);
+  color: var(--bs-warning-text-emphasis);
+  font-size: 0.8125rem;
+  line-height: 1.4;
 }
 
 .gs-header {

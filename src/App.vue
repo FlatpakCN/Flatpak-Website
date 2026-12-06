@@ -1,6 +1,8 @@
 <template>
   <div id="app-wrapper">
     <Navbar />
+    <!-- 站点公告横幅（后端维护告知等，内容见 config/notice.js） -->
+    <SiteNotice />
     <!-- 滚动区在 navbar 以下（参考 Apps 端）：navbar 不参与滚动 -->
     <div class="site-content">
       <router-view />
@@ -23,6 +25,7 @@
 
 <script>
 import Navbar from './components/Navbar.vue'
+import SiteNotice from './components/SiteNotice.vue'
 import Footer from './components/Footer.vue'
 import AlertModal from './components/AlertModal.vue'
 
@@ -32,6 +35,7 @@ export default {
   name: 'App',
   components: {
     Navbar,
+    SiteNotice,
     Footer,
     AlertModal
   },
