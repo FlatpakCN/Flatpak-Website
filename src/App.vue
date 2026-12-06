@@ -91,6 +91,13 @@ export default {
   min-width: 0;
 }
 
+@media (min-width: 992px) {
+  .site-sticky-sidebar {
+    position: sticky;
+    top: 1rem;
+  }
+}
+
 .site-reading-panel {
   max-width: min(60rem, calc(100% - 1.5rem));
   margin: clamp(1rem, 4vw, 2rem) auto;

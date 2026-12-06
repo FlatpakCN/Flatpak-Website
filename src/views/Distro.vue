@@ -6,7 +6,7 @@
     </header>
 
     <div class="row g-3 g-lg-4 align-items-start mt-0">
-      <div class="col-lg-4">
+      <div class="col-lg-4 site-sticky-sidebar">
         <section class="fp-panel distro-panel" aria-labelledby="distro-picker-title">
           <h2 id="distro-picker-title" class="h5 mb-3">选择发行版</h2>
           <div class="d-flex flex-wrap gap-2 mb-3">
@@ -24,13 +24,13 @@
             </button>
           </div>
 
-          <div ref="dropdownRef" class="dropdown distro-select" @keydown.esc.stop="dismissDropdown">
+          <div class="dropdown distro-select" @keydown.esc.stop="dismissDropdown">
             <button
               ref="dropdownToggle"
               type="button"
               class="btn btn-outline-secondary w-100 d-flex align-items-center justify-content-between gap-2 text-start fp-focus"
               :aria-label="selectedDistro ? `切换发行版，当前为 ${selectedDistro.name}` : '查看所有发行版'"
-              aria-controls="distro-options"
+              :aria-controls="dropdownOpen ? 'distro-options' : undefined"
               :aria-expanded="dropdownOpen"
               @click="toggleDropdown"
             >
@@ -40,8 +40,18 @@
               </span>
               <i :class="dropdownOpen ? 'bi bi-chevron-up' : 'bi bi-chevron-down'" aria-hidden="true"></i>
             </button>
+          </div>
 
-            <div v-show="dropdownOpen" id="distro-options" class="distro-options">
+          <Teleport to="body">
+            <div
+              v-if="dropdownOpen"
+              id="distro-options"
+              ref="dropdownPanel"
+              class="distro-options"
+              :style="dropdownStyle"
+              tabindex="-1"
+              @keydown.esc.stop="dismissDropdown"
+            >
               <input
                 ref="searchInputRef"
                 v-model="searchQuery"
@@ -68,7 +78,7 @@
               </ul>
               <p v-else class="small text-body-secondary mt-2 mb-0" role="status">未找到匹配的发行版</p>
             </div>
-          </div>
+          </Teleport>
         </section>
       </div>
 
@@ -138,26 +148,19 @@ export default {
     const distros = distroConfigs
     const popularDistros = POPULAR_DISTROS
     const dropdownOpen = ref(false)
-    const dropdownRef = ref(null)
+    const dropdownPanel = ref(null)
+    const dropdownStyle = ref({})
     const dropdownToggle = ref(null)
     const searchQuery = ref('')
     const searchInputRef = ref(null)
+    const viewport = window.visualViewport
+    let scrollContainer
 
     // 按名称过滤发行版
     const filteredDistros = computed(() => {
       const q = searchQuery.value.trim().toLowerCase()
       if (!q) return distros
       return distros.filter(d => d.name.toLowerCase().includes(q))
-    })
-
-    // 打开下拉时清空搜索并聚焦输入框
-    watch(dropdownOpen, (open) => {
-      if (open) {
-        searchQuery.value = ''
-        nextTick(() => {
-          if (searchInputRef.value) searchInputRef.value.focus()
-        })
-      }
     })
 
     // 从 URL 参数获取发行版名称，按名称不区分大小写匹配
@@ -217,11 +220,20 @@ export default {
     }, { immediate: true })
 
     onMounted(() => {
+      scrollContainer = dropdownToggle.value?.closest('.site-content')
       document.addEventListener('click', handleClickOutside)
+      scrollContainer?.addEventListener('scroll', positionDropdown)
+      window.addEventListener('resize', positionDropdown)
+      viewport?.addEventListener('resize', positionDropdown)
+      viewport?.addEventListener('scroll', positionDropdown)
     })
 
     onUnmounted(() => {
       document.removeEventListener('click', handleClickOutside)
+      scrollContainer?.removeEventListener('scroll', positionDropdown)
+      window.removeEventListener('resize', positionDropdown)
+      viewport?.removeEventListener('resize', positionDropdown)
+      viewport?.removeEventListener('scroll', positionDropdown)
     })
 
     function selectDistro(distro) {
@@ -238,8 +250,61 @@ export default {
       if (distro) selectDistro(distro)
     }
 
-    function toggleDropdown() {
-      dropdownOpen.value = !dropdownOpen.value
+    function positionDropdown() {
+      const trigger = dropdownToggle.value
+      if (!dropdownOpen.value || !trigger) return
+
+      const rect = trigger.getBoundingClientRect()
+      const edge = 12
+      const gap = 8
+      const viewportLeft = viewport?.offsetLeft ?? 0
+      const viewportTop = viewport?.offsetTop ?? 0
+      const viewportWidth = viewport?.width ?? document.documentElement.clientWidth
+      const viewportHeight = viewport?.height ?? window.innerHeight
+      const leftEdge = viewportLeft + edge
+      const rightEdge = viewportLeft + viewportWidth - edge
+      const topEdge = viewportTop + edge
+      const bottomEdge = viewportTop + viewportHeight - edge
+
+      const belowTop = Math.max(topEdge, Math.min(bottomEdge, rect.bottom + gap))
+      const aboveBottom = Math.max(topEdge, Math.min(bottomEdge, rect.top - gap))
+      const below = bottomEdge - belowTop
+      const above = aboveBottom - topEdge
+      const preferredHeight = 320
+      const opensAbove = below < preferredHeight && above > below
+      const availableHeight = opensAbove ? above : below
+      // 键盘弹出等情况下，按钮两侧都太窄时使用整个可视区。
+      const useViewport = availableHeight < 144
+      const width = Math.min(rightEdge - leftEdge, Math.max(rect.width, 272))
+      const left = Math.max(leftEdge, Math.min(rect.left, rightEdge - width))
+      const top = useViewport ? topEdge : opensAbove ? aboveBottom : belowTop
+      const maxHeight = Math.min(preferredHeight, useViewport ? bottomEdge - topEdge : availableHeight)
+
+      dropdownStyle.value = {
+        left: `${left}px`,
+        top: `${top}px`,
+        width: `${width}px`,
+        maxHeight: `${maxHeight}px`,
+        transform: opensAbove && !useViewport ? 'translateY(-100%)' : undefined
+      }
+    }
+
+    async function toggleDropdown(event) {
+      if (dropdownOpen.value) {
+        closeDropdown()
+        return
+      }
+
+      searchQuery.value = ''
+      dropdownOpen.value = true
+      positionDropdown()
+      // 触屏打开时先让用户看列表，点搜索框时再调起键盘。
+      const openedByTouch = event.detail > 0 && window.matchMedia('(pointer: coarse)').matches
+      await nextTick()
+      if (dropdownOpen.value) {
+        const focusTarget = openedByTouch ? dropdownPanel.value : searchInputRef.value
+        focusTarget?.focus({ preventScroll: true })
+      }
     }
 
     function closeDropdown() {
@@ -248,14 +313,13 @@ export default {
 
     function dismissDropdown() {
       closeDropdown()
-      dropdownToggle.value?.focus()
+      dropdownToggle.value?.focus({ preventScroll: true })
     }
 
     // 点击下拉外部区域时关闭
     function handleClickOutside(event) {
-      if (dropdownRef.value && !dropdownRef.value.contains(event.target)) {
-        closeDropdown()
-      }
+      if (dropdownToggle.value?.contains(event.target) || dropdownPanel.value?.contains(event.target)) return
+      closeDropdown()
     }
 
     function getDistroIcon(name) {
@@ -276,7 +340,8 @@ export default {
       selectByName,
       getDistroIcon,
       dropdownOpen,
-      dropdownRef,
+      dropdownPanel,
+      dropdownStyle,
       dropdownToggle,
       dismissDropdown,
       toggleDropdown,
@@ -332,22 +397,37 @@ export default {
 }
 
 .distro-options {
-  margin-top: 0.5rem;
+  position: fixed;
+  z-index: 1050;
+  display: flex;
+  flex-direction: column;
   padding: 0.625rem;
+  overflow: hidden;
   border: 1px solid var(--fp-border);
-  border-radius: var(--fp-control-radius);
-  background: var(--fp-canvas);
+  border-radius: var(--fp-panel-radius);
+  background: var(--fp-surface);
+  box-shadow: var(--bs-box-shadow);
+}
+
+.distro-options .form-control {
+  flex: none;
 }
 
 .distro-option-list {
-  max-height: 15rem;
-  overflow: auto;
+  min-height: 0;
+  overflow-y: auto;
   overscroll-behavior: contain;
+}
+
+.distro-option-list .dropdown-item:focus-visible {
+  outline-offset: -2px;
 }
 
 .distro-option-list .dropdown-item {
   min-height: 2.5rem;
+  padding: 0.375rem 0.625rem;
   border-radius: var(--fp-control-radius);
+  color: var(--fp-ink);
   white-space: normal;
 }
 

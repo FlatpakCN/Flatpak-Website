@@ -8,7 +8,7 @@
     </header>
 
     <div class="row g-3 g-lg-4 mt-0 align-items-start">
-      <div class="col-lg-3 docs-navigation">
+      <div class="col-lg-3 site-sticky-sidebar">
         <nav class="fp-panel" aria-label="文档导航">
           <div class="docs-tools">
             <label class="docs-search">
@@ -579,11 +579,6 @@ export default {
 }
 
 @media (min-width: 992px) {
-  .docs-navigation {
-    position: sticky;
-    top: 1rem;
-  }
-
   .docs-sidebar {
     max-height: min(58vh, 34rem);
   }
