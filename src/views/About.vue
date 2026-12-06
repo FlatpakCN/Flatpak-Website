@@ -2,8 +2,8 @@
   <div class="about">
     <Banner title="关于我们" />
 
-    <section class="py-5">
-      <div class="container">
+    <section class="fp-panel site-reading-panel">
+      <div>
         <!-- 关于 FlatpakCN -->
         <div class="row mb-5">
           <div class="col-12">

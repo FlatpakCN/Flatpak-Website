@@ -5,7 +5,9 @@
     <SiteNotice />
     <!-- 滚动区在 navbar 以下（参考 Apps 端）：navbar 不参与滚动 -->
     <div class="site-content">
-      <router-view />
+      <div class="site-page">
+        <router-view />
+      </div>
       <Footer />
     </div>
     <AlertModal />
@@ -72,30 +74,28 @@ export default {
   display: flex;
   flex-direction: column;
   height: 100vh;
+  height: 100dvh;
 }
 
 .site-content {
+  display: flex;
+  flex-direction: column;
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  background: var(--fp-canvas);
 }
 
-.home, .distro, .about {
-  min-height: calc(100vh - 342px); /* 减去导航栏和页脚的高度 */
+.site-page {
+  flex: 1 0 auto;
+  min-width: 0;
 }
 
-/* 卡片 / 下拉菜单：参考 Apps 站风格——去边框，统一阴影 */
-/* 主站页面为纯白底，阴影需比 Apps 站更明显才能区分层级 */
-:root {
-  --app-shadow: 0 2px 12px rgba(0, 0, 0, 0.16);
-}
-.card {
-  border: none;
-  box-shadow: var(--app-shadow);
-}
-.dropdown-menu {
-  border: none;
-  box-shadow: var(--app-shadow);
+.site-reading-panel {
+  max-width: min(60rem, calc(100% - 1.5rem));
+  margin: clamp(1rem, 4vw, 2rem) auto;
+  padding: clamp(1rem, 4vw, 2.5rem);
+  overflow-wrap: anywhere;
 }
 
 /* Cookie 隐私提示条：Bootstrap Alert 底部悬浮 */
@@ -105,6 +105,6 @@ export default {
   right: 1rem;
   bottom: 1rem;
   z-index: 1045;
-  box-shadow: var(--app-shadow);
+  box-shadow: var(--bs-box-shadow-sm);
 }
 </style>

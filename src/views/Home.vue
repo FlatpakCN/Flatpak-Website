@@ -1,166 +1,188 @@
 <template>
-  <div class="home">
-    <Banner title="Linux 应用的未来" />
-
-    <!-- 应用展示：左侧文案+图标，右侧按钮垂直居中 -->
-    <section class="py-5">
-      <div class="container">
-        <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center gap-3">
-          <div class="flex-grow-1 min-w-0">
-            <p class="fs-5 mb-1">立即使用 Flatpak，从丰富的应用库中安装所需应用</p>
-            <AppShowcase />
+  <main class="home site-home">
+    <div class="container-xl home-layout">
+      <section class="card fp-panel home-hero" aria-labelledby="home-title">
+        <div class="row g-4 align-items-center">
+          <div class="col-lg-7">
+            <h1 id="home-title">在 Linux 上安装<br>你需要的应用</h1>
+            <p class="home-lead">Flatpak 让应用跨 Linux 发行版运行。为你的系统完成配置，就可以从应用商店搜索并安装应用。</p>
+            <div class="d-flex flex-wrap gap-2">
+              <RouterLink :to="{ name: 'Home', hash: '#quick-start' }" class="btn btn-primary fp-focus">
+                开始配置 <i class="bi bi-arrow-down ms-1" aria-hidden="true"></i>
+              </RouterLink>
+              <a href="https://apps.flatpak.cn" target="_blank" rel="noopener" class="btn btn-outline-primary fp-focus">
+                浏览应用 <i class="bi bi-box-arrow-up-right ms-1" aria-hidden="true"></i>
+              </a>
+            </div>
           </div>
-          <a href="https://apps.flatpak.cn" target="_blank" rel="noopener" class="store-link text-decoration-none flex-shrink-0 align-self-start align-self-md-auto">
-            前往应用商店 <i class="bi bi-box-arrow-up-right"></i>
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <!-- 四步上手：选发行版 → 复制命令 -->
-    <QuickStart />
-    
-    <!-- 特性介绍区域：卡片化网格 -->
-    <section class="feature-section py-5">
-      <div class="container">
-        <div class="row">
-          <div class="col-12 text-center">
-            <h2>应用开发者的全新天地</h2>
-            <p class="text-body-secondary">Flatpak 让应用分发变得更美好。其优势包括：</p>
-          </div>
-        </div>
-
-        <div class="row g-3 g-md-4 mt-2">
-          <div v-for="f in features" :key="f.title" class="col-12 col-md-6 col-lg-3">
-            <div class="feature-card h-100">
-              <div class="feature-card__icon">
-                <i :class="['bi', f.icon]" aria-hidden="true"></i>
+          <div class="col-lg-5 d-none d-lg-block">
+            <div class="home-distros">
+              <span class="fp-brand-mark home-distros__mark" aria-hidden="true"></span>
+              <div class="home-distros__links">
+                <RouterLink
+                  v-for="distro in featuredDistros"
+                  :key="distro.id"
+                  :to="{ name: 'Distro', params: { distroName: distro.id } }"
+                  class="home-distro fp-focus"
+                  :aria-label="`${distro.name} 配置指南`"
+                  :title="`${distro.name} 配置指南`"
+                >
+                  <img :src="distro.icon" alt="" width="28" height="28">
+                  <span>{{ distro.name }}</span>
+                </RouterLink>
               </div>
-              <h6 class="fw-bold mb-1">{{ f.title }}</h6>
-              <p class="mb-0 text-body-secondary small" v-html="f.desc"></p>
             </div>
           </div>
         </div>
+      </section>
 
-        <!-- 按钮区域 -->
-        <div class="feature-buttons text-center mt-4">
-          <router-link to="/docs" class="btn btn-outline-primary">开发者指南 <i class="bi bi-arrow-up-right"></i></router-link>
+      <QuickStart />
+
+      <section class="card fp-panel home-showcase p-3 p-md-4" aria-labelledby="showcase-title">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+          <h2 id="showcase-title" class="h4 mb-0">本周精选应用</h2>
+          <a href="https://apps.flatpak.cn" target="_blank" rel="noopener" class="btn btn-outline-primary fp-focus">
+            前往应用商店 <i class="bi bi-box-arrow-up-right ms-1" aria-hidden="true"></i>
+          </a>
         </div>
-      </div>
-    </section>
+        <AppShowcase />
+      </section>
 
-    <!-- 支持发行版统计 -->
-    <section class="py-5 bg-light">
-      <div class="container">
-        <div class="row align-items-center g-3">
-          <div class="col-md-8 text-center text-md-start">
-            <h3 class="mb-1">Flatpak 目前支持 <span class="text-primary fw-bold fs-1">39+</span> 个 Linux 发行版</h3>
-            <p class="mb-0 text-body-secondary">从 Ubuntu、Fedora 到 deepin、UOS，总有一款适合你。</p>
-          </div>
-          <div class="col-md-4 text-center text-md-end">
-            <router-link to="/distro" class="btn btn-primary px-4">
-              <i class="bi bi-list-check me-2" aria-hidden="true"></i>查看完整支持列表
-            </router-link>
+      <section aria-labelledby="developer-title">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+          <h2 id="developer-title" class="h4 mb-0">用 Flatpak 分发 Linux 应用</h2>
+          <RouterLink to="/docs" class="btn btn-outline-primary fp-focus">
+            开发者指南 <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+          </RouterLink>
+        </div>
+        <div class="row g-3">
+          <div v-for="feature in features" :key="feature.title" class="col-12 col-sm-6 col-lg-3">
+            <div class="card fp-panel h-100">
+              <div class="card-body">
+                <span class="feature-icon mb-3"><i :class="['bi', feature.icon]" aria-hidden="true"></i></span>
+                <h3 class="h6 mb-2">{{ feature.title }}</h3>
+                <p class="mb-0 small text-body-secondary" v-html="feature.desc"></p>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
-    </section>
-
-  </div>
+      </section>
+    </div>
+  </main>
 </template>
 
-<script>
-import Banner from '../components/Banner.vue'
+<script setup>
 import AppShowcase from '../components/AppShowcase.vue'
 import QuickStart from '../components/QuickStart.vue'
+import ubuntuIcon from '../assets/distro/ubuntu.svg'
+import fedoraIcon from '../assets/distro/fedora.svg'
+import debianIcon from '../assets/distro/debian.svg'
+import deepinIcon from '../assets/distro/deepin.svg'
 
-export default {
-  name: 'Home',
-  components: {
-    Banner,
-    AppShowcase,
-    QuickStart
-  },
-  data() {
-    return {
-      features: [
-        { icon: 'bi-box-seam', title: '一次构建，适配所有发行版', desc: '只需开发一款应用，即可发布到整个 Linux 桌面生态。' },
-        { icon: 'bi-layers', title: '一致的运行环境', desc: '在与用户环境完全相同的环境中开发和测试应用。' },
-        { icon: 'bi-tools', title: '简易的构建工具', desc: '构建工具简单易用，并配有完整的<a href="/docs" class="text-decoration-none fw-medium">文档说明</a>。' },
-        { icon: 'bi-shop', title: '便捷的分发方式', desc: '通过 Flathub，让您的应用触达日益增长的 Flatpak 用户群体。' },
-        { icon: 'bi-shield-check', title: '稳定的运行时环境', desc: '运行时环境提供了可依赖的通用库平台。' },
-        { icon: 'bi-diagram-3', title: '完全掌控依赖项', desc: '轻松地将自有库打包到应用中，互不干扰。' },
-        { icon: 'bi-arrow-repeat', title: '面向未来的构建', desc: 'Flatpak 应用可持续兼容新版 Linux 发行版。' },
-        { icon: 'bi-people', title: '独立的开源项目', desc: '由独立社区开发，不绑定任何单一厂商。' }
-      ]
-    }
-  },
-  methods: {
-  }
-}
+const featuredDistros = [
+  { id: 'ubuntu', name: 'Ubuntu', icon: ubuntuIcon },
+  { id: 'fedora', name: 'Fedora', icon: fedoraIcon },
+  { id: 'debian', name: 'Debian', icon: debianIcon },
+  { id: 'deepin', name: 'deepin', icon: deepinIcon }
+]
+
+const features = [
+  { icon: 'bi-box-seam', title: '一次构建，适配所有发行版', desc: '一次打包即可面向多种 Linux 发行版发布。' },
+  { icon: 'bi-layers', title: '一致的运行环境', desc: '使用一致的运行时环境开发和测试应用。' },
+  { icon: 'bi-tools', title: '简易的构建工具', desc: '构建工具简单易用，并配有完整的<a href="/docs" class="text-decoration-none fw-medium">文档说明</a>。' },
+  { icon: 'bi-shop', title: '便捷的分发方式', desc: '通过 Flathub，让您的应用触达日益增长的 Flatpak 用户群体。' },
+  { icon: 'bi-shield-check', title: '稳定的运行时环境', desc: '运行时环境提供了可依赖的通用库平台。' },
+  { icon: 'bi-diagram-3', title: '完全掌控依赖项', desc: '轻松地将自有库打包到应用中，互不干扰。' },
+  { icon: 'bi-arrow-repeat', title: '面向未来的构建', desc: 'Flatpak 应用可持续兼容新版 Linux 发行版。' },
+  { icon: 'bi-people', title: '独立的开源项目', desc: '由独立社区开发，不绑定任何单一厂商。' }
+]
 </script>
 
 <style scoped>
-.home-btn-mobile {
-  width: 100%;
+.site-home {
+  --fp-logo: url('../assets/icons/Flatpak-White.svg');
+  color: var(--fp-ink);
+  background-color: var(--fp-canvas);
 }
 
-@media (min-width: 768px) {
-  .home-btn-mobile {
-    width: auto;
-  }
+.home-layout {
+  display: grid;
+  gap: clamp(1.5rem, 4vw, 3rem);
+  padding-block: clamp(0.875rem, 3vw, 2rem) clamp(2rem, 5vw, 4rem);
 }
 
-/* 特性卡片 */
-.feature-card {
-  background: #fff;
-  border: 1px solid rgba(0, 68, 158, 0.1);
-  border-radius: 0.75rem;
-  padding: 1.25rem 1.25rem 1rem;
-  height: 100%;
+.site-home .home-hero {
+  padding: clamp(1.125rem, 4vw, 3.5rem);
+  background-color: var(--fp-tint);
 }
 
-/* 应用展示标题行的商店引导按钮（实心） */
-.store-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.45rem 1.1rem;
-  background: #00449e;
-  border: 1.5px solid #00449e;
-  border-radius: 999px;
-  color: #fff;
+.home-hero .btn {
+  min-height: 2.75rem;
+  align-content: center;
   font-weight: 600;
-  font-size: 0.95rem;
-  line-height: 1.4;
-  white-space: nowrap;
-  transition: all 0.15s ease;
 }
 
-.store-link:hover {
-  background: #0062cc;
-  border-color: #0062cc;
-  color: #fff;
+.home-hero h1 {
+  font-size: clamp(1.875rem, 5vw, 3.625rem);
+  font-weight: 700;
+  line-height: 1.16;
 }
 
-.store-link .bi {
-  font-size: 0.9em;
+.home-lead {
+  max-width: 30em;
+  margin-block: 0.875rem 1.25rem;
+  color: var(--fp-muted);
+  line-height: 1.65;
 }
 
-.feature-card__icon {
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: 0.625rem;
-  display: inline-flex;
+.home-distros {
+  display: grid;
+  place-items: center;
+  gap: 1.25rem;
+  padding: 1.5rem 1rem;
+  background: var(--fp-surface);
+  border: 1px solid var(--fp-border);
+  border-radius: var(--fp-panel-radius);
+}
+
+.home-distros__mark {
+  inline-size: 5.5rem;
+  block-size: 5.5rem;
+}
+
+.home-distros__links {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.375rem;
+}
+
+.home-distro {
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  font-size: 1.25rem;
-  margin-bottom: 0.75rem;
-  background: rgba(0, 68, 158, 0.08);
-  color: #00449e;
+  gap: 0.375rem;
+  padding: 0.5625rem 0.125rem;
+  color: var(--fp-muted);
+  text-decoration: none;
+  font-size: 0.8125rem;
+  border-radius: var(--fp-control-radius);
 }
 
-.feature-card p {
-  line-height: 1.6;
+.home-distro:hover {
+  color: var(--fp-accent);
+  background-color: var(--fp-tint);
 }
+
+.feature-icon {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  font-size: 1.125rem;
+  background: var(--fp-tint);
+  color: var(--fp-accent);
+  border-radius: var(--fp-control-radius);
+}
+
 </style>

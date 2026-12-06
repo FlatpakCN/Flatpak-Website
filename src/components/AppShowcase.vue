@@ -16,14 +16,16 @@
         :key="app.id"
         :href="app.link"
         target="_blank"
-        class="app-link"
+        rel="noopener"
+        class="app-link fp-focus"
         :title="app.name"
         :aria-label="app.name"
       >
         <span class="app-icon-tile">
           <img
             :src="app.icon"
-            :alt="app.name"
+            alt=""
+            loading="lazy"
             class="app-icon"
           >
         </span>
@@ -100,40 +102,47 @@ export default {
   text-decoration: none !important;
 }
 
-/* 图标底座：浅灰圆角方块衬托彩色图标，悬浮上浮 + 投影 */
+.app-link {
+  border-radius: var(--fp-panel-radius);
+}
+
+.app-icon-tile,
+.app-icon-placeholder {
+  width: clamp(3rem, 8vw, 4rem);
+  height: clamp(3rem, 8vw, 4rem);
+  border-radius: var(--fp-panel-radius);
+  background: var(--fp-canvas);
+  border: 1px solid var(--fp-border);
+}
+
 .app-icon-tile {
-  width: 72px;
-  height: 72px;
-  border-radius: 1rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: #f5f7fa;
-  border: 1px solid rgba(0, 68, 158, 0.06);
-  transition: background-color 0.2s ease;
+  transition: background-color 0.15s ease;
 }
 
 .app-link:hover .app-icon-tile {
-  background: #fff;
+  background: var(--fp-tint);
 }
 
 .app-icon {
-  width: 44px;
-  height: 44px;
+  width: 65%;
+  height: 65%;
   object-fit: contain;
 }
 
 .app-icon-placeholder {
-  width: 72px;
-  height: 72px;
-  border-radius: 1rem;
-  background: linear-gradient(90deg, #e8ecf2 25%, #f2f5f9 50%, #e8ecf2 75%);
-  background-size: 200% 100%;
-  animation: shimmer 1.5s infinite;
+  animation: shimmer 1.5s ease-in-out infinite alternate;
 }
 
 @keyframes shimmer {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
+  to { background-color: var(--fp-tint); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-icon-placeholder {
+    animation: none;
+  }
 }
 </style>

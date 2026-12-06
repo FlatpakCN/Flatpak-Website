@@ -2,8 +2,8 @@
   <div class="copyright">
     <Banner title="版权声明" />
 
-    <section class="py-5">
-      <div class="container">
+    <section class="fp-panel site-reading-panel">
+      <div>
         <p class="text-muted small">最后更新：2026 年 9 月 26 日</p>
 
         <div class="row mb-4">

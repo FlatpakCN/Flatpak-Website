@@ -5,8 +5,17 @@ import router from './router'
 import 'bootstrap/dist/css/bootstrap.min.css'
 import 'bootstrap/dist/js/bootstrap.bundle.min.js'
 import 'bootstrap-icons/font/bootstrap-icons.css'
+import './flatpak-theme.css'
 
 import App from './App.vue'
+
+const preferredDark = window.matchMedia('(prefers-color-scheme: dark)')
+const applyTheme = ({ matches }) => {
+  document.documentElement.dataset.bsTheme = matches ? 'dark' : 'light'
+}
+
+applyTheme(preferredDark)
+preferredDark.addEventListener('change', applyTheme)
 
 const app = createApp(App)
 

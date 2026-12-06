@@ -1,5 +1,5 @@
 <template>
-  <Teleport to="body">
+  <Teleport defer to="#app-wrapper">
     <Transition name="gs">
       <div v-if="open" class="gs-overlay" @click.self="close">
         <div class="gs-panel" role="dialog" aria-modal="true" aria-label="全局搜索">

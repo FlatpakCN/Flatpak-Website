@@ -1,124 +1,115 @@
 <template>
-  <div class="docs">
-    <section class="py-5">
-      <div class="container">
-        <div class="alert alert-info mb-5">
-          本文档翻译自官方 Flatpak 文档，最新版本请参考 <a href="https://docs.flatpak.org/en/latest/" target="_blank" class="alert-link">官方文档网站</a>。
-        </div>
+  <main class="docs container-xl py-3 py-md-4">
+    <header class="fp-panel docs-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <p class="h4 fw-semibold mb-0">Flatpak 中文文档</p>
+      <a class="docs-original fp-focus" href="https://docs.flatpak.org/en/latest/" target="_blank" rel="noopener">
+        查看英文原文 <i class="bi bi-box-arrow-up-right ms-1" aria-hidden="true"></i>
+      </a>
+    </header>
 
-        <div class="row g-4">
-          <!-- 左侧导航 -->
-          <div class="col-md-3">
-            <div class="card sticky-top" style="top: 96px;">
-              <div class="card-body p-0">
-                <!-- 文档搜索 -->
-                <div class="docs-search">
-                  <div class="search-wrapper">
-                    <i class="bi bi-search"></i>
-                    <input
-                      v-model="searchQuery"
-                      type="text"
-                      class="form-control form-control-sm"
-                      placeholder="搜索文档..."
-                      aria-label="搜索文档"
-                      @keydown.enter.prevent="goToFirstResult"
-                      @keydown.esc="searchQuery = ''"
-                    >
-                  </div>
-                </div>
+    <div class="row g-3 g-lg-4 mt-0 align-items-start">
+      <div class="col-lg-3 docs-navigation">
+        <nav class="fp-panel" aria-label="文档导航">
+          <div class="docs-tools">
+            <label class="docs-search">
+              <i class="bi bi-search" aria-hidden="true"></i>
+              <input
+                v-model="searchQuery"
+                type="search"
+                class="form-control fp-focus"
+                placeholder="搜索文档"
+                aria-label="搜索文档"
+                @keydown.enter.prevent="goToFirstResult"
+                @keydown.esc="searchQuery = ''"
+              >
+            </label>
+            <button
+              class="btn btn-outline-secondary fp-focus d-lg-none"
+              type="button"
+              aria-controls="docs-directory"
+              :aria-expanded="sidebarOpen && !searchQuery.trim()"
+              @click="toggleSidebar"
+            >
+              目录 <i :class="sidebarOpen ? 'bi bi-chevron-up' : 'bi bi-chevron-down'" aria-hidden="true"></i>
+            </button>
+          </div>
 
-                <!-- 搜索结果（有关键词时替代导航树） -->
-                <template v-if="searchQuery.trim()">
-                  <div v-if="!searchIndexReady" class="search-state text-muted">
-                    <span class="spinner-border spinner-border-sm me-1"></span>正在建立索引...
-                  </div>
-                  <template v-else-if="searchResults.length">
-                    <div class="docs-sidebar">
-                      <div class="search-count text-muted small">匹配 {{ searchResults.length }} 篇文档</div>
-                      <a
-                        v-for="r in searchResults"
-                        :key="r.id"
-                        class="sidebar-link search-hit"
-                        :class="{ active: selectedId === r.id }"
-                        @click="openSearchResult(r.id)"
-                      >
-                        <span class="search-hit-title">
-                          <span class="sidebar-num">{{ r.num }}</span>
-                          {{ r.title }}
-                        </span>
-                        <span class="search-hit-snippet" v-html="highlightSnippet(r.snippet)"></span>
-                      </a>
-                    </div>
-                  </template>
-                  <div v-else class="search-state text-muted">
-                    <i class="bi bi-emoji-frown me-1"></i>没有匹配的文档
-                  </div>
-                </template>
+          <div v-if="searchQuery.trim()" class="docs-sidebar">
+            <p v-if="!searchIndexReady" class="docs-state small mb-0" role="status">正在建立搜索索引…</p>
+            <template v-else-if="searchResults.length">
+              <p class="docs-state small mb-1" aria-live="polite">找到 {{ searchResults.length }} 篇文档</p>
+              <RouterLink
+                v-for="result in searchResults"
+                :key="result.id"
+                :to="{ name: 'Docs', params: { docId: result.id } }"
+                class="sidebar-link search-hit fp-focus"
+                :class="{ active: selectedId === result.id }"
+                @click="closeSidebar"
+              >
+                <span><span class="sidebar-num">{{ result.num }}</span> {{ result.title }}</span>
+                <span class="search-hit-snippet" v-html="highlightSnippet(result.snippet)"></span>
+              </RouterLink>
+            </template>
+            <p v-else class="docs-state small mb-0" role="status">没有匹配的文档</p>
+          </div>
 
-                <!-- 文档导航树 -->
-                <div v-else class="docs-sidebar">
-                  <div
-                    v-for="item in navTree"
-                    :key="item.id"
-                    class="sidebar-section"
-                  >
-                    <a
-                      class="sidebar-link"
-                      :class="{ active: selectedId === item.id }"
-                      @click="selectDoc(item.id)"
-                    >
-                      <span class="sidebar-num">{{ item.num }}</span>
-                      {{ item.title }}
-                    </a>
-                    <div v-if="item.children.length" class="sidebar-children">
-                      <a
-                        v-for="child in item.children"
-                        :key="child.id"
-                        class="sidebar-link child"
-                        :class="{ active: selectedId === child.id }"
-                        @click="selectDoc(child.id)"
-                      >
-                        <span class="sidebar-num">{{ child.num }}</span>
-                        {{ child.title }}
-                      </a>
-                      <div v-for="sub in getGrandchildren(item)" :key="sub.id" class="sidebar-subchildren">
-                        <a
-                          v-if="getGrandchildren(item).length"
-                          class="sidebar-link grandchild"
-                          :class="{ active: selectedId === sub.id }"
-                          @click="selectDoc(sub.id)"
-                        >
-                          <span class="sidebar-num">{{ sub.num }}</span>
-                          {{ sub.title }}
-                        </a>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+          <div v-show="!searchQuery.trim()" id="docs-directory">
+            <div class="docs-sidebar d-lg-block" :class="{ 'd-none': !sidebarOpen }">
+              <div v-for="item in navTree" :key="item.id" class="sidebar-section">
+                <RouterLink
+                  :to="{ name: 'Docs', params: { docId: item.id } }"
+                  class="sidebar-link fp-focus"
+                  :class="{ active: selectedId === item.id }"
+                  @click="closeSidebar"
+                >
+                  <span class="sidebar-num">{{ item.num }}</span> {{ item.title }}
+                </RouterLink>
+                <RouterLink
+                  v-for="child in item.children"
+                  :key="child.id"
+                  :to="{ name: 'Docs', params: { docId: child.id } }"
+                  class="sidebar-link child fp-focus"
+                  :class="{ active: selectedId === child.id }"
+                  @click="closeSidebar"
+                >
+                  <span class="sidebar-num">{{ child.num }}</span> {{ child.title }}
+                </RouterLink>
+                <RouterLink
+                  v-for="sub in getGrandchildren(item)"
+                  :key="sub.id"
+                  :to="{ name: 'Docs', params: { docId: sub.id } }"
+                  class="sidebar-link grandchild fp-focus"
+                  :class="{ active: selectedId === sub.id }"
+                  @click="closeSidebar"
+                >
+                  <span class="sidebar-num">{{ sub.num }}</span> {{ sub.title }}
+                </RouterLink>
               </div>
             </div>
           </div>
-
-          <!-- 右侧内容 -->
-          <div class="col-md-9">
-            <div v-if="loading" class="text-center py-5">
-              <div class="spinner-border text-primary" role="status">
-                <span class="visually-hidden">加载中...</span>
-              </div>
-              <p class="mt-2 text-muted">加载文档中...</p>
-            </div>
-            <div v-else class="col-content-wrapper">
-              <div class="markdown-body" v-html="renderedContent" @click="handleContentClick"></div>
-            </div>
-          </div>
-        </div>
+        </nav>
       </div>
-    </section>
-  </div>
+
+      <div class="col-lg-9 docs-article-col">
+        <article ref="articleRef" class="fp-panel docs-article fp-focus" tabindex="-1" :aria-busy="loading">
+          <div v-if="loading" class="docs-state py-5 text-center" role="status">
+            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>加载文档中…
+          </div>
+          <div
+            v-else-if="renderedContent"
+            class="markdown-body"
+            v-html="renderedContent"
+            @click="handleContentClick"
+          ></div>
+          <p v-else class="docs-state mb-0" role="status">暂时无法加载此文档，请刷新页面重试。</p>
+        </article>
+      </div>
+    </div>
+  </main>
 </template>
 
 <script>
-import { ref, watch, onMounted } from 'vue'
+import { nextTick, ref, watch, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import MarkdownIt from 'markdown-it'
 import DOMPurify from 'dompurify'
@@ -160,6 +151,9 @@ md.renderer.rules.image = function(tokens, idx, options, env, self) {
   }
   return defaultRender(tokens, idx, options, env, self)
 }
+
+md.renderer.rules.table_open = () => '<div class="table-responsive"><table>'
+md.renderer.rules.table_close = () => '</table></div>'
 
 // 自定义链接渲染：外部链接（http/https）新窗口打开，本地 .md 链接和内部链接保持默认
 const defaultLinkRender = md.renderer.rules.link_open || function(tokens, idx, options, env, self) {
@@ -226,6 +220,8 @@ export default {
     const selectedId = ref('')
     const loading = ref(false)
     const renderedContent = ref('')
+    const sidebarOpen = ref(false)
+    const articleRef = ref(null)
 
     // ===== 全文搜索（索引与检索逻辑在 services/docsIndex.js，与全局搜索共用） =====
     const searchQuery = ref('')
@@ -248,8 +244,18 @@ export default {
       return html.replace(new RegExp(`(${pattern})`, 'gi'), '<mark>$1</mark>')
     }
 
-    function openSearchResult(id) {
+    function toggleSidebar() {
+      sidebarOpen.value = Boolean(searchQuery.value.trim()) || !sidebarOpen.value
       searchQuery.value = ''
+    }
+
+    function closeSidebar() {
+      sidebarOpen.value = false
+      searchQuery.value = ''
+    }
+
+    function openSearchResult(id) {
+      closeSidebar()
       selectDoc(id)
     }
 
@@ -276,7 +282,7 @@ export default {
     // 竞态守卫：快速切文档时旧响应晚到不得覆盖新状态
     let renderSeq = 0
 
-    async function renderDoc(id) {
+    async function renderDoc(id, focusContent = false) {
       const doc = allDocs.find(d => d.id === id)
       if (!doc) return
       const seq = ++renderSeq
@@ -290,22 +296,23 @@ export default {
         if (seq === renderSeq) renderedContent.value = ''
       } finally {
         if (seq === renderSeq) loading.value = false
-        if (seq !== renderSeq) return // 过期响应不触发滚动
-        // 滚动到内容区顶部，留出 navbar 高度（76px）+ 额外间距
-        const contentEl = document.querySelector('.docs .col-md-9')
-        if (contentEl) {
-          const top = contentEl.getBoundingClientRect().top + window.scrollY - 76 - 16
-          window.scrollTo({ top, behavior: 'smooth' })
+        if (focusContent && seq === renderSeq) {
+          await nextTick()
+          if (seq === renderSeq) {
+            articleRef.value?.scrollIntoView({ block: 'start' })
+            articleRef.value?.focus({ preventScroll: true })
+          }
         }
       }
     }
 
     // 监听路由参数变化，加载对应文档
-    watch(() => route.params.docId, (docId) => {
+    watch(() => route.params.docId, () => {
+      if (route.name !== 'Docs') return
       const id = resolveDocId()
       if (id && id !== selectedId.value) {
         selectedId.value = id
-        renderDoc(id)
+        renderDoc(id, true)
       }
     })
 
@@ -354,6 +361,10 @@ export default {
 
     return {
       selectedId,
+      sidebarOpen,
+      articleRef,
+      closeSidebar,
+      toggleSidebar,
       loading,
       renderedContent,
       navTree,
@@ -372,256 +383,209 @@ export default {
 </script>
 
 <style scoped>
-.docs-sidebar {
-  padding: 1rem 0;
-  max-height: 400px;
-  overflow-y: auto;
+.docs-header {
+  padding: clamp(0.875rem, 2vw, 1.375rem);
+  background: var(--fp-tint);
 }
 
-.sidebar-section {
-  margin-bottom: 0;
-}
-
-.sidebar-link {
-  display: flex;
-  align-items: baseline;
-  gap: 0.25rem;
-  padding: 0.4rem 1rem;
-  color: #495057;
-  text-decoration: none;
-  cursor: pointer;
-  transition: all 0.15s ease;
-  font-size: 0.9rem;
-}
-
-.sidebar-link:hover {
-  background-color: #f0f4ff;
-  color: #00449e;
-}
-
-.sidebar-link.active {
-  background-color: #00449e;
-  color: #fff;
-  font-weight: 500;
-}
-
-.sidebar-num {
-  font-size: 0.75rem;
-  opacity: 0.6;
-  flex-shrink: 0;
-  min-width: 1.5em;
-  text-align: right;
-}
-
-.sidebar-link.active .sidebar-num {
-  opacity: 1;
-}
-
-.sidebar-link.child {
-  padding-left: 2rem;
-  font-size: 0.85rem;
-}
-
-.sidebar-link.grandchild {
-  padding-left: 3rem;
-  font-size: 0.8rem;
-}
-
-/* ===== 文档搜索 ===== */
-.docs-search {
-  padding: 0.75rem 0.75rem 0.5rem;
-  border-bottom: 1px solid #eef1f5;
-}
-
-.search-wrapper {
-  position: relative;
-}
-
-.search-wrapper .bi-search {
-  position: absolute;
-  left: 0.65rem;
-  top: 50%;
-  transform: translateY(-50%);
-  color: #6c757d;
-  font-size: 0.8rem;
-}
-
-.search-wrapper input {
-  padding-left: 1.8rem;
-  border-radius: 0.5rem;
-}
-
-.search-state {
-  padding: 1rem;
-  font-size: 0.85rem;
-}
-
-.search-count {
-  padding: 0.5rem 1rem 0.25rem;
-}
-
-/* 搜索结果项：标题 + 命中摘录两行 */
-.sidebar-link.search-hit {
-  flex-direction: column;
-  align-items: stretch;
-  gap: 0.15rem;
-}
-
-.search-hit-title {
-  display: flex;
-  align-items: baseline;
-  gap: 0.25rem;
-}
-
-.search-hit-snippet {
-  font-size: 0.75rem;
-  line-height: 1.5;
-  color: #6c757d;
-  padding-left: calc(1.5em + 0.25rem);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.sidebar-link.active .search-hit-snippet {
-  color: rgba(255, 255, 255, 0.8);
-}
-
-.search-hit-snippet :deep(mark) {
-  background: rgba(255, 193, 7, 0.35);
-  color: inherit;
-  padding: 0 1px;
-  border-radius: 2px;
-}
-
-.sidebar-link.active .search-hit-snippet :deep(mark) {
-  background: rgba(255, 255, 255, 0.3);
-}
-
-/* Markdown 渲染样式 */
-.markdown-body {
-  line-height: 1.7;
-  color: #212529;
-}
-
-.markdown-body :deep(h1) {
-  font-size: 2rem;
-  font-weight: 700;
-  margin-bottom: 1.5rem;
-  padding-bottom: 0.5rem;
-  border-bottom: 2px solid #00449e;
-}
-
-.markdown-body :deep(h2) {
-  font-size: 1.5rem;
-  font-weight: 600;
-  margin-top: 2rem;
-  margin-bottom: 1rem;
-  padding-bottom: 0.3rem;
-  border-bottom: 1px solid #dee2e6;
-}
-
-.markdown-body :deep(h3) {
-  font-size: 1.2rem;
-  font-weight: 600;
-  margin-top: 1.5rem;
-  margin-bottom: 0.75rem;
-}
-
-.markdown-body :deep(h4) {
-  font-size: 1.1rem;
-  font-weight: 600;
-  margin-top: 1.2rem;
-  margin-bottom: 0.5rem;
-}
-
-.markdown-body :deep(p) {
-  margin-bottom: 1rem;
-}
-
-.markdown-body :deep(ul),
-.markdown-body :deep(ol) {
-  margin-bottom: 1rem;
-  padding-left: 1.5rem;
-}
-
-.markdown-body :deep(li) {
-  margin-bottom: 0.25rem;
-}
-
-.markdown-body :deep(a) {
-  color: #00449e;
+.docs-original {
+  font-size: 0.875rem;
   text-decoration: none;
 }
 
-.markdown-body :deep(a:hover) {
+.docs-original:hover {
   text-decoration: underline;
 }
 
+.docs-tools {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.75rem;
+}
+
+.docs-search {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.docs-search .bi {
+  position: absolute;
+  top: 50%;
+  left: 0.75rem;
+  transform: translateY(-50%);
+  color: var(--fp-muted);
+}
+
+.docs-search input {
+  min-height: 2.5rem;
+  padding-inline-start: 2.15rem;
+}
+
+.docs-sidebar {
+  max-height: 21rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0.375rem 0.625rem 0.75rem;
+  border-top: 1px solid var(--fp-border);
+}
+
+.docs-state,
+.sidebar-num,
+.search-hit-snippet {
+  color: var(--fp-muted);
+}
+
+.docs-state {
+  padding: 0.375rem 0.5rem;
+}
+
+.sidebar-link {
+  display: block;
+  margin-block: 0.125rem;
+  padding: 0.375rem 0.5rem;
+  border-radius: var(--fp-control-radius);
+  color: var(--fp-ink);
+  text-decoration: none;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.sidebar-link:is(:hover, .active) {
+  color: var(--fp-accent);
+  background-color: var(--fp-tint);
+}
+
+.sidebar-link.active {
+  font-weight: 600;
+}
+
+.sidebar-num {
+  margin-inline-end: 0.25rem;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.sidebar-link.child { padding-inline-start: 1rem; }
+.sidebar-link.grandchild { padding-inline-start: 1.5rem; }
+
+.search-hit-snippet {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  margin-top: 0.25rem;
+  font-size: 0.8125rem;
+}
+
+.docs-article-col {
+  min-width: 0;
+}
+
+.docs-article {
+  min-height: 15rem;
+  padding: clamp(1rem, 4vw, 2.5rem);
+  scroll-margin-block-start: 0.75rem;
+}
+
+.markdown-body {
+  max-width: 48rem;
+  margin-inline: auto;
+  color: var(--fp-ink);
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+
+.markdown-body :deep(h1) {
+  margin-bottom: 1.25rem;
+  font-size: var(--fp-heading-size);
+  font-weight: 700;
+}
+
+.markdown-body :deep(h2) {
+  margin-top: 1.75rem;
+  padding-bottom: 0.375rem;
+  border-bottom: 1px solid var(--fp-border);
+  font-size: clamp(1.125rem, 3vw, 1.5rem);
+}
+
+.markdown-body :deep(h3),
+.markdown-body :deep(h4) {
+  margin-top: 1.25rem;
+  font-size: 1.125rem;
+}
+
+.markdown-body :deep(a) {
+  text-underline-offset: 0.16em;
+}
+
 .markdown-body :deep(code) {
-  background-color: #f0f4ff;
-  padding: 0.15rem 0.4rem;
+  padding: 0.125em 0.3em;
   border-radius: 0.25rem;
-  font-size: 0.875em;
-  color: #00449e;
+  background: var(--fp-tint);
+  color: var(--fp-accent);
+}
+
+.markdown-body :deep(pre),
+.markdown-body :deep(blockquote) {
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--fp-border);
+  border-radius: var(--fp-control-radius);
+  background: var(--fp-canvas);
 }
 
 .markdown-body :deep(pre) {
-  background-color: #f8f9fa;
-  border: 1px solid #dee2e6;
-  border-radius: 0.375rem;
-  padding: 1rem;
   overflow-x: auto;
-  margin-bottom: 1rem;
 }
 
 .markdown-body :deep(pre code) {
-  background: none;
   padding: 0;
-  color: #212529;
-  font-size: 0.85rem;
-  line-height: 1.5;
+  background: transparent;
+  color: var(--fp-ink);
 }
 
 .markdown-body :deep(blockquote) {
-  border-left: 4px solid #00449e;
-  padding: 0.5rem 1rem;
-  margin: 1rem 0;
-  background-color: #f0f4ff;
-  border-radius: 0 0.25rem 0.25rem 0;
+  border-inline-start: 3px solid var(--fp-accent);
+}
+
+.markdown-body :deep(blockquote > :last-child) {
+  margin-bottom: 0;
+}
+
+.markdown-body :deep(.table-responsive) {
+  margin-bottom: 1rem;
 }
 
 .markdown-body :deep(table) {
   width: 100%;
-  margin-bottom: 1rem;
   border-collapse: collapse;
 }
 
 .markdown-body :deep(th),
 .markdown-body :deep(td) {
-  border: 1px solid #dee2e6;
   padding: 0.5rem 0.75rem;
+  border: 1px solid var(--fp-border);
 }
 
 .markdown-body :deep(th) {
-  background-color: #f8f9fa;
-  font-weight: 600;
-}
-
-.markdown-body :deep(tr:nth-child(even)) {
-  background-color: #f8f9fa;
+  background: var(--fp-canvas);
 }
 
 .markdown-body :deep(img) {
+  display: block;
   max-width: 100%;
   height: auto;
-  border-radius: 0.375rem;
-  margin: 1rem 0;
+  margin: 1rem auto;
 }
 
-.markdown-body :deep(hr) {
-  margin: 2rem 0;
-  border-color: #dee2e6;
+@media (min-width: 992px) {
+  .docs-navigation {
+    position: sticky;
+    top: 1rem;
+  }
+
+  .docs-sidebar {
+    max-height: min(58vh, 34rem);
+  }
 }
 </style>

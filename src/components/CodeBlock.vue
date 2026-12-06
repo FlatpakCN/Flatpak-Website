@@ -1,7 +1,9 @@
 <template>
   <div class="input-group code-input-group">
-    <input
-      type="text"
+    <component
+      :is="commandLines > 1 ? 'textarea' : 'input'"
+      :type="commandLines === 1 ? 'text' : undefined"
+      :rows="commandLines > 1 ? Math.min(commandLines, 5) : undefined"
       class="form-control code-input"
       :value="code"
       readonly
@@ -9,12 +11,13 @@
       @click="$event.target.select()"
     />
     <button
+      type="button"
       class="btn btn-outline-secondary copy-btn"
       @click="copyCode"
       title="复制"
     >
-      <i :class="copied ? 'bi bi-check-lg' : 'bi bi-clipboard'"></i>
-      <span class="copy-text">{{ copied ? '已复制' : '复制' }}</span>
+      <i :class="copied ? 'bi bi-check-lg' : 'bi bi-clipboard'" aria-hidden="true"></i>
+      <span class="copy-text" aria-live="polite">{{ copied ? '已复制' : '复制' }}</span>
     </button>
   </div>
 </template>
@@ -31,6 +34,11 @@ export default {
   data() {
     return {
       copied: false
+    }
+  },
+  computed: {
+    commandLines() {
+      return this.code.split('\n').length
     }
   },
   beforeUnmount() {
@@ -69,34 +77,29 @@ export default {
 }
 
 .code-input {
-  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  min-width: 0;
+  min-height: 2.75rem;
+  font-family: var(--bs-font-monospace);
   font-size: 0.875rem;
-  background-color: rgba(0, 68, 158, 0.1) !important;
-  border: 1px solid #dee2e6;
-  cursor: text;
-  color: #212529;
-  white-space: nowrap;
-  overflow-x: auto;
+  background-color: var(--fp-surface);
+  border-color: var(--fp-border);
+  color: var(--fp-ink);
 }
 
-.code-input:focus {
-  outline: none;
-  box-shadow: 0 0 0 0.2rem rgba(0, 68, 158, 0.15);
-  border-color: #00449e;
+textarea.code-input {
+  white-space: pre;
 }
 
 .copy-btn {
-  border-color: #dee2e6;
   white-space: nowrap;
   display: flex;
   align-items: center;
   gap: 0.25rem;
 }
 
-.copy-btn:hover {
-  background-color: #00449e;
-  color: #fff;
-  border-color: #00449e;
+.copy-btn:focus-visible {
+  outline: 2px solid var(--fp-accent);
+  outline-offset: -2px;
 }
 
 .copy-text {
