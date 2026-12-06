@@ -1,7 +1,7 @@
 <template>
   <main class="docs container-xl py-3 py-md-4">
     <header class="fp-panel docs-header d-flex flex-wrap justify-content-between align-items-center gap-2">
-      <p class="h4 fw-semibold mb-0">Flatpak 中文文档</p>
+      <h1 class="mb-0">Flatpak 中文文档</h1>
       <a class="docs-original fp-focus" href="https://docs.flatpak.org/en/latest/" target="_blank" rel="noopener">
         查看英文原文 <i class="bi bi-box-arrow-up-right ms-1" aria-hidden="true"></i>
       </a>
@@ -383,9 +383,16 @@ export default {
 </script>
 
 <style scoped>
+/* 顶部横幅与公共 Banner 组件同规格（padding / h1 字号），保证各页页首大小一致 */
 .docs-header {
-  padding: clamp(0.875rem, 2vw, 1.375rem);
+  padding: clamp(1rem, 3vw, 2rem);
   background: var(--fp-tint);
+}
+
+.docs-header h1 {
+  color: var(--fp-ink);
+  font-size: var(--fp-heading-size);
+  font-weight: 700;
 }
 
 .docs-original {

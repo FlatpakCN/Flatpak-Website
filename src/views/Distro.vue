@@ -354,16 +354,18 @@ export default {
 </script>
 
 <style scoped>
-.distro-header,
 .distro-panel {
   padding: clamp(1rem, 3vw, 1.5rem);
 }
 
+/* 顶部横幅与公共 Banner 组件同规格（padding / h1 字号），保证各页页首大小一致 */
 .distro-header {
+  padding: clamp(1rem, 3vw, 2rem);
   background: var(--fp-tint);
 }
 
 .distro-header h1 {
+  color: var(--fp-ink);
   font-size: var(--fp-heading-size);
   font-weight: 700;
 }

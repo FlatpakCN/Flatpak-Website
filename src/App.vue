@@ -98,11 +98,34 @@ export default {
   }
 }
 
+/* 阅读类页面内容区（关于/隐私/协议等）：宽度与 container-xl 页面（文档/发行版配置）逐档一致。
+   Bootstrap 容器各断点上限（540/720/960/1140/1320）减去容器两侧 0.5rem×2 槽宽，
+   保证这里的面板外沿与文档页 container-xl 里的面板左右边缘重合 */
 .site-reading-panel {
-  max-width: min(60rem, calc(100% - 1.5rem));
+  max-width: calc(100% - 1.5rem);
   margin: clamp(1rem, 4vw, 2rem) auto;
   padding: clamp(1rem, 4vw, 2.5rem);
   overflow-wrap: anywhere;
+}
+
+@media (min-width: 576px) {
+  .site-reading-panel { max-width: calc(540px - 1.5rem); }
+}
+
+@media (min-width: 768px) {
+  .site-reading-panel { max-width: calc(720px - 1.5rem); }
+}
+
+@media (min-width: 992px) {
+  .site-reading-panel { max-width: calc(960px - 1.5rem); }
+}
+
+@media (min-width: 1200px) {
+  .site-reading-panel { max-width: calc(1140px - 1.5rem); }
+}
+
+@media (min-width: 1400px) {
+  .site-reading-panel { max-width: calc(1320px - 1.5rem); }
 }
 
 /* Cookie 隐私提示条：Bootstrap Alert 底部悬浮 */
