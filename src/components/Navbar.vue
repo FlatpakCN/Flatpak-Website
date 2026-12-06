@@ -24,8 +24,9 @@
       <div class="d-none d-lg-flex align-items-center gap-2 ms-auto">
         <ul class="navbar-nav flex-row align-items-center gap-1">
           <li v-for="item in navItems" :key="item.to" class="nav-item">
-            <RouterLink :to="item.to" class="nav-link fp-focus px-3" :class="{ active: isActive(item.to) }">
-              {{ item.label }}
+            <!-- 图标写法与应用商店（Flatpak-Apps）桌面导航一致：leading 图标 + gap-2 -->
+            <RouterLink :to="item.to" class="nav-link fp-focus px-3 d-flex align-items-center gap-2" :class="{ active: isActive(item.to) }">
+              <i :class="['bi', item.icon]" aria-hidden="true"></i>{{ item.label }}
             </RouterLink>
           </li>
         </ul>
