@@ -447,6 +447,8 @@ export default {
   display: flex;
   align-items: baseline;
   gap: 0.625rem;
+  /* grid 子项允许收缩：长命令的固有宽度否则会把步骤行撑出面板（代码框自身横向滚动） */
+  min-width: 0;
 }
 
 .guide-step-num {
