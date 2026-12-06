@@ -2,6 +2,8 @@
 import { siteConfig, friendLinks } from '@/config/apps.js';
 
 const { beian } = siteConfig;
+// 页脚链接分组与应用商店（Flatpak-Apps）AppFooter.vue 保持一致：
+// 导航 = 站内入口（各站不同）；相关链接 = 两站互为镜像；协议与声明 = 统一四项（本站本地路由）；友情链接 = 两站同款
 const groups = [
   {
     title: '导航',
@@ -17,8 +19,9 @@ const groups = [
     links: [
       { label: '应用商店', href: 'https://apps.flatpak.cn', external: true },
       { label: 'Flatpak 项目官网', href: 'https://flatpak.org/', external: true },
+      { label: 'Flathub', href: 'https://flathub.org/', external: true },
       { label: '网站地图', href: '/sitemap.xml' },
-      { label: '云原生构建', href: 'https://cnb.cool/FlatpakCN/Flatpak-Website', external: true },
+      { label: '云原生构建（CNB）', href: 'https://cnb.cool/FlatpakCN/Flatpak-Website', external: true },
     ],
   },
   {
