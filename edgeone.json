@@ -1,9 +1,10 @@
 {
-  "routes": {
-    "/*": {
-      "serve": "/index.html"
+  "rewrites": [
+    {
+      "source": "/*",
+      "destination": "/index.html"
     }
-  },
+  ],
   "headers": [
     {
       "source": "/assets/*",
