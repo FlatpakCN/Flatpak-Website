@@ -63,7 +63,7 @@
 <script>
 import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
-// 后端 API 地址（原引用 services/logto.js，登录下线后改为本地常量）
+// 后端 API 地址
 const API_BASE = import.meta.env.VITE_API_BASE || 'https://api.flatpak.cn'
 import { ensureSearchIndex, searchIndexReady, searchDocs } from '../services/docsIndex.js'
 import { siteNotice, siteNoticeActive } from '../config/notice.js'
@@ -85,9 +85,10 @@ export default {
     const inputRef = ref(null)
     const listRef = ref(null)
 
-    // 应用搜索失败且站点公告生效时，在结果列表顶部说明原因（文档结果与「查看全部」仍可用）
+    // 应用搜索失败且公告开启接口失败提示（apiHint）时，在结果列表顶部说明原因
+    // （文档结果与「查看全部」仍可用；维护范围不含公共 API 时不显示，如用户管理系统维护）
     const showAppSearchNotice = computed(
-      () => siteNoticeActive.value && appSearchFailed.value && !searching.value
+      () => siteNotice.apiHint && siteNoticeActive.value && appSearchFailed.value && !searching.value
     )
 
     let searchTimer = null
