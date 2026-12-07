@@ -107,6 +107,7 @@ const features = [
 
 .home-layout {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: clamp(1.5rem, 4vw, 3rem);
   padding-block: clamp(0.875rem, 3vw, 2rem) clamp(2rem, 5vw, 4rem);
 }
