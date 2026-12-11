@@ -223,13 +223,28 @@ a {
   text-underline-offset: 0.16em;
 }
 
-.fp-footer__registry {
+.fp-footer__legal {
   padding-block: 0.75rem;
   border-top: 1px solid var(--fp-border);
 }
 
+.fp-footer__policies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin-bottom: 0.25rem;
+}
+
+.fp-footer__policies .fp-footer__link,
 .fp-footer__registry .fp-footer__link {
   font-size: 0.8125rem;
+}
+
+.fp-footer__registry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
 }
 
 @media (max-width: 991.98px) {
