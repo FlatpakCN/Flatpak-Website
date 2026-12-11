@@ -32,6 +32,31 @@ import Footer from './components/Footer.vue'
 import AlertModal from './components/AlertModal.vue'
 
 const COOKIE_NOTICE_KEY = 'cookie_notice_dismissed'
+// 同步写入 .flatpak.cn 父域 Cookie：主站与应用商店共享，站点重建后也不会重新弹出
+const COOKIE_NOTICE_COOKIE = 'flatpak_cookie_notice'
+
+function hasNoticeCookie() {
+  return document.cookie.split('; ').includes(`${COOKIE_NOTICE_COOKIE}=1`)
+}
+
+function persistNoticeDismissed() {
+  const secure = location.protocol === 'https:' ? '; Secure' : ''
+  const domain = /(^|\.)flatpak\.cn$/.test(location.hostname) ? '; Domain=.flatpak.cn' : ''
+  document.cookie = `${COOKIE_NOTICE_COOKIE}=1; Path=/; Max-Age=31536000; SameSite=Lax${domain}${secure}`
+}
+
+function hasCookieNoticeDismissed() {
+  try {
+    if (localStorage.getItem(COOKIE_NOTICE_KEY)) {
+      // 把旧版本仅存在 localStorage 的确认状态迁移到父域 Cookie
+      persistNoticeDismissed()
+      return true
+    }
+  } catch {
+    // 存储不可用（如隐私模式）时继续看 Cookie
+  }
+  return hasNoticeCookie()
+}
 
 export default {
   name: 'App',
@@ -43,16 +68,13 @@ export default {
   },
   data() {
     return {
-      // 首次访问显示 Cookie 提示；同意后写入 localStorage，之后不再弹出
+      // 首次访问显示 Cookie 提示；同意后写入本地与父域 Cookie，之后不再弹出
       cookieNoticeDismissed: false
     }
   },
   mounted() {
-    try {
-      this.cookieNoticeDismissed = !!localStorage.getItem(COOKIE_NOTICE_KEY)
-    } catch {
-      // 存储不可用（如隐私模式）时每次会话内提示一次
-    }
+    // 父域 Cookie 仅在浏览器端可用，放到 mounted 里读取
+    this.cookieNoticeDismissed = hasCookieNoticeDismissed()
   },
   methods: {
     dismissCookieNotice() {
@@ -61,6 +83,11 @@ export default {
         localStorage.setItem(COOKIE_NOTICE_KEY, '1')
       } catch {
         // 忽略持久化失败，仅本次会话不再提示
+      }
+      try {
+        persistNoticeDismissed()
+      } catch {
+        // 忽略 Cookie 写入失败
       }
     }
   }
@@ -136,5 +163,13 @@ export default {
   bottom: 1rem;
   z-index: 1045;
   box-shadow: var(--bs-box-shadow-sm);
+}
+
+@media (min-width: 768px) {
+  /* 桌面端只占右侧一半宽度 */
+  .cookie-notice {
+    left: auto;
+    width: 50%;
+  }
 }
 </style>
