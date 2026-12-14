@@ -2,7 +2,7 @@
   <div class="about">
     <Banner title="关于我们" />
 
-    <section class="fp-panel site-reading-panel">
+    <section class="fp-lattice site-reading-panel">
       <div>
         <!-- 关于 FlatpakCN -->
         <div class="row mb-5">

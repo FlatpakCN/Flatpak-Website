@@ -1,38 +1,69 @@
 /* FlatpakCN appearance shared with Flatpak-Apps. Keep the two copies in sync;
    each repository builds and deploys on its own. */
 :root {
-  --fp-brand: #00449e;
-  --fp-brand-hover: #00377f;
-  --fp-accent-rgb: var(--app-primary-rgb, 0, 68, 158);
-  --fp-canvas-rgb: 244, 246, 249;
+  --fp-brand: #a44935;
+  --fp-brand-hover: #8f3e2d;
+  --fp-accent-rgb: var(--app-primary-rgb, 164, 73, 53);
+  --fp-canvas-rgb: 248, 243, 232;
   --fp-canvas: rgb(var(--fp-canvas-rgb));
-  --fp-surface-rgb: 255, 255, 255;
+  --fp-surface-rgb: 252, 248, 240;
   --fp-surface: rgb(var(--fp-surface-rgb));
-  --fp-secondary-rgb: 234, 240, 248;
-  --fp-ink-rgb: 23, 40, 62;
+  --fp-secondary-rgb: 235, 226, 212;
+  --fp-ink-rgb: 48, 40, 34;
   --fp-ink: rgb(var(--fp-ink-rgb));
-  --fp-muted: #53647a;
-  --fp-border: #d9e2ef;
-  --fp-accent: color-mix(in srgb, rgb(var(--fp-accent-rgb)) 36%, #00142e);
-  --fp-tint: color-mix(in srgb, rgb(var(--fp-accent-rgb)) 9%, var(--fp-surface));
-  --fp-nav-height: 4rem;
-  --fp-panel-radius: 0.75rem;
-  --fp-control-radius: 0.5rem;
-  --fp-heading-size: clamp(1.75rem, 4vw, 2.75rem);
+  --fp-muted: #6d6053;
+  --fp-border: #dcd1c0;
+  --fp-guide: #e9dfcf;
+  --fp-rule: #c8baa6;
+  --fp-tint: #efe5d7;
+  --fp-pressed: #e7d7c4;
+  --fp-plate: #efe4d1;
+  --fp-selection: #e2ccb0;
+  --fp-accent: color-mix(in srgb, rgb(var(--fp-accent-rgb)) 72%, #38271f);
+  --fp-success: #40694a;
+  --fp-warning: #815c25;
+  --fp-danger: #9a4235;
+  --fp-sheet-shadow: 0 10px 28px #30282225;
+  --fp-icon-shadow: drop-shadow(0 3px 3px #39261830);
+  --fp-panel-radius: 4px;
+  --fp-control-radius: 4px;
+  --fp-nav-height: 4.25rem;
+  --fp-shell-max: 80rem;
+  --fp-gutter: clamp(1.125rem, 4.8vw, 4.5rem);
+  --fp-overhang: clamp(7px, 1vw, 12px);
+  --fp-space-1: 0.5rem;
+  --fp-space-2: 0.75rem;
+  --fp-space-3: 1rem;
+  --fp-space-4: 1.5rem;
+  --fp-section-gap: clamp(1.875rem, 3.4vw, 3rem);
+  --fp-heading-size: clamp(1.875rem, 3.4vw, 2.875rem);
+  --fp-title-size: clamp(1.75rem, 3vw, 2.375rem);
+  --fp-card-icon: clamp(3.5rem, 5.3vw, 3.75rem);
+  --fp-card-height: 7.125rem;
+  --fp-card-pad: clamp(0.875rem, 1.55vw, 1.375rem);
+  --fp-heading-weight: 700;
+  --fp-motion: 140ms ease;
 }
 
 [data-bs-theme='dark'] {
-  --fp-canvas-rgb: 19, 26, 37;
-  --fp-canvas: rgb(var(--fp-canvas-rgb));
-  --fp-surface-rgb: 27, 38, 55;
-  --fp-surface: rgb(var(--fp-surface-rgb));
-  --fp-secondary-rgb: 37, 50, 69;
-  --fp-ink-rgb: 237, 243, 251;
-  --fp-ink: rgb(var(--fp-ink-rgb));
-  --fp-muted: #adc0d6;
-  --fp-border: #34455a;
-  --fp-accent: color-mix(in srgb, rgb(var(--fp-accent-rgb)) 26%, #d9e8ff);
-  --fp-tint: color-mix(in srgb, rgb(var(--fp-accent-rgb)) 24%, var(--fp-surface));
+  --fp-canvas-rgb: 48, 40, 34;
+  --fp-surface-rgb: 55, 46, 38;
+  --fp-secondary-rgb: 70, 56, 46;
+  --fp-ink-rgb: 248, 243, 232;
+  --fp-muted: #cbbbaa;
+  --fp-border: #514336;
+  --fp-guide: #43372d;
+  --fp-rule: #72604d;
+  --fp-tint: #49382c;
+  --fp-pressed: #594336;
+  --fp-plate: #413328;
+  --fp-selection: #594536;
+  --fp-accent: color-mix(in srgb, rgb(var(--fp-accent-rgb)) 30%, #f3d7bc);
+  --fp-success: #a2c4a3;
+  --fp-warning: #e2b876;
+  --fp-danger: #e5a295;
+  --fp-sheet-shadow: 0 12px 30px #140e0b66;
+  --fp-icon-shadow: drop-shadow(0 3px 3px #120c0866);
 }
 
 :root,
@@ -41,6 +72,7 @@
   --bs-body-bg-rgb: var(--fp-surface-rgb);
   --bs-body-color: var(--fp-ink);
   --bs-body-color-rgb: var(--fp-ink-rgb);
+  --bs-font-sans-serif: system-ui, -apple-system, "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
   --bs-emphasis-color: var(--fp-ink);
   --bs-emphasis-color-rgb: var(--fp-ink-rgb);
   --bs-secondary-color: var(--fp-muted);
@@ -55,10 +87,34 @@
   --bs-link-color: var(--fp-accent);
   --bs-link-hover-color: var(--fp-accent);
   --bs-focus-ring-color: rgba(var(--fp-accent-rgb), 0.25);
+  --bs-code-color: var(--fp-accent);
+  --bs-primary-text-emphasis: var(--fp-accent);
+  --bs-primary-bg-subtle: var(--fp-tint);
+  --bs-primary-border-subtle: var(--fp-rule);
+  --bs-secondary-text-emphasis: var(--fp-ink);
+  --bs-secondary-bg-subtle: var(--fp-tint);
+  --bs-success-text-emphasis: var(--fp-success);
+  --bs-success-bg-subtle: color-mix(in srgb, var(--fp-success) 12%, var(--fp-surface));
+  --bs-info-text-emphasis: var(--fp-ink);
+  --bs-info-bg-subtle: var(--fp-tint);
+  --bs-info-border-subtle: var(--fp-border);
+  --bs-warning-text-emphasis: var(--fp-warning);
+  --bs-warning-bg-subtle: color-mix(in srgb, var(--fp-warning) 13%, var(--fp-surface));
+  --bs-warning-border-subtle: color-mix(in srgb, var(--fp-warning) 42%, var(--fp-surface));
+  --bs-danger-text-emphasis: var(--fp-danger);
+  --bs-danger-bg-subtle: color-mix(in srgb, var(--fp-danger) 10%, var(--fp-surface));
+  --bs-danger-border-subtle: color-mix(in srgb, var(--fp-danger) 42%, var(--fp-surface));
   --fp-action: var(--app-primary, var(--fp-brand));
   --fp-action-hover: var(--app-primary-hover, var(--fp-brand-hover));
   --fp-action-active: var(--app-primary-active, var(--fp-brand-hover));
   --fp-action-text: var(--app-primary-contrast, #fff);
+}
+
+[data-bs-theme='dark'] {
+  --fp-action: var(--fp-accent);
+  --fp-action-hover: color-mix(in srgb, var(--fp-action) 82%, white);
+  --fp-action-active: color-mix(in srgb, var(--fp-action) 88%, var(--fp-canvas));
+  --fp-action-text: #302822;
 }
 
 a {
@@ -119,9 +175,25 @@ a {
   box-shadow: 0 0 0 0.25rem var(--bs-focus-ring-color);
 }
 
+.page-item .page-link {
+  --bs-pagination-color: var(--fp-accent);
+  --bs-pagination-hover-color: var(--fp-accent);
+  --bs-pagination-hover-bg: var(--fp-tint);
+  --bs-pagination-focus-color: var(--fp-accent);
+  --bs-pagination-focus-bg: var(--fp-tint);
+  --bs-pagination-focus-box-shadow: 0 0 0 0.2rem var(--bs-focus-ring-color);
+  --bs-pagination-border-color: var(--fp-border);
+  --bs-pagination-active-bg: var(--fp-action);
+  --bs-pagination-active-color: var(--fp-action-text);
+  --bs-pagination-active-border-color: var(--fp-action);
+  --bs-pagination-disabled-color: var(--fp-muted);
+  --bs-pagination-disabled-border-color: var(--fp-border);
+}
+
 .nav-pills {
-  --bs-nav-pills-link-active-bg: var(--fp-tint);
+  --bs-nav-pills-link-active-bg: var(--fp-selection);
   --bs-nav-pills-link-active-color: var(--fp-accent);
+  --bs-nav-pills-border-radius: var(--fp-control-radius);
 }
 
 .nav-pills .nav-link.active {
@@ -148,7 +220,7 @@ a {
   --bs-navbar-brand-hover-color: var(--fp-accent);
   min-height: var(--fp-nav-height);
   flex-shrink: 0;
-  background: var(--fp-surface);
+  background: var(--fp-canvas);
   border-bottom: 1px solid var(--fp-border);
 }
 
@@ -190,7 +262,7 @@ a {
 .fp-footer {
   flex-shrink: 0;
   color: var(--fp-ink);
-  background-color: var(--fp-surface);
+  background-color: var(--fp-canvas);
   border-top: 1px solid var(--fp-border);
 }
 
@@ -263,4 +335,10 @@ a {
   font-size: clamp(2.5rem, 8vw, 4.5rem);
   font-weight: 700;
   line-height: 1.1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --fp-motion: 0ms;
+  }
 }

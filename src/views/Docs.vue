@@ -1,15 +1,18 @@
 <template>
-  <main class="docs container-xl py-3 py-md-4">
-    <header class="fp-panel docs-header d-flex flex-wrap justify-content-between align-items-center gap-2">
-      <h1 class="mb-0">Flatpak 中文文档</h1>
-      <a class="docs-original fp-focus" href="https://docs.flatpak.org/en/latest/" target="_blank" rel="noopener">
-        查看英文原文 <i class="bi bi-box-arrow-up-right ms-1" aria-hidden="true"></i>
-      </a>
-    </header>
+  <main class="docs">
+    <div class="fp-shell site-stack">
+      <header class="fp-page-head">
+        <div>
+          <h1>Flatpak 中文文档</h1>
+        </div>
+        <a class="docs-original fp-section-link fp-focus" href="https://docs.flatpak.org/en/latest/" target="_blank" rel="noopener">
+          查看英文原文 <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+        </a>
+      </header>
 
-    <div class="row g-3 g-lg-4 mt-0 align-items-start">
+      <div class="row g-3 g-lg-4 align-items-start">
       <div class="col-lg-3 site-sticky-sidebar">
-        <nav class="fp-panel" aria-label="文档导航">
+        <nav class="fp-lattice" aria-label="文档导航">
           <div class="docs-tools">
             <label class="docs-search">
               <i class="bi bi-search" aria-hidden="true"></i>
@@ -91,7 +94,7 @@
       </div>
 
       <div class="col-lg-9 docs-article-col">
-        <article ref="articleRef" class="fp-panel docs-article fp-focus" tabindex="-1" :aria-busy="loading">
+        <article ref="articleRef" class="fp-lattice docs-article fp-focus" tabindex="-1" :aria-busy="loading">
           <div v-if="loading" class="docs-state py-5 text-center" role="status">
             <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>加载文档中…
           </div>
@@ -103,6 +106,7 @@
           ></div>
           <p v-else class="docs-state mb-0" role="status">暂时无法加载此文档，请刷新页面重试。</p>
         </article>
+      </div>
       </div>
     </div>
   </main>
@@ -383,25 +387,8 @@ export default {
 </script>
 
 <style scoped>
-/* 顶部横幅与公共 Banner 组件同规格（padding / h1 字号），保证各页页首大小一致 */
-.docs-header {
-  padding: clamp(1rem, 3vw, 2rem);
-  background: var(--fp-tint);
-}
-
-.docs-header h1 {
-  color: var(--fp-ink);
-  font-size: var(--fp-heading-size);
-  font-weight: 700;
-}
-
 .docs-original {
-  font-size: 0.875rem;
-  text-decoration: none;
-}
-
-.docs-original:hover {
-  text-decoration: underline;
+  padding-inline: 0;
 }
 
 .docs-tools {
@@ -505,21 +492,26 @@ export default {
 
 .markdown-body :deep(h1) {
   margin-bottom: 1.25rem;
-  font-size: var(--fp-heading-size);
+  font-size: var(--fp-title-size);
   font-weight: 700;
+  letter-spacing: -0.035em;
 }
 
 .markdown-body :deep(h2) {
   margin-top: 1.75rem;
   padding-bottom: 0.375rem;
   border-bottom: 1px solid var(--fp-border);
-  font-size: clamp(1.125rem, 3vw, 1.5rem);
+  font-size: 1.25rem;
+  font-weight: 680;
+  letter-spacing: -0.02em;
 }
 
 .markdown-body :deep(h3),
 .markdown-body :deep(h4) {
   margin-top: 1.25rem;
-  font-size: 1.125rem;
+  font-size: 1.0625rem;
+  font-weight: 650;
+  letter-spacing: -0.015em;
 }
 
 .markdown-body :deep(a) {
@@ -528,7 +520,7 @@ export default {
 
 .markdown-body :deep(code) {
   padding: 0.125em 0.3em;
-  border-radius: 0.25rem;
+  border-radius: 3px;
   background: var(--fp-tint);
   color: var(--fp-accent);
 }
@@ -537,7 +529,7 @@ export default {
 .markdown-body :deep(blockquote) {
   padding: 0.875rem 1rem;
   border: 1px solid var(--fp-border);
-  border-radius: var(--fp-control-radius);
+  border-radius: var(--fp-panel-radius);
   background: var(--fp-canvas);
 }
 

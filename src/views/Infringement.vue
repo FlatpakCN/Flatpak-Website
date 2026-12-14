@@ -2,7 +2,7 @@
   <div class="infringement">
     <Banner title="侵权投诉" />
 
-    <section class="fp-panel site-reading-panel">
+    <section class="fp-lattice site-reading-panel">
       <div>
         <p class="text-muted small">最后更新：2026 年 9 月 26 日</p>
 

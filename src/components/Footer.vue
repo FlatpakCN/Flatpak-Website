@@ -33,7 +33,7 @@ const policies = [
 
 <template>
   <footer class="fp-footer site-footer">
-    <div class="container-xl">
+    <div class="fp-shell">
       <div class="fp-footer__main row g-4">
         <div class="col-12 col-lg-4">
           <RouterLink to="/" class="fp-footer__brand d-inline-flex align-items-center gap-2 fw-bold fs-5 fp-focus">

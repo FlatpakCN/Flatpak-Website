@@ -5,7 +5,7 @@
     class="alert alert-warning rounded-0 mb-0 site-notice"
     role="status"
   >
-    <div class="container d-flex align-items-center gap-2">
+    <div class="fp-shell d-flex align-items-center gap-2">
       <i class="bi bi-exclamation-triangle-fill flex-shrink-0 small site-notice-icon" aria-hidden="true"></i>
       <span class="small flex-grow-1">{{ siteNotice.text }}</span>
       <button type="button" class="btn-close flex-shrink-0" aria-label="关闭公告" @click="dismissed = true"></button>

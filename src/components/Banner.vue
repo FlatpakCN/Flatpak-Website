@@ -1,7 +1,9 @@
 <template>
-  <header class="site-heading container-xl py-3 pt-md-4">
-    <div class="fp-panel site-heading__panel">
-      <h1 class="mb-0">{{ title }}</h1>
+  <header class="site-heading">
+    <div class="site-reading-shell">
+      <div class="fp-page-head">
+        <h1>{{ title }}</h1>
+      </div>
     </div>
   </header>
 </template>
@@ -11,16 +13,3 @@ defineProps({
   title: { type: String, required: true }
 })
 </script>
-
-<style scoped>
-.site-heading__panel {
-  padding: clamp(1rem, 3vw, 2rem);
-  background: var(--fp-tint);
-}
-
-.site-heading h1 {
-  color: var(--fp-ink);
-  font-size: var(--fp-heading-size);
-  font-weight: 700;
-}
-</style>

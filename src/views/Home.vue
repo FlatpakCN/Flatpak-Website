@@ -1,7 +1,7 @@
 <template>
-  <main class="home site-home">
-    <div class="container-xl home-layout">
-      <section class="card fp-panel home-hero" aria-labelledby="home-title">
+  <main class="site-home">
+    <div class="fp-shell home-layout">
+      <section class="home-hero fp-lattice" aria-labelledby="home-title">
         <div class="row g-4 align-items-center">
           <div class="col-lg-7">
             <h1 id="home-title">在 Linux 上安装<br>你需要的应用</h1>
@@ -16,7 +16,7 @@
             </div>
           </div>
           <div class="col-lg-5 d-none d-lg-block">
-            <div class="home-distros">
+            <div class="home-distros fp-lattice">
               <span class="fp-brand-mark home-distros__mark" aria-hidden="true"></span>
               <div class="home-distros__links">
                 <RouterLink
@@ -38,32 +38,30 @@
 
       <QuickStart />
 
-      <section class="card fp-panel home-showcase p-3 p-md-4" aria-labelledby="showcase-title">
-        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
-          <h2 id="showcase-title" class="h4 mb-0">本周精选应用</h2>
-          <a href="https://apps.flatpak.cn" target="_blank" rel="noopener" class="btn btn-outline-primary fp-focus">
-            前往应用商店 <i class="bi bi-box-arrow-up-right ms-1" aria-hidden="true"></i>
+      <section aria-labelledby="showcase-title">
+        <div class="fp-section-head">
+          <h2 id="showcase-title">本周精选应用</h2>
+          <a href="https://apps.flatpak.cn" target="_blank" rel="noopener" class="fp-section-link fp-focus">
+            前往应用商店 <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
           </a>
         </div>
-        <AppShowcase />
+        <div class="home-showcase fp-lattice">
+          <AppShowcase />
+        </div>
       </section>
 
       <section aria-labelledby="developer-title">
-        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-          <h2 id="developer-title" class="h4 mb-0">用 Flatpak 分发 Linux 应用</h2>
-          <RouterLink to="/docs" class="btn btn-outline-primary fp-focus">
-            开发者指南 <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+        <div class="fp-section-head">
+          <h2 id="developer-title">用 Flatpak 分发 Linux 应用</h2>
+          <RouterLink to="/docs" class="fp-section-link fp-focus">
+            开发者指南 <i class="bi bi-arrow-right" aria-hidden="true"></i>
           </RouterLink>
         </div>
-        <div class="row g-3">
-          <div v-for="feature in features" :key="feature.title" class="col-12 col-sm-6 col-lg-3">
-            <div class="card fp-panel h-100">
-              <div class="card-body">
-                <span class="feature-icon mb-3"><i :class="['bi', feature.icon]" aria-hidden="true"></i></span>
-                <h3 class="h6 mb-2">{{ feature.title }}</h3>
-                <p class="mb-0 small text-body-secondary" v-html="feature.desc"></p>
-              </div>
-            </div>
+        <div class="feature-grid fp-lattice fp-lattice--cells">
+          <div v-for="feature in features" :key="feature.title" class="feature-cell fp-cell">
+            <span class="feature-icon"><i :class="['bi', feature.icon]" aria-hidden="true"></i></span>
+            <h3>{{ feature.title }}</h3>
+            <p v-html="feature.desc"></p>
           </div>
         </div>
       </section>
@@ -102,19 +100,26 @@ const features = [
 .site-home {
   --fp-logo: url('../assets/icons/Flatpak-White.svg');
   color: var(--fp-ink);
-  background-color: var(--fp-canvas);
 }
 
 .home-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: clamp(1.5rem, 4vw, 3rem);
-  padding-block: clamp(0.875rem, 3vw, 2rem) clamp(2rem, 5vw, 4rem);
+  gap: clamp(1.625rem, 2.8vw, 2.5rem);
 }
 
-.site-home .home-hero {
-  padding: clamp(1.125rem, 4vw, 3.5rem);
-  background-color: var(--fp-tint);
+.home-hero {
+  padding: clamp(1.25rem, 4vw, 3.25rem);
+  background: var(--fp-plate);
+}
+
+.home-hero h1 {
+  margin: 0;
+  color: var(--fp-ink);
+  font-size: clamp(1.75rem, 4.2vw, 3.25rem);
+  font-weight: 720;
+  letter-spacing: -0.04em;
+  line-height: 1.12;
 }
 
 .home-hero .btn {
@@ -123,16 +128,11 @@ const features = [
   font-weight: 600;
 }
 
-.home-hero h1 {
-  font-size: clamp(1.875rem, 5vw, 3.625rem);
-  font-weight: 700;
-  line-height: 1.16;
-}
-
 .home-lead {
   max-width: 30em;
   margin-block: 0.875rem 1.25rem;
   color: var(--fp-muted);
+  font-size: 1.0625rem;
   line-height: 1.65;
 }
 
@@ -142,13 +142,11 @@ const features = [
   gap: 1.25rem;
   padding: 1.5rem 1rem;
   background: var(--fp-surface);
-  border: 1px solid var(--fp-border);
-  border-radius: var(--fp-panel-radius);
 }
 
 .home-distros__mark {
-  inline-size: 5.5rem;
-  block-size: 5.5rem;
+  inline-size: 4.5rem;
+  block-size: 4.5rem;
 }
 
 .home-distros__links {
@@ -175,15 +173,56 @@ const features = [
   background-color: var(--fp-tint);
 }
 
+.home-showcase {
+  padding: clamp(1rem, 2.4vw, 1.5rem);
+}
+
+.feature-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 576px) {
+  .feature-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 992px) {
+  .feature-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.feature-cell {
+  padding: clamp(1rem, 2vw, 1.375rem);
+}
+
+.feature-cell h3 {
+  margin: 0 0 0.25rem;
+  color: var(--fp-ink);
+  font-size: 0.9375rem;
+  font-weight: 680;
+  letter-spacing: -0.02em;
+  line-height: 1.35;
+}
+
+.feature-cell p {
+  margin: 0;
+  color: var(--fp-muted);
+  font-size: 0.8125rem;
+  line-height: 1.55;
+}
+
 .feature-icon {
   display: inline-grid;
   place-items: center;
-  inline-size: 2.5rem;
-  block-size: 2.5rem;
-  font-size: 1.125rem;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  margin-bottom: 0.75rem;
+  font-size: 1rem;
   background: var(--fp-tint);
   color: var(--fp-accent);
   border-radius: var(--fp-control-radius);
 }
-
 </style>

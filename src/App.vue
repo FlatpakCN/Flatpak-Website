@@ -14,7 +14,7 @@
 
     <!-- Cookie 隐私提示（Bootstrap Alert，首次访问显示，点击后本地记住不再弹出） -->
     <div v-if="!cookieNoticeDismissed" class="alert alert-primary cookie-notice" role="alert">
-      <div class="container d-flex flex-wrap align-items-center justify-content-center justify-content-md-between gap-2">
+      <div class="d-flex flex-wrap align-items-center justify-content-center justify-content-md-between gap-2">
         <span class="small">
           <i class="bi bi-cookie me-1" aria-hidden="true"></i>我们使用 Cookie 与本地存储记住界面偏好并改善浏览体验。
           继续访问即表示同意<a href="/privacy" class="alert-link text-decoration-none">隐私政策</a>。
@@ -111,11 +111,13 @@ export default {
   min-height: 0;
   overflow-y: auto;
   background: var(--fp-canvas);
+  scrollbar-color: var(--fp-rule) transparent;
 }
 
 .site-page {
   flex: 1 0 auto;
   min-width: 0;
+  padding-block: clamp(1.75rem, 3.3vw, 3rem) var(--fp-section-gap);
 }
 
 @media (min-width: 992px) {
@@ -125,44 +127,48 @@ export default {
   }
 }
 
-/* 阅读类页面内容区（关于/隐私/协议等）：宽度与 container-xl 页面（文档/发行版配置）逐档一致。
-   Bootstrap 容器各断点上限（540/720/960/1140/1320）减去容器两侧 0.5rem×2 槽宽，
-   保证这里的面板外沿与文档页 container-xl 里的面板左右边缘重合 */
+/* 阅读类页面内容区（关于/隐私/协议等）：限定阅读宽度并在页面中居中 */
 .site-reading-panel {
-  max-width: calc(100% - 1.5rem);
-  margin: clamp(1rem, 4vw, 2rem) auto;
+  width: min(calc(100% - 2 * var(--fp-gutter)), 54rem);
+  margin: 0 auto;
   padding: clamp(1rem, 4vw, 2.5rem);
+  line-height: 1.75;
   overflow-wrap: anywhere;
 }
 
-@media (min-width: 576px) {
-  .site-reading-panel { max-width: calc(540px - 1.5rem); }
+/* 正文标题统一到应用商店的分区标题规格（覆盖视图里的 .h4 等工具类） */
+.site-reading-panel h2 {
+  margin-bottom: 0.75rem;
+  color: var(--fp-ink);
+  font-size: 1.25rem;
+  font-weight: 680;
+  letter-spacing: -0.02em;
 }
 
-@media (min-width: 768px) {
-  .site-reading-panel { max-width: calc(720px - 1.5rem); }
+.site-reading-panel h3 {
+  margin-bottom: 0.625rem;
+  color: var(--fp-ink);
+  font-size: 1.0625rem;
+  font-weight: 650;
+  letter-spacing: -0.015em;
 }
 
-@media (min-width: 992px) {
-  .site-reading-panel { max-width: calc(960px - 1.5rem); }
+.site-reading-panel h2 + p,
+.site-reading-panel h3 + p {
+  margin-top: 0;
 }
 
-@media (min-width: 1200px) {
-  .site-reading-panel { max-width: calc(1140px - 1.5rem); }
-}
-
-@media (min-width: 1400px) {
-  .site-reading-panel { max-width: calc(1320px - 1.5rem); }
-}
-
-/* Cookie 隐私提示条：Bootstrap Alert 底部悬浮 */
+/* Cookie 隐私提示条：与应用商店同款纸色面板 */
 .cookie-notice {
   position: fixed;
   left: 1rem;
   right: 1rem;
   bottom: 1rem;
   z-index: 1045;
-  box-shadow: var(--bs-box-shadow-sm);
+  color: var(--fp-ink);
+  background: var(--fp-surface);
+  border-color: var(--fp-rule);
+  box-shadow: var(--fp-sheet-shadow);
 }
 
 @media (min-width: 768px) {

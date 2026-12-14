@@ -1,0 +1,209 @@
+/* ==========================================================================
+   FlatpakCN 主站布局骨架
+   与 Flatpak-Apps 的 catalog.css 保持同一套规则：页宽、页头、分区标题、
+   可延伸格线（lattice）与图标按钮。只放跨页面复用的结构样式。
+   ========================================================================== */
+
+.fp-shell {
+  width: min(var(--fp-shell-max), calc(100% - 2 * var(--fp-gutter)));
+  margin-inline: auto;
+}
+
+/* 主站内容面板用直角，与网格区块共用同一套边线。 */
+.site-page {
+  --fp-panel-radius: 0;
+}
+
+/* 页面根容器：分区之间统一纵向间距（与应用商店首页一致） */
+.site-stack {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.625rem, 2.8vw, 2.5rem);
+}
+
+/* 阅读类页面（关于/隐私/协议等）的页头与正文同宽 */
+.site-reading-shell {
+  width: min(calc(100% - 2 * var(--fp-gutter)), 54rem);
+  margin-inline: auto;
+}
+
+.fp-page-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: var(--fp-space-2) var(--fp-space-4);
+  padding-bottom: var(--fp-space-4);
+  border-bottom: 1px solid var(--fp-border);
+}
+
+.fp-page-head h1 {
+  margin: 0;
+  color: var(--fp-ink);
+  font-size: var(--fp-title-size);
+  font-weight: var(--fp-heading-weight);
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+}
+
+.fp-page-head p {
+  max-width: 40rem;
+  margin: var(--fp-space-1) 0 0;
+  color: var(--fp-muted);
+  font-size: 0.9375rem;
+}
+
+/* 阅读类页面（关于/隐私/协议等）的页头与正文面板之间留出统一间距 */
+.site-heading {
+  margin-bottom: clamp(1.625rem, 2.8vw, 2.5rem);
+}
+
+.fp-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--fp-space-1) var(--fp-space-3);
+  flex-wrap: wrap;
+  margin-bottom: var(--fp-space-2);
+}
+
+/* PC：分区小标题到内容的间距与页面标题一致（24px） */
+@media (min-width: 768px) {
+  .fp-section-head {
+    margin-bottom: var(--fp-space-4);
+  }
+}
+
+.fp-section-head h2 {
+  margin: 0;
+  color: var(--fp-ink);
+  font-size: 1.1875rem;
+  font-weight: 680;
+  letter-spacing: -0.025em;
+}
+
+.fp-section-head p {
+  margin: 0.125rem 0 0;
+  color: var(--fp-muted);
+  font-size: 0.875rem;
+}
+
+.fp-section-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--fp-space-1);
+  min-height: 2.125rem;
+  padding-block: 0.25rem;
+  color: var(--fp-muted);
+  font-size: 0.8125rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.fp-section-link:hover {
+  color: var(--fp-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+
+.fp-key {
+  color: var(--fp-muted);
+  background: var(--fp-canvas);
+  border: 1px solid var(--fp-border);
+  border-radius: 3px;
+  padding: 0.125rem 0.35rem;
+  font-size: 0.6875rem;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.fp-icon-control,
+.fp-key-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--fp-space-1);
+  min-height: 2.25rem;
+  border: 1px solid var(--fp-rule);
+  border-radius: var(--fp-control-radius);
+  padding: 0.3rem 0.7rem;
+  color: var(--fp-ink);
+  background: var(--fp-surface);
+  text-decoration: none;
+  transition: background-color var(--fp-motion), color var(--fp-motion);
+}
+
+.fp-icon-control {
+  width: 2.25rem;
+  padding-inline: 0;
+}
+
+:is(.fp-icon-control, .fp-key-button):hover {
+  background: var(--fp-tint);
+  color: var(--fp-accent);
+}
+
+:is(.fp-icon-control, .fp-key-button):active {
+  background: var(--fp-pressed);
+  box-shadow: inset 0 1px 2px color-mix(in srgb, var(--fp-ink) 16%, transparent);
+}
+
+/* One rule per shared edge. The outside lines run past each corner. */
+.fp-lattice {
+  --fp-cell-line: var(--fp-border);
+  --fp-cell-overhang: var(--fp-overhang);
+  position: relative;
+  isolation: isolate;
+  background: var(--fp-surface);
+}
+
+.fp-lattice::after {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--fp-cell-overhang));
+  padding: var(--fp-cell-overhang);
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--fp-cell-line), var(--fp-cell-line)) center top / 100% 1px,
+    linear-gradient(var(--fp-cell-line), var(--fp-cell-line)) center bottom / 100% 1px,
+    linear-gradient(var(--fp-cell-line), var(--fp-cell-line)) left center / 1px 100%,
+    linear-gradient(var(--fp-cell-line), var(--fp-cell-line)) right center / 1px 100%;
+  background-repeat: no-repeat;
+  background-origin: content-box;
+  background-size:
+    calc(100% + 2 * var(--fp-cell-overhang)) 1px,
+    calc(100% + 2 * var(--fp-cell-overhang)) 1px,
+    1px calc(100% + 2 * var(--fp-cell-overhang)),
+    1px calc(100% + 2 * var(--fp-cell-overhang));
+}
+
+.fp-lattice--cells > .fp-cell {
+  position: relative;
+  min-width: 0;
+}
+
+.fp-lattice--cells > .fp-cell::before,
+.fp-lattice--cells > .fp-cell::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  background: var(--fp-cell-line);
+  pointer-events: none;
+}
+
+.fp-lattice--cells > .fp-cell::before {
+  inset: calc(-1 * var(--fp-cell-overhang)) 0 calc(-1 * var(--fp-cell-overhang)) auto;
+  width: 1px;
+}
+
+.fp-lattice--cells > .fp-cell::after {
+  inset: auto calc(-1 * var(--fp-cell-overhang)) 0;
+  height: 1px;
+}
+
+@media (max-width: 575.98px) {
+  .fp-page-head {
+    align-items: start;
+  }
+}

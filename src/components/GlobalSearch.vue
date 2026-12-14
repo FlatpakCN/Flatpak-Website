@@ -297,13 +297,12 @@ export default {
 </script>
 
 <style scoped>
-/* 与 Flatpak-Apps 站 GlobalSearch 同款视觉（品牌蓝一致），仅数据源与跳转行为按主站适配 */
+/* 与应用商店（Flatpak-Apps）的全局搜索同款视觉：纸色面板、直角描边、暖色高亮 */
 .gs-overlay {
   position: fixed;
   inset: 0;
   z-index: 1080;
-  background: rgba(0, 0, 0, 0.45);
-  backdrop-filter: blur(2px);
+  background: rgba(30, 22, 16, 0.53);
   display: flex;
   justify-content: center;
   align-items: flex-start;
@@ -311,12 +310,11 @@ export default {
 }
 
 .gs-panel {
-  --gs-primary-rgb: 0, 68, 158;
   width: min(640px, 100%);
-  background: var(--bs-body-bg);
-  border: 1px solid var(--bs-border-color);
-  border-radius: 1rem;
-  box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.3);
+  background: var(--fp-surface);
+  border: 1px solid var(--fp-rule);
+  border-radius: var(--fp-panel-radius);
+  box-shadow: var(--fp-sheet-shadow);
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -351,7 +349,7 @@ export default {
   color: var(--bs-secondary-color);
   background: var(--bs-tertiary-bg);
   border: 1px solid var(--bs-border-color);
-  border-radius: 0.375rem;
+  border-radius: 3px;
   padding: 0.125rem 0.4rem;
 }
 
@@ -359,14 +357,14 @@ export default {
   max-height: 50vh;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 0.375rem;
+  padding: 0;
 }
 
 /* 应用搜索失败的说明行：Bootstrap warning 语义色，与顶部公告横幅一致 */
 .gs-notice {
-  margin: 0.25rem 0;
+  margin: 0.5rem 1rem;
   padding: 0.5rem 0.625rem;
-  border-radius: 0.625rem;
+  border-radius: var(--fp-control-radius);
   background: var(--bs-warning-bg-subtle);
   color: var(--bs-warning-text-emphasis);
   font-size: 0.8125rem;
@@ -375,8 +373,7 @@ export default {
 
 .gs-header {
   /* 分组之间的间隔加大（组内行保持紧凑），让分组边界更清晰 */
-  margin-top: 0.875rem;
-  padding: 0.5rem 0.625rem 0.25rem;
+  padding: 0.55rem 1rem 0.35rem;
   font-size: 0.6875rem;
   font-weight: 600;
   text-transform: uppercase;
@@ -388,14 +385,14 @@ export default {
   display: flex;
   align-items: center;
   gap: 0.625rem;
-  padding: 0.5rem 0.625rem;
-  border-radius: 0.625rem;
+  padding: 0.5rem 1rem;
+  border-top: 1px solid var(--fp-guide);
   cursor: pointer;
 }
 
 .gs-row.is-highlight {
-  /* 主题蓝淡底（约 12% 不透明度），与主色呼应 */
-  background: rgba(var(--gs-primary-rgb), 0.12);
+  background: var(--fp-tint);
+  box-shadow: inset 2px 0 var(--fp-accent);
 }
 
 .gs-row__icon {
@@ -479,12 +476,12 @@ export default {
 /* 渐入动画 */
 .gs-enter-active,
 .gs-leave-active {
-  transition: opacity 0.15s ease;
+  transition: opacity var(--fp-motion);
 }
 
 .gs-enter-active .gs-panel,
 .gs-leave-active .gs-panel {
-  transition: transform 0.15s ease;
+  transition: transform var(--fp-motion);
 }
 
 .gs-enter-from,
@@ -494,6 +491,6 @@ export default {
 
 .gs-enter-from .gs-panel,
 .gs-leave-to .gs-panel {
-  transform: translateY(-8px) scale(0.98);
+  transform: translateY(-4px);
 }
 </style>

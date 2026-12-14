@@ -1,7 +1,7 @@
 <template>
   <div class="app-showcase">
     <!-- 加载中状态 -->
-    <div v-if="loading" class="d-flex flex-wrap gap-3 mt-3">
+    <div v-if="loading" class="d-flex flex-wrap gap-3">
       <div
         v-for="n in 7"
         :key="n"
@@ -10,7 +10,7 @@
     </div>
 
     <!-- 应用图标：底座式展示，悬浮上浮 -->
-    <div v-else class="d-flex flex-wrap gap-3 mt-3">
+    <div v-else class="d-flex flex-wrap gap-3">
       <a
         v-for="app in processedApps"
         :key="app.id"
@@ -99,11 +99,8 @@ export default {
 <style scoped>
 .app-link {
   display: inline-block;
-  text-decoration: none !important;
-}
-
-.app-link {
   border-radius: var(--fp-panel-radius);
+  text-decoration: none;
 }
 
 .app-icon-tile,

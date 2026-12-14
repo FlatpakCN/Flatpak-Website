@@ -1,125 +1,135 @@
 <template>
-  <main class="distro container-xl py-3 py-md-4">
-    <header class="fp-panel distro-header">
-      <h1 class="mb-2">配置 Flatpak</h1>
-      <p class="text-body-secondary mb-0">选择你的 Linux 发行版，查看安装 Flatpak 和启用 Flathub 的步骤。</p>
-    </header>
+  <main class="distro">
+    <div class="fp-shell site-stack">
+      <header class="fp-page-head">
+        <div>
+          <h1>配置 Flatpak</h1>
+          <p>选择你的 Linux 发行版，查看安装 Flatpak 和启用 Flathub 的步骤。</p>
+        </div>
+      </header>
 
-    <div class="row g-3 g-lg-4 align-items-start mt-0">
-      <div class="col-lg-4 site-sticky-sidebar">
-        <section class="fp-panel distro-panel" aria-labelledby="distro-picker-title">
-          <h2 id="distro-picker-title" class="h5 mb-3">选择发行版</h2>
-          <div class="d-flex flex-wrap gap-2 mb-3">
-            <button
-              v-for="name in popularDistros"
-              :key="name"
-              type="button"
-              class="btn btn-outline-secondary distro-chip fp-focus"
-              :class="{ active: selectedDistro?.name === name }"
-              :aria-pressed="selectedDistro?.name === name"
-              @click="selectByName(name)"
-            >
-              <img v-if="getDistroIcon(name)" :src="getDistroIcon(name)" alt="" width="20" height="20">
-              {{ name }}
-            </button>
-          </div>
-
-          <div class="dropdown distro-select" @keydown.esc.stop="dismissDropdown">
-            <button
-              ref="dropdownToggle"
-              type="button"
-              class="btn btn-outline-secondary w-100 d-flex align-items-center justify-content-between gap-2 text-start fp-focus"
-              :aria-label="selectedDistro ? `切换发行版，当前为 ${selectedDistro.name}` : '查看所有发行版'"
-              :aria-controls="dropdownOpen ? 'distro-options' : undefined"
-              :aria-expanded="dropdownOpen"
-              @click="toggleDropdown"
-            >
-              <span class="d-flex align-items-center gap-2 overflow-hidden">
-                <img v-if="selectedDistro && getDistroIcon(selectedDistro.name)" :src="getDistroIcon(selectedDistro.name)" alt="" width="22" height="22">
-                <span class="text-truncate">{{ selectedDistro?.name || '查看所有发行版' }}</span>
-              </span>
-              <i :class="dropdownOpen ? 'bi bi-chevron-up' : 'bi bi-chevron-down'" aria-hidden="true"></i>
-            </button>
-          </div>
-
-          <Teleport to="body">
-            <div
-              v-if="dropdownOpen"
-              id="distro-options"
-              ref="dropdownPanel"
-              class="distro-options"
-              :style="dropdownStyle"
-              tabindex="-1"
-              @keydown.esc.stop="dismissDropdown"
-            >
-              <input
-                ref="searchInputRef"
-                v-model="searchQuery"
-                type="search"
-                class="form-control fp-focus"
-                placeholder="搜索发行版"
-                aria-label="搜索发行版"
-                @keydown.enter.prevent="filteredDistros.length && selectDistro(filteredDistros[0])"
-              >
-              <ul v-if="filteredDistros.length" class="distro-option-list list-unstyled mb-0 mt-2">
-                <li v-for="distro in filteredDistros" :key="distro.id">
-                  <button
-                    type="button"
-                    class="dropdown-item d-flex align-items-center gap-2 fp-focus"
-                    :class="{ active: selectedDistro?.id === distro.id }"
-                    :aria-pressed="selectedDistro?.id === distro.id"
-                    @click="selectDistro(distro)"
-                  >
-                    <img v-if="getDistroIcon(distro.name)" :src="getDistroIcon(distro.name)" alt="" width="20" height="20">
-                    <span class="flex-grow-1">{{ distro.name }}</span>
-                    <i v-if="selectedDistro?.id === distro.id" class="bi bi-check2" aria-hidden="true"></i>
-                  </button>
-                </li>
-              </ul>
-              <p v-else class="small text-body-secondary mt-2 mb-0" role="status">未找到匹配的发行版</p>
+      <div class="row g-3 g-lg-4 align-items-start">
+        <div class="col-lg-4 site-sticky-sidebar">
+          <section class="distro-panel fp-lattice" aria-labelledby="distro-picker-title">
+            <div class="fp-section-head">
+              <h2 id="distro-picker-title">选择发行版</h2>
             </div>
-          </Teleport>
-        </section>
-      </div>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+              <button
+                v-for="name in popularDistros"
+                :key="name"
+                type="button"
+                class="btn btn-outline-secondary distro-chip fp-focus"
+                :class="{ active: selectedDistro?.name === name }"
+                :aria-pressed="selectedDistro?.name === name"
+                @click="selectByName(name)"
+              >
+                <img v-if="getDistroIcon(name)" :src="getDistroIcon(name)" alt="" width="20" height="20">
+                {{ name }}
+              </button>
+            </div>
 
-      <div class="col-lg-8">
-        <section v-if="selectedDistro" :key="selectedDistro.id" class="fp-panel distro-panel" aria-labelledby="distro-guide-title">
-          <h2 id="distro-guide-title" class="h4 mb-3">{{ selectedDistro.name }} 配置指南</h2>
-          <ol v-if="guideSteps.length" class="guide-steps list-unstyled mb-0">
-            <li v-for="(step, index) in guideSteps" :key="index" class="guide-step">
-              <span class="guide-step-num" aria-hidden="true">{{ index + 1 }}</span>
-              <div class="guide-step-body">
-                <div v-if="step.desc" class="guide-step-desc" v-html="step.desc"></div>
-                <CodeBlock v-for="(cmd, commandIndex) in step.cmds" :key="commandIndex" :code="cmd" />
+            <div class="dropdown distro-select" @keydown.esc.stop="dismissDropdown">
+              <button
+                ref="dropdownToggle"
+                type="button"
+                class="btn btn-outline-secondary w-100 d-flex align-items-center justify-content-between gap-2 text-start fp-focus"
+                :aria-label="selectedDistro ? `切换发行版，当前为 ${selectedDistro.name}` : '查看所有发行版'"
+                :aria-controls="dropdownOpen ? 'distro-options' : undefined"
+                :aria-expanded="dropdownOpen"
+                @click="toggleDropdown"
+              >
+                <span class="d-flex align-items-center gap-2 overflow-hidden">
+                  <img v-if="selectedDistro && getDistroIcon(selectedDistro.name)" :src="getDistroIcon(selectedDistro.name)" alt="" width="22" height="22">
+                  <span class="text-truncate">{{ selectedDistro?.name || '查看所有发行版' }}</span>
+                </span>
+                <i :class="dropdownOpen ? 'bi bi-chevron-up' : 'bi bi-chevron-down'" aria-hidden="true"></i>
+              </button>
+            </div>
+
+            <Teleport to="body">
+              <div
+                v-if="dropdownOpen"
+                id="distro-options"
+                ref="dropdownPanel"
+                class="distro-options"
+                :style="dropdownStyle"
+                tabindex="-1"
+                @keydown.esc.stop="dismissDropdown"
+              >
+                <input
+                  ref="searchInputRef"
+                  v-model="searchQuery"
+                  type="search"
+                  class="form-control fp-focus"
+                  placeholder="搜索发行版"
+                  aria-label="搜索发行版"
+                  @keydown.enter.prevent="filteredDistros.length && selectDistro(filteredDistros[0])"
+                >
+                <ul v-if="filteredDistros.length" class="distro-option-list list-unstyled mb-0 mt-2">
+                  <li v-for="distro in filteredDistros" :key="distro.id">
+                    <button
+                      type="button"
+                      class="dropdown-item d-flex align-items-center gap-2 fp-focus"
+                      :class="{ active: selectedDistro?.id === distro.id }"
+                      :aria-pressed="selectedDistro?.id === distro.id"
+                      @click="selectDistro(distro)"
+                    >
+                      <img v-if="getDistroIcon(distro.name)" :src="getDistroIcon(distro.name)" alt="" width="20" height="20">
+                      <span class="flex-grow-1">{{ distro.name }}</span>
+                      <i v-if="selectedDistro?.id === distro.id" class="bi bi-check2" aria-hidden="true"></i>
+                    </button>
+                  </li>
+                </ul>
+                <p v-else class="small text-body-secondary mt-2 mb-0" role="status">未找到匹配的发行版</p>
               </div>
-            </li>
-          </ol>
-          <div v-if="guideNote" class="guide-note" :class="{ 'mt-3': guideSteps.length }" v-html="guideNote"></div>
+            </Teleport>
+          </section>
+        </div>
 
-          <div class="mirror-card mt-3">
-            <h3 class="h6 mb-2">
-              国内镜像加速 <span class="badge bg-body text-body-secondary border ms-1">可选</span>
-            </h3>
-            <p class="small text-body-secondary mb-2">完成配置后，可将 Flathub 仓库的下载地址切换到国内镜像。</p>
-            <CodeBlock :code="mirrorCmd" />
-          </div>
-        </section>
+        <div class="col-lg-8">
+          <section v-if="selectedDistro" :key="selectedDistro.id" class="distro-panel fp-lattice" aria-labelledby="distro-guide-title">
+            <div class="fp-section-head">
+              <h2 id="distro-guide-title">{{ selectedDistro.name }} 配置指南</h2>
+            </div>
+            <ol v-if="guideSteps.length" class="guide-steps list-unstyled mb-0">
+              <li v-for="(step, index) in guideSteps" :key="index" class="guide-step">
+                <span class="guide-step-num" aria-hidden="true">{{ index + 1 }}</span>
+                <div class="guide-step-body">
+                  <div v-if="step.desc" class="guide-step-desc" v-html="step.desc"></div>
+                  <CodeBlock v-for="(cmd, commandIndex) in step.cmds" :key="commandIndex" :code="cmd" />
+                </div>
+              </li>
+            </ol>
+            <div v-if="guideNote" class="guide-note" :class="{ 'mt-3': guideSteps.length }" v-html="guideNote"></div>
 
-        <aside class="fp-panel distro-panel mt-3" aria-labelledby="local-service-title">
-          <h2 id="local-service-title" class="h5 mb-2">
-            FlatpakCN 本地服务 <span class="badge bg-body text-body-secondary border ms-1">可选</span>
-          </h2>
-          <p class="text-body-secondary">如需在应用商店网页中管理本机应用，可安装本地服务。安装命令会自动识别架构，并注册开机自启。</p>
-          <h3 class="h6">安装</h3>
-          <CodeBlock code="curl -fsSL https://cnb.cool/FlatpakCN/Flatpakcn-service/-/git/raw/master/scripts/install.sh | sudo sh" />
-          <h3 class="h6">卸载</h3>
-          <CodeBlock code="curl -fsSL https://cnb.cool/FlatpakCN/Flatpakcn-service/-/git/raw/master/scripts/uninstall.sh | sudo sh" />
-          <p class="small text-body-secondary mb-2">本地服务为开源软件，仅在本地监听，不会上传您的个人数据。</p>
-          <div class="d-flex flex-wrap gap-2">
-            <a href="https://apps.flatpak.cn/" class="btn btn-outline-primary btn-sm fp-focus">应用商店</a>
-            <a href="https://cnb.cool/FlatpakCN/Flatpakcn-service" target="_blank" rel="noopener" class="btn btn-outline-secondary btn-sm fp-focus">源代码</a>
-          </div>
-        </aside>
+            <div class="mirror-card mt-3">
+              <h3 class="distro-subhead">
+                国内镜像加速 <span class="fp-key ms-1">可选</span>
+              </h3>
+              <p class="small text-body-secondary mb-2">完成配置后，可将 Flathub 仓库的下载地址切换到国内镜像。</p>
+              <CodeBlock :code="mirrorCmd" />
+            </div>
+          </section>
+
+          <aside class="distro-panel fp-lattice mt-3" aria-labelledby="local-service-title">
+            <div class="fp-section-head">
+              <h2 id="local-service-title">
+                FlatpakCN 本地服务 <span class="fp-key ms-1">可选</span>
+              </h2>
+            </div>
+            <p class="text-body-secondary">如需在应用商店网页中管理本机应用，可安装本地服务。安装命令会自动识别架构，并注册开机自启。</p>
+            <h3 class="distro-subhead">安装</h3>
+            <CodeBlock code="curl -fsSL https://cnb.cool/FlatpakCN/Flatpakcn-service/-/git/raw/master/scripts/install.sh | sudo sh" />
+            <h3 class="distro-subhead">卸载</h3>
+            <CodeBlock code="curl -fsSL https://cnb.cool/FlatpakCN/Flatpakcn-service/-/git/raw/master/scripts/uninstall.sh | sudo sh" />
+            <p class="small text-body-secondary mb-2">本地服务为开源软件，仅在本地监听，不会上传您的个人数据。</p>
+            <div class="d-flex flex-wrap gap-2">
+              <a href="https://apps.flatpak.cn/" class="btn btn-outline-primary btn-sm fp-focus">应用商店</a>
+              <a href="https://cnb.cool/FlatpakCN/Flatpakcn-service" target="_blank" rel="noopener" class="btn btn-outline-secondary btn-sm fp-focus">源代码</a>
+            </div>
+          </aside>
+        </div>
       </div>
     </div>
   </main>
@@ -358,16 +368,12 @@ export default {
   padding: clamp(1rem, 3vw, 1.5rem);
 }
 
-/* 顶部横幅与公共 Banner 组件同规格（padding / h1 字号），保证各页页首大小一致 */
-.distro-header {
-  padding: clamp(1rem, 3vw, 2rem);
-  background: var(--fp-tint);
-}
-
-.distro-header h1 {
+.distro-subhead {
+  margin: 1rem 0 0.5rem;
   color: var(--fp-ink);
-  font-size: var(--fp-heading-size);
-  font-weight: 700;
+  font-size: 0.9375rem;
+  font-weight: 650;
+  letter-spacing: -0.015em;
 }
 
 .distro-chip {
@@ -408,7 +414,7 @@ export default {
   border: 1px solid var(--fp-border);
   border-radius: var(--fp-panel-radius);
   background: var(--fp-surface);
-  box-shadow: var(--bs-box-shadow);
+  box-shadow: var(--fp-sheet-shadow);
 }
 
 .distro-options .form-control {
@@ -458,7 +464,7 @@ export default {
   height: 1.625rem;
   color: var(--fp-accent);
   background: var(--fp-tint);
-  border-radius: 50%;
+  border-radius: 3px;
   font-size: 0.875rem;
   font-weight: 700;
 }
