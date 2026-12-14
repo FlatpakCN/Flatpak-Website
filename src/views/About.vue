@@ -49,6 +49,23 @@
           </div>
         </div>
 
+        <!-- FlatPark 补充源 -->
+        <div class="row mb-5">
+          <div class="col-12">
+            <h3 class="mb-3">FlatPark 补充源</h3>
+            <p class="fs-6">FlatpakCN 应用商店在 Flathub 之外还引用了 <a href="https://flatpark.org/" target="_blank" rel="noopener">FlatPark</a> 应用源作为补充，收录部分尚未上架 Flathub 的应用；这些应用同样通过 Flatpak 安装与更新，数据来自 FlatPark 的签名仓库。</p>
+            <a
+              href="https://flatpark.org/"
+              target="_blank"
+              rel="noopener"
+              class="d-inline-block fp-focus"
+              aria-label="前往 FlatPark 官网"
+            >
+              <img src="@/assets/badges/get-it-on-flatpark.svg" alt="Get it on FlatPark" width="154" height="56" loading="lazy" class="d-block">
+            </a>
+          </div>
+        </div>
+
         <!-- FlatpakCN 本地服务 -->
         <div class="row mb-5">
           <div class="col-12">
