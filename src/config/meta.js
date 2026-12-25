@@ -1,11 +1,11 @@
-// 页面头部配置
+// 页面头部配置（运行时；构建期预渲染的标题/描述/canonical/og 口径与此保持一致）
 export const pageMeta = {
   home: {
     title: 'FlatpakCN - Linux 应用的未来 - 扁平包',
     description: '无需再为各种 Linux 发行版应用而烦恼。Linux 独立应用程序时代已经到来！',
     keywords: 'Flatpak,Linux,应用,扁平包,Ubuntu,Fedora,Arch,Debian,应用安装,Linux发行版',
     ogTitle: 'FlatpakCN - Linux 应用的未来 - 扁平包',
-    ogDescription: 'Flatpak——应用分发的未来',
+    ogDescription: '无需再为各种 Linux 发行版应用而烦恼。Linux 独立应用程序时代已经到来！',
     ogUrl: 'https://flatpak.cn/',
     ogType: 'website'
   },
@@ -74,46 +74,54 @@ export const pageMeta = {
   }
 }
 
-// 更新页面头部的函数
-export function updatePageMeta(pageName) {
-  const meta = pageMeta[pageName]
-  if (!meta) return
+/**
+ * 更新页面头部信息（title / description / canonical / robots / og / twitter）
+ * @param {string} pageName  pageMeta 的键
+ * @param {object} [overrides] 覆盖字段：title/description/ogTitle/ogDescription/ogUrl/ogType/noindex
+ */
+export function updatePageMeta(pageName, overrides = {}) {
+  const base = pageMeta[pageName]
+  if (!base) return
+  const meta = { ...base, ...overrides }
 
-  // 更新页面标题
   document.title = meta.title
 
-  // 更新或创建 meta 标签
-  function updateMeta(name, content, property = null) {
+  function updateMeta(name, content, property = false) {
+    if (content === undefined || content === null) return
     const selector = property ? `meta[property="${name}"]` : `meta[name="${name}"]`
     let metaTag = document.querySelector(selector)
-    
     if (!metaTag) {
       metaTag = document.createElement('meta')
-      if (property) {
-        metaTag.setAttribute('property', name)
-      } else {
-        metaTag.setAttribute('name', name)
-      }
+      metaTag.setAttribute(property ? 'property' : 'name', name)
       document.head.appendChild(metaTag)
     }
-    
     metaTag.setAttribute('content', content)
   }
 
-  // 更新基本 SEO 标签
+  // 基本 SEO 标签
   updateMeta('description', meta.description)
   updateMeta('keywords', meta.keywords)
+  updateMeta('robots', meta.noindex ? 'noindex, follow' : 'index, follow')
 
-  // 更新 Open Graph 标签
-  updateMeta('og:type', meta.ogType, true)
+  // canonical（与 og:url 一致，且不含查询串）
+  let canonical = document.querySelector('link[rel="canonical"]')
+  if (!canonical) {
+    canonical = document.createElement('link')
+    canonical.setAttribute('rel', 'canonical')
+    document.head.appendChild(canonical)
+  }
+  canonical.setAttribute('href', meta.ogUrl || 'https://flatpak.cn/')
+
+  // Open Graph
+  updateMeta('og:type', meta.ogType || 'website', true)
   updateMeta('og:url', meta.ogUrl, true)
-  updateMeta('og:title', meta.ogTitle, true)
-  updateMeta('og:description', meta.ogDescription, true)
+  updateMeta('og:title', meta.ogTitle || meta.title, true)
+  updateMeta('og:description', meta.ogDescription || meta.description, true)
   updateMeta('og:site_name', 'FlatpakCN - Linux 应用 - 扁平包', true)
 
-  // 更新 Twitter Card 标签
-  updateMeta('twitter:card', 'summary_large_image')
+  // Twitter Card
+  updateMeta('twitter:card', 'summary')
   updateMeta('twitter:url', meta.ogUrl)
-  updateMeta('twitter:title', meta.ogTitle)
-  updateMeta('twitter:description', meta.ogDescription)
+  updateMeta('twitter:title', meta.ogTitle || meta.title)
+  updateMeta('twitter:description', meta.ogDescription || meta.description)
 }

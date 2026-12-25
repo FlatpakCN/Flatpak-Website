@@ -5,8 +5,13 @@ import fs from 'node:fs'
 import path from 'node:path'
 import MarkdownIt from 'markdown-it'
 import { distroConfigs } from './src/config/apps.js'
+import { distroSlug } from './src/utils/distroSlug.js'
+import { pageMeta } from './src/config/meta.js'
 
 const SITE_ORIGIN = 'https://flatpak.cn'
+const SITE_NAME = 'FlatpakCN - Linux 应用 - 扁平包'
+/** 热门发行版快捷入口（与 views/Distro.vue 的 POPULAR_DISTROS 保持一致） */
+const POPULAR_DISTROS = ['Ubuntu', 'Fedora', 'Debian', 'Arch', 'Linux Mint', 'Deepin']
 
 /**
  * 虚拟模块 virtual:docs-meta
@@ -62,15 +67,17 @@ function flatpakDocsMetaPlugin() {
 }
 
 /**
- * 构建期预渲染（SSG）
+ * 构建期预渲染（SSG）+ sitemap 生成
  *
- * /docs/:docId 与 /distro/:name 是全站对搜索引擎最有价值的内容（38 篇文档 + 39 个发行版指南），
- * 纯 CSR 下对爬虫完全不可见。构建结束后把 dist/index.html 作为模板，
- * 将 Markdown/指南内容预渲染进 <div id="app">，生成静态 HTML：
+ * 纯 CSR 下爬虫只能拿到空 <div id="app">，这里在构建结束后把 dist/index.html 作为模板生成静态 HTML：
+ *   dist/index.html                 → /（首页：hero 文案 + 发行版与文档入口链接）
  *   dist/docs/index.html            → /docs（默认文档）
- *   dist/docs/<id>/index.html       → /docs/<id>
+ *   dist/docs/<id>/index.html       → /docs/<id>（正文 + TechArticle 结构化数据）
  *   dist/distro/index.html          → /distro
- *   dist/distro/<name>/index.html   → /distro/<name>
+ *   dist/distro/<slug>/index.html   → /distro/<slug>（ASCII slug，如 endless-os / pisi-gnu-linux）
+ *   dist/<about|privacy|terms|copyright|infringement>/index.html → 对应静态页（meta 正确，正文由 Vue 渲染）
+ * 每个页面都按 src/config/meta.js 的口径写入 title / description / canonical / og / twitter，
+ * 并生成 dist/sitemap.xml（不再手工维护 public/sitemap.xml）。
  * 静态文件优先于 SPA 回退，爬虫拿到完整内容；用户访问时 Vue 正常挂载接管页面。
  * 预渲染的 Markdown 用 html:false 渲染，内嵌 HTML 一律转义，与运行时 DOMPurify 双保险。
  */
@@ -89,21 +96,64 @@ function flatpakPrerenderPlugin() {
 
   /** 从渲染 HTML 中提取首段纯文本作 description */
   function firstParagraph(html) {
-    const m = html.match(/<p>([\s\S]*?)<\/p>/)
-    return m ? m[1].replace(/<[^>]+>/g, '').slice(0, 150) : ''
+    const m = String(html || '').match(/<p>([\s\S]*?)<\/p>/)
+    return m ? m[1].replace(/<[^>]+>/g, '').trim().slice(0, 150) : ''
+  }
+
+  function escapeHtml(s) {
+    return String(s ?? '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))
   }
 
   function escapeAttr(s) {
-    return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
+    return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
   }
 
-  /** 用预渲染内容包装模板 */
-  function buildPage(template, { title, description, canonical, contentHtml }) {
-    return template
-      .replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeAttr(title)}</title>`)
-      .replace('</head>', `  <link rel="canonical" href="${canonical}">\n` +
-        `  <meta name="description" content="${escapeAttr(description)}">\n</head>`)
-      .replace('<div id="app"></div>', `<div id="app"><div class="container py-5" data-prerendered>${contentHtml}</div></div>`)
+  const jsonForScript = (obj) => JSON.stringify(obj).replace(/</g, '\\u003c')
+
+  /**
+   * 用页面信息替换模板默认 meta（index.html 中的首页默认值），并注入预渲染内容与 JSON-LD
+   */
+  function buildPage(template, { title, description, canonical, ogType = 'website', jsonLd = null, contentHtml = '' }) {
+    const desc = description || pageMeta.home.description
+    let html = template
+      .replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(title)}</title>`)
+      .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${escapeAttr(desc)}">`)
+      .replace(/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${escapeAttr(canonical)}">`)
+      .replace(/<meta property="og:type" content="[^"]*">/, `<meta property="og:type" content="${escapeAttr(ogType)}">`)
+      .replace(/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${escapeAttr(title)}">`)
+      .replace(/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${escapeAttr(desc)}">`)
+      .replace(/<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${escapeAttr(canonical)}">`)
+      .replace(/<meta name="twitter:title" content="[^"]*">/, `<meta name="twitter:title" content="${escapeAttr(title)}">`)
+      .replace(/<meta name="twitter:description" content="[^"]*">/, `<meta name="twitter:description" content="${escapeAttr(desc)}">`)
+    if (jsonLd) {
+      html = html.replace('</head>', `  <script type="application/ld+json">${jsonForScript(jsonLd)}</script>\n</head>`)
+    }
+    if (contentHtml) {
+      if (!html.includes('<div id="app"></div>')) throw new Error('dist/index.html 缺少 <div id="app"></div> 占位')
+      html = html.replace('<div id="app"></div>', `<div id="app"><div class="container py-5" data-prerendered>${contentHtml}</div></div>`)
+    }
+    return html
+  }
+
+  function buildSitemap(entries) {
+    const urls = entries.map((e) => [
+      '  <url>',
+      `    <loc>${escapeHtml(e.loc)}</loc>`,
+      e.changefreq ? `    <changefreq>${e.changefreq}</changefreq>` : '',
+      e.priority ? `    <priority>${e.priority}</priority>` : '',
+      '  </url>'
+    ].filter(Boolean).join('\n'))
+    return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`
+  }
+
+  const webSiteLd = {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'FlatpakCN',
+    alternateName: '扁平包',
+    url: `${SITE_ORIGIN}/`,
+    inLanguage: 'zh-CN',
+    description: pageMeta.home.description
   }
 
   function prerender() {
@@ -120,7 +170,7 @@ function flatpakPrerenderPlugin() {
       count++
     }
 
-    // ===== 文档页 =====
+    // ===== 文档元数据 =====
     const docFiles = fs.readdirSync(docsDir).filter((f) => f.endsWith('.md')).sort()
     const docs = docFiles.map((file) => {
       const id = file.replace(/\.md$/, '')
@@ -130,47 +180,148 @@ function flatpakPrerenderPlugin() {
       return { id, title, content }
     })
 
-    // /docs 默认渲染第一篇（与 Docs 组件 onMounted 的默认选中一致）
+    const docLd = (doc, desc, canonical) => ({
+      '@context': 'https://schema.org',
+      '@type': 'TechArticle',
+      headline: doc.title,
+      description: desc || undefined,
+      inLanguage: 'zh-CN',
+      url: canonical,
+      isPartOf: { '@type': 'WebSite', name: 'FlatpakCN', url: `${SITE_ORIGIN}/` }
+    })
+
+    // ===== 文档页 =====
     if (docs.length) {
+      // /docs 默认渲染第一篇（与 Docs 组件 onMounted 的默认选中一致）
       const first = docs[0]
       const html = md.render(first.content)
+      const desc = firstParagraph(html)
+      const canonical = `${SITE_ORIGIN}/docs`
       writePage('docs', buildPage(template, {
         title: `${first.title} - Flatpak 文档 - FlatpakCN`,
-        description: firstParagraph(html),
-        canonical: `${SITE_ORIGIN}/docs`,
-        contentHtml: html,
+        description: desc,
+        canonical,
+        ogType: 'article',
+        jsonLd: docLd(first, desc, canonical),
+        contentHtml: html
       }))
     }
     for (const doc of docs) {
       const html = md.render(doc.content)
+      const desc = firstParagraph(html)
+      const canonical = `${SITE_ORIGIN}/docs/${doc.id}`
       writePage(path.join('docs', doc.id), buildPage(template, {
         title: `${doc.title} - Flatpak 文档 - FlatpakCN`,
-        description: firstParagraph(html),
-        canonical: `${SITE_ORIGIN}/docs/${doc.id}`,
-        contentHtml: html,
+        description: desc,
+        canonical,
+        ogType: 'article',
+        jsonLd: docLd(doc, desc, canonical),
+        contentHtml: html
       }))
     }
 
-    // ===== 发行版指南页（URL 与组件一致：小写名称） =====
+    // ===== 发行版指南页（ASCII slug，与 views/Distro.vue、utils/distroSlug.js 一致） =====
     writePage('distro', buildPage(template, {
       title: '选择您的 Linux 发行版 - FlatpakCN',
       description: 'Flatpak 在所有主流 Linux 发行版上均可使用，选择你的发行版获取特定的安装和配置说明。',
       canonical: `${SITE_ORIGIN}/distro`,
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@type': 'CollectionPage',
+        name: '选择您的 Linux 发行版',
+        description: 'Flatpak 在所有主流 Linux 发行版上均可使用，选择你的发行版获取特定的安装和配置说明。',
+        url: `${SITE_ORIGIN}/distro`,
+        isPartOf: { '@type': 'WebSite', name: 'FlatpakCN', url: `${SITE_ORIGIN}/` }
+      },
       contentHtml: '<h2>选择您的 Linux 发行版</h2><p>Flatpak 在所有主流 Linux 发行版上均可使用。请选择您正在使用的发行版以获取特定的安装和配置说明。</p><ul>' +
-        distroConfigs.map((d) => `<li><a href="/distro/${encodeURIComponent(d.name.toLowerCase())}/">${d.name}</a></li>`).join('') +
-        '</ul>',
+        distroConfigs.map((d) => `<li><a href="/distro/${distroSlug(d.name)}">${escapeHtml(d.name)}</a></li>`).join('') +
+        '</ul>'
     }))
     for (const distro of distroConfigs) {
-      const slug = distro.name.toLowerCase()
-      writePage(path.join('distro', encodeURIComponent(slug)), buildPage(template, {
+      const slug = distroSlug(distro.name)
+      const canonical = `${SITE_ORIGIN}/distro/${slug}`
+      const desc = firstParagraph(distro.guide) || pageMeta.distro.description
+      writePage(path.join('distro', slug), buildPage(template, {
         title: `${distro.name} Flatpak 安装指南 - FlatpakCN`,
-        description: firstParagraph(distro.guide),
-        canonical: `${SITE_ORIGIN}/distro/${encodeURIComponent(slug)}`,
-        contentHtml: `<h2>${escapeAttr(distro.name)}</h2>${distro.guide}`,
+        description: desc,
+        canonical,
+        ogType: 'article',
+        jsonLd: {
+          '@context': 'https://schema.org',
+          '@type': 'WebPage',
+          name: `${distro.name} Flatpak 安装指南`,
+          description: desc,
+          inLanguage: 'zh-CN',
+          url: canonical,
+          isPartOf: { '@type': 'WebSite', name: 'FlatpakCN', url: `${SITE_ORIGIN}/` }
+        },
+        contentHtml: `<h2>${escapeHtml(distro.name)}</h2>${distro.guide}`
       }))
     }
 
-    console.log(`[prerender] generated ${count} static pages (docs + distro)`)
+    // ===== 静态页（about / privacy / terms / copyright / infringement）=====
+    const staticPageKeys = ['about', 'privacy', 'terms', 'copyright', 'infringement']
+    for (const key of staticPageKeys) {
+      const meta = pageMeta[key]
+      if (!meta) continue
+      writePage(key, buildPage(template, {
+        title: meta.title,
+        description: meta.description,
+        canonical: meta.ogUrl || `${SITE_ORIGIN}/${key}`,
+        jsonLd: {
+          '@context': 'https://schema.org',
+          '@type': 'WebPage',
+          name: meta.title.split(' - ')[0],
+          description: meta.description,
+          inLanguage: 'zh-CN',
+          url: meta.ogUrl || `${SITE_ORIGIN}/${key}`,
+          isPartOf: { '@type': 'WebSite', name: 'FlatpakCN', url: `${SITE_ORIGIN}/` }
+        },
+        contentHtml: `<h1>${escapeHtml(meta.title.split(' - ')[0])}</h1><p>${escapeHtml(meta.description)}</p>`
+      }))
+    }
+
+    // ===== 首页（覆盖 dist/index.html：hero 文案 + 发行版/文档入口链接，便于收录与内链发现）=====
+    const docLinks = docs
+      .filter((d) => /^\d{2}-/.test(d.id))
+      .map((d) => `<li><a href="/docs/${d.id}">${escapeHtml(d.title)}</a></li>`)
+      .join('')
+    const popular = POPULAR_DISTROS
+      .map((name) => distroConfigs.find((d) => d.name === name))
+      .filter(Boolean)
+      .map((d) => `<li><a href="/distro/${distroSlug(d.name)}">${escapeHtml(d.name)} Flatpak 安装指南</a></li>`)
+      .join('')
+    const homeContent = [
+      '<h1>FlatpakCN — 在 Linux 上轻松安装应用</h1>',
+      `<p>${escapeHtml(pageMeta.home.description)} Flatpak 让应用跨发行版运行：一次打包，在 Ubuntu、Fedora、Debian、Arch 等主流 Linux 发行版上都能安装使用。</p>`,
+      '<p><a href="/distro">选择你的 Linux 发行版并完成配置</a> · <a href="/docs">阅读 Flatpak 中文文档</a> · <a href="https://apps.flatpak.cn/">浏览 Flatpak 应用商店</a></p>',
+      '<h2>热门 Linux 发行版 Flatpak 安装指南</h2>',
+      `<ul>${popular}</ul>`,
+      `<p><a href="/distro">查看全部 ${distroConfigs.length} 个发行版的配置指南</a></p>`,
+      '<h2>Flatpak 中文文档</h2>',
+      `<ul>${docLinks}</ul>`
+    ].join('')
+    fs.writeFileSync(path.join(distDir, 'index.html'), buildPage(template, {
+      title: pageMeta.home.title,
+      description: pageMeta.home.description,
+      canonical: `${SITE_ORIGIN}/`,
+      jsonLd: webSiteLd,
+      contentHtml: homeContent
+    }))
+    count++
+
+    // ===== sitemap.xml（构建期生成，替代手工维护的 public/sitemap.xml）=====
+    const entries = [
+      { loc: `${SITE_ORIGIN}/`, changefreq: 'weekly', priority: '1.0' },
+      { loc: `${SITE_ORIGIN}/docs`, changefreq: 'weekly', priority: '0.9' },
+      { loc: `${SITE_ORIGIN}/distro`, changefreq: 'weekly', priority: '0.9' },
+      ...docs.map((doc) => ({ loc: `${SITE_ORIGIN}/docs/${doc.id}`, changefreq: 'weekly', priority: '0.8' })),
+      ...distroConfigs.map((d) => ({ loc: `${SITE_ORIGIN}/distro/${distroSlug(d.name)}`, changefreq: 'monthly', priority: '0.8' })),
+      ...staticPageKeys.map((key) => ({ loc: `${SITE_ORIGIN}/${key}`, changefreq: 'yearly', priority: '0.3' }))
+    ]
+    fs.writeFileSync(path.join(distDir, 'sitemap.xml'), buildSitemap(entries))
+
+    console.log(`[prerender] generated ${count} static pages (home + static + docs + distro), sitemap ${entries.length} urls`)
   }
 
   return {
@@ -193,6 +344,26 @@ export default defineConfig({
     open: true
   },
   css: {
+    postcss: {
+      plugins: [
+        {
+          // 统一 @font-face 的 font-display 为 swap（bootstrap-icons 默认 block，慢网下图标会隐形约 2s）
+          postcssPlugin: 'force-font-display-swap',
+          AtRule(rule) {
+            if (rule.name !== 'font-face') return
+            let decl = null
+            for (const node of rule.nodes || []) {
+              if (node.prop === 'font-display') {
+                decl = node
+                break
+              }
+            }
+            if (decl) decl.value = 'swap'
+            else rule.append({ prop: 'font-display', value: 'swap' })
+          }
+        }
+      ]
+    },
     preprocessorOptions: {
       scss: {
         additionalData: `@import "bootstrap/scss/bootstrap";`

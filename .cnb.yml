@@ -16,7 +16,7 @@ main:
       stages:
         - name: 安装项目依赖
           script:
-            - npm i
+            - npm ci
 
         - name: 构建 Vite 项目
           script:
@@ -29,7 +29,8 @@ main:
             - https://cnb.cool/FlatpakCN/config-vault/-/blob/main/EO-Makers-API-Token.yml
           image: tencentcom/deploy-eopages:latest
           script:
-            - edgeone pages deploy ./dist -n flatpakcn -t $EO_SECRET
+            - ': "${EO_SECRET:?未导入 EO_SECRET}"'
+            - edgeone pages deploy ./dist -n flatpakcn -t "$EO_SECRET"
           retry: 1
           allowFailure: false
 

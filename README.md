@@ -1,85 +1,60 @@
-# FlatpakCN - Linux 应用扁平包网站
+# FlatpakCN 官网（flatpak.cn）
 
-一个基于 Vue 3 构建的 Flatpak 中文网站，提供 Flatpak 应用程序的展示和相关信息。
+Flatpak 中文社区站点：首页、38 篇 Flatpak 中文文档、39 个 Linux 发行版安装配置指南，以及关于/协议等静态页。
 
-## 🌟 项目介绍
+## 技术栈
 
-FlatpakCN 是 Flatpak 的中文官方网站（非官方镜像），旨在为中文用户提供关于 Flatpak 技术的全面信息，包括：
-- Flatpak 应用展示
-- Linux 发行版支持情况
-- Flatpak 技术介绍和使用指南
+- Vue 3 + Vue Router + Vite 7
+- Bootstrap 5（仅 CSS）+ Bootstrap Icons
+- markdown-it + DOMPurify（文档渲染与消毒）
 
-## 🛠️ 技术栈
+## 构建与预渲染
 
-- **前端框架**: Vue 3
-- **构建工具**: Vite
-- **路由管理**: Vue Router
-- **UI 框架**: Bootstrap 5
-- **图标库**: Bootstrap Icons
+`npm run build` 在 `vite build` 结束后由 `vite.config.js` 中的 `flatpak-prerender` 插件做静态化（SSG）：
 
-## 📁 项目结构
+- `/docs`、`/docs/<id>`：Markdown 预渲染进 HTML，带 title / description / canonical / og / TechArticle 结构化数据
+- `/distro`、`/distro/<slug>`：发行版指南预渲染（slug 为 ASCII 连字符形式，如 `endless-os`、`pisi-gnu-linux`；旧地址由 `src/utils/distroSlug.js` 兼容跳转）
+- `/`、`/about`、`/privacy`、`/terms`、`/copyright`、`/infringement`：静态输出首页内容与页面级 meta
+- 生成 `dist/sitemap.xml`（不再手工维护）
+
+运行时各页面标题/描述/canonical 由 `src/config/meta.js` 的 `updatePageMeta` 更新（文档页见 `views/Docs.vue`，发行版页见 `views/Distro.vue`）。
+
+## 目录
 
 ```
-.
-├── src/
-│   ├── assets/          # 静态资源
-│   │   ├── distro/      # Linux 发行版图标
-│   │   └── gongan/      # 其他资源
-│   ├── components/      # Vue 组件
-│   │   ├── AppShowcase.vue  # 应用展示组件
-│   │   ├── Banner.vue        # 横幅组件
-│   │   ├── Footer.vue        # 页脚组件
-│   │   └── Navbar.vue        # 导航栏组件
-│   ├── config/          # 配置文件
-│   │   └── apps.js      # 应用程序配置
-│   ├── router/          # 路由配置
-│   │   └── index.js     # 路由定义
-│   ├── views/           # 页面视图
-│   │   ├── About.vue    # 关于页面
-│   │   ├── Distro.vue   # 发行版页面
-│   │   └── Home.vue     # 首页
-│   ├── App.vue          # 根组件
-│   └── main.js          # 应用入口
-├── index.html           # HTML 模板
-├── package.json         # 项目配置
-└── vite.config.js       # Vite 配置
+src/
+├── components/      # 导航、页脚、搜索、代码块、QuickStart 等
+├── config/          # apps.js（发行版与热门应用配置）、meta.js（页面 meta）
+├── services/        # docsIndex.js（文档索引与搜索）
+├── utils/           # distroSetup.js、distroSlug.js
+├── views/           # Home / Distro / Docs / About / Privacy / Terms / Copyright / Infringement / NotFound
+├── assets/          # 发行版图标等
+├── App.vue
+├── main.js
+└── flatpak-theme.css / site.css
+docs/                # Flatpak 中文文档（Markdown，构建时生成导航与预渲染页面）
+public/              # favicon、robots.txt 等原样拷贝的静态文件
 ```
 
-## 🚀 安装和运行
+## 本地开发
 
-### 环境要求
-
-- Node.js >= 14.0.0
-- npm >= 6.0.0
-
-### 安装依赖
+环境要求：Node.js >= 20（CI 使用 node22）。
 
 ```bash
-npm install
+npm ci
+npm run dev       # 本地开发（http://localhost:5173）
+npm run build     # 构建 + 预渲染 + 生成 sitemap → dist/
+npm run preview   # 预览构建产物
 ```
 
-### 开发模式
+## 环境变量
 
-```bash
-npm run dev
-```
+仅 `VITE_API_BASE`（全局搜索使用的后端地址，默认 `https://api.flatpak.cn`），见 `.env.example`。
 
-应用将在 `http://localhost:5173` 启动
+## 部署
 
-### 构建生产版本
+CNB 流水线（`.cnb.yml`）执行 `npm ci` → `npm run build` → 把 `edgeone.json` 拷入 `dist` → 通过 `edgeone pages deploy` 发布到腾讯云 EdgeOne Pages（站点 `flatpakcn`）。
 
-```bash
-npm run build
-```
+## 许可证
 
-构建后的文件将输出到 `dist` 目录
-
-### 预览生产版本
-
-```bash
-npm run preview
-```
-
-## 📄 许可证
-
-该项目采用 MIT 许可证 - 查看 [LICENSE](LICENSE) 文件了解详情
+MIT，见 [LICENSE](LICENSE)。

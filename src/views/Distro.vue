@@ -141,6 +141,14 @@ import { useRoute, useRouter } from 'vue-router'
 import CodeBlock from '../components/CodeBlock.vue'
 import { distroConfigs, distroIconMap } from '@/config/apps.js'
 import { extractDistroCommands, buildMirrorCommand } from '../utils/distroSetup.js'
+import { distroSlug, legacyDistroSlug } from '../utils/distroSlug.js'
+import { updatePageMeta, pageMeta } from '../config/meta.js'
+
+/** 取指南首段纯文本作页面描述（与 vite.config.js 预渲染口径一致） */
+function guideDescription(guide) {
+  const m = String(guide || '').match(/<p>([\s\S]*?)<\/p>/)
+  return m ? m[1].replace(/<[^>]+>/g, '').slice(0, 150) : ''
+}
 
 // 热门发行版快捷入口（图标均在 distroIconMap 中）
 const POPULAR_DISTROS = ['Ubuntu', 'Fedora', 'Debian', 'Arch', 'Linux Mint', 'Deepin']
@@ -173,12 +181,19 @@ export default {
       return distros.filter(d => d.name.toLowerCase().includes(q))
     })
 
-    // 从 URL 参数获取发行版名称，按名称不区分大小写匹配
+    // 从 URL 参数解析发行版：优先匹配 ASCII slug（如 /distro/endless-os）；
+    // 旧版地址（显示名小写，如 /distro/endless%20os、/distro/pisi%20gnu%2Flinux）自动替换为新 slug
     function resolveDistro() {
       const name = route.params.distroName
       if (name) {
-        const found = distros.find(d => d.name.toLowerCase() === name.toLowerCase())
+        const lower = name.toLowerCase()
+        const found = distros.find(d => distroSlug(d.name) === lower)
         if (found) return found
+        const legacy = distros.find(d => legacyDistroSlug(d.name) === lower)
+        if (legacy) {
+          router.replace({ name: 'Distro', params: { distroName: distroSlug(legacy.name) } })
+          return legacy
+        }
         // 发行版不存在，跳转 404
         router.replace({ name: 'NotFound' })
         return null
@@ -229,6 +244,21 @@ export default {
       if (route.name === 'Distro') selectedDistro.value = resolveDistro()
     }, { immediate: true })
 
+    // 选中发行版后更新页面 meta（title / description / canonical / og），与预渲染口径一致
+    watch(selectedDistro, (d) => {
+      if (route.name !== 'Distro' || !d) return
+      const desc = guideDescription(d.guide) || pageMeta.distro.description
+      const title = `${d.name} Flatpak 安装指南 - FlatpakCN`
+      updatePageMeta('distro', {
+        title,
+        ogTitle: title,
+        description: desc,
+        ogDescription: desc,
+        ogUrl: `https://flatpak.cn/distro/${distroSlug(d.name)}`,
+        ogType: 'article'
+      })
+    }, { immediate: true })
+
     onMounted(() => {
       scrollContainer = dropdownToggle.value?.closest('.site-content')
       document.addEventListener('click', handleClickOutside)
@@ -247,7 +277,7 @@ export default {
     })
 
     function selectDistro(distro) {
-      const name = distro.name.toLowerCase()
+      const name = distroSlug(distro.name)
       if (route.params.distroName !== name) {
         router.push({ name: 'Distro', params: { distroName: name } })
       }

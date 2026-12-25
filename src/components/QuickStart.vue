@@ -70,7 +70,7 @@
           <i class="bi bi-arrow-clockwise me-1"></i>完成设置后重启系统即可使用
         </span>
         <router-link
-          :to="`/distro/${selectedDistro.name.toLowerCase()}`"
+          :to="`/distro/${distroSlug(selectedDistro.name)}`"
           class="btn btn-sm btn-outline-primary fp-focus"
         >
           查看 {{ selectedDistro.name }} 完整指南 <i class="bi bi-arrow-right"></i>
@@ -85,6 +85,7 @@ import { computed, ref } from 'vue'
 import CodeBlock from './CodeBlock.vue'
 import { distroConfigs } from '@/config/apps.js'
 import { extractDistroCommands, buildMirrorCommand } from '../utils/distroSetup.js'
+import { distroSlug } from '../utils/distroSlug.js'
 
 const distros = distroConfigs
 const selectedDistro = ref(distros.find(distro => distro.name === 'Ubuntu') || distros[0])

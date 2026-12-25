@@ -124,6 +124,7 @@ import {
   searchIndexReady,
   searchDocs
 } from '../services/docsIndex.js'
+import { updatePageMeta, pageMeta } from '../config/meta.js'
 
 const md = new MarkdownIt({
   html: true,
@@ -286,6 +287,33 @@ export default {
     // 竞态守卫：快速切文档时旧响应晚到不得覆盖新状态
     let renderSeq = 0
 
+    /** 从 Markdown 提取首段纯文本作页面描述 */
+    function docDescription(content) {
+      const plain = String(content || '')
+        .replace(/```[\s\S]*?(```|$)/g, ' ')
+        .split('\n')
+        .filter(line => {
+          const t = line.trim()
+          return t && !/^#{1,6}\s/.test(t) && !/^\|/.test(t) && !/^([-*+]|\d+\.)\s/.test(t) && !/^>/.test(t)
+        })
+        .join(' ')
+        .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
+        .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/[`*_~>#|]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+      return plain.slice(0, 150)
+    }
+
+    /** 切换文档后更新标题 / 描述 / canonical / og:url（与构建期预渲染口径一致） */
+    function updateDocMeta(doc, content) {
+      const title = `${doc.title} - Flatpak 文档 - FlatpakCN`
+      const description = docDescription(content) || pageMeta.docs.description
+      const ogUrl = route.params.docId ? `https://flatpak.cn/docs/${doc.id}` : 'https://flatpak.cn/docs'
+      updatePageMeta('docs', { title, ogTitle: title, description, ogDescription: description, ogUrl, ogType: 'article' })
+    }
+
     async function renderDoc(id, focusContent = false) {
       const doc = allDocs.find(d => d.id === id)
       if (!doc) return
@@ -295,6 +323,7 @@ export default {
         const content = await loadDocContent(id)
         if (seq !== renderSeq) return // 已有更新的切换，丢弃本次结果
         renderedContent.value = content ? sanitize(md.render(content)) : ''
+        updateDocMeta(doc, content)
       } catch (err) {
         console.error('渲染文档失败:', err)
         if (seq === renderSeq) renderedContent.value = ''

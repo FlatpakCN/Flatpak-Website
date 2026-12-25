@@ -7,21 +7,63 @@
   <meta name="color-scheme" content="light dark">
   <meta name="baidu-site-verification" content="codeva-gDVpC2zLa1">
   <title>FlatpakCN - Linux 应用的未来 - 扁平包</title>
+  <!-- 默认 meta（首页）：其余页面由运行时 src/config/meta.js 与构建期预渲染按页面覆盖 -->
+  <meta name="description" content="无需再为各种 Linux 发行版应用而烦恼。Linux 独立应用程序时代已经到来！">
+  <meta name="keywords" content="Flatpak,Linux,应用,扁平包,Ubuntu,Fedora,Arch,Debian,应用安装,Linux发行版">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://flatpak.cn/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="FlatpakCN - Linux 应用 - 扁平包">
+  <meta property="og:title" content="FlatpakCN - Linux 应用的未来 - 扁平包">
+  <meta property="og:description" content="无需再为各种 Linux 发行版应用而烦恼。Linux 独立应用程序时代已经到来！">
+  <meta property="og:url" content="https://flatpak.cn/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="FlatpakCN - Linux 应用的未来 - 扁平包">
+  <meta name="twitter:description" content="无需再为各种 Linux 发行版应用而烦恼。Linux 独立应用程序时代已经到来！">
+  <script>
+    // 首屏前确定明暗模式，避免深色系统下闪白（与 src/main.js 的 applyTheme 保持一致）
+    (function () {
+      try {
+        var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+        document.documentElement.setAttribute('data-bs-theme', dark ? 'dark' : 'light')
+      } catch (e) { /* 忽略 */ }
+    })()
+  </script>
   <script charset="UTF-8" id="LA_COLLECT" src="//sdk.51.la/js-sdk-pro.min.js" async></script>
   <script>
     // 51.la 统计：关闭屏幕回放（隐私合规，见 /privacy 披露），脚本加载失败不阻塞、不报错
-    window.addEventListener('load', function () {
-      if (typeof LA !== 'undefined' && LA.init) {
-        LA.init({ id: "3R3LIAcfuAwpUjun", ck: "3R3LIAcfuAwpUjun", autoTrack: true, hashMode: true, screenRecord: false })
+    // 兼容脚本晚于 load 就绪的情况：就绪后再初始化，避免错过 load 事件导致统计丢失
+    (function () {
+      function initLa() {
+        if (typeof LA !== 'undefined' && LA.init) {
+          LA.init({ id: "3R3LIAcfuAwpUjun", ck: "3R3LIAcfuAwpUjun", autoTrack: true, hashMode: true, screenRecord: false })
+          return true
+        }
+        return false
       }
+      window.addEventListener('load', function () {
+        if (initLa()) return
+        var tries = 0
+        var timer = setInterval(function () {
+          if (initLa() || ++tries > 20) clearInterval(timer)
+        }, 500)
+      })
+    })()
+  </script>
+  <!-- Google AdSense：延迟到 load 之后注入，避免大陆网络访问 pagead2 拖慢首屏与 load 事件 -->
+  <script>
+    window.addEventListener('load', function () {
+      setTimeout(function () {
+        var s = document.createElement('script')
+        s.async = true
+        s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2635924624816790'
+        s.crossOrigin = 'anonymous'
+        document.head.appendChild(s)
+      }, 0)
     })
   </script>
-  <!-- Google AdSense：异步加载广告库，不阻塞首屏渲染 -->
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2635924624816790"
-    crossorigin="anonymous"></script>
-  <!-- 页面头部信息将通过 JavaScript 动态管理 -->
-  <link rel="shortcut icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="shortcut icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 </head>
 <body>
   <div id="app"></div>

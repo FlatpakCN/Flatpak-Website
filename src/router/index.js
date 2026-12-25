@@ -87,15 +87,12 @@ const router = createRouter({
   }
 })
 
-// 全局路由守卫 - 更新页面头部信息
+// 全局路由守卫 - 先按路由写入默认页面头部信息
+// 必须同步执行：Docs.vue / Distro.vue 会在加载数据后调用 updatePageMeta 覆盖各自的标题与描述，
+// 若这里再延迟 setTimeout 执行，会把组件刚设置好的专属标题覆盖回「官方文档 / 发行版配置指南」
 router.beforeEach((to, from, next) => {
   const pageKey = to.meta.pageKey
-  if (pageKey) {
-    // 延迟执行，确保 DOM 已准备好
-    setTimeout(() => {
-      updatePageMeta(pageKey)
-    }, 0)
-  }
+  if (pageKey) updatePageMeta(pageKey)
   next()
 })
 
