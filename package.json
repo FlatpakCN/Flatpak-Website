@@ -2,6 +2,7 @@
   "name": "flatpak-website-bs6",
   "version": "1.0.0",
   "private": true,
+  "license": "SEE LICENSE IN LICENSE",
   "description": "FlatpakCN 官网（Bootstrap 6 重写版）：Flatpak 中文文档、Linux 发行版配置指南与首页",
   "scripts": {
     "dev": "vite",

@@ -65,4 +65,4 @@ CNB 流水线（`.cnb.yml`）执行 `npm ci` → `npm run build` → 把 `edgeon
 
 ## 许可证
 
-MIT，见 [LICENSE](LICENSE)。
+MITNC-1.0（MIT + NO CLAUDE License，源码可用许可），见 [LICENSE](LICENSE)。
