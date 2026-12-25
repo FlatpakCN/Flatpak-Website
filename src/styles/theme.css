@@ -1,5 +1,5 @@
-/* FlatpakCN appearance shared with Flatpak-Apps. Keep the two copies in sync;
-   each repository builds and deploys on its own. */
+/* FlatpakCN 品牌主题（Bootstrap 6 token 体系） */
+
 :root {
   --fp-brand: #a44935;
   --fp-brand-hover: #8f3e2d;
@@ -38,9 +38,6 @@
   --fp-section-gap: clamp(1.875rem, 3.4vw, 3rem);
   --fp-heading-size: clamp(1.875rem, 3.4vw, 2.875rem);
   --fp-title-size: clamp(1.75rem, 3vw, 2.375rem);
-  --fp-card-icon: clamp(3.5rem, 5.3vw, 3.75rem);
-  --fp-card-height: 7.125rem;
-  --fp-card-pad: clamp(0.875rem, 1.55vw, 1.375rem);
   --fp-heading-weight: 700;
   --fp-motion: 140ms ease;
 }
@@ -68,42 +65,95 @@
 
 :root,
 [data-bs-theme] {
-  --bs-body-bg: var(--fp-surface);
-  --bs-body-bg-rgb: var(--fp-surface-rgb);
-  --bs-body-color: var(--fp-ink);
-  --bs-body-color-rgb: var(--fp-ink-rgb);
-  --bs-font-sans-serif: system-ui, -apple-system, "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
-  --bs-emphasis-color: var(--fp-ink);
-  --bs-emphasis-color-rgb: var(--fp-ink-rgb);
-  --bs-secondary-color: var(--fp-muted);
-  --bs-secondary-bg: rgb(var(--fp-secondary-rgb));
-  --bs-secondary-bg-rgb: var(--fp-secondary-rgb);
-  --bs-tertiary-bg: var(--fp-canvas);
-  --bs-tertiary-bg-rgb: var(--fp-canvas-rgb);
+  /* 页面与层色 */
+  --bs-bg-body: var(--fp-surface);
+  --bs-fg-body: var(--fp-ink);
+  --bs-body-font-family: system-ui, -apple-system, "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  --bs-fg-1: var(--fp-ink);
+  --bs-fg-2: var(--fp-muted);
+  --bs-fg-3: var(--fp-muted);
+  --bs-bg-1: var(--fp-canvas);
+  --bs-bg-2: rgb(var(--fp-secondary-rgb));
+  --bs-bg-3: var(--fp-tint);
   --bs-border-color: var(--fp-border);
-  --bs-border-radius: var(--fp-control-radius);
-  --bs-border-radius-lg: var(--fp-panel-radius);
-  --bs-primary-rgb: var(--fp-accent-rgb);
   --bs-link-color: var(--fp-accent);
   --bs-link-hover-color: var(--fp-accent);
   --bs-focus-ring-color: rgba(var(--fp-accent-rgb), 0.25);
   --bs-code-color: var(--fp-accent);
-  --bs-primary-text-emphasis: var(--fp-accent);
+
+  /* 品牌圆角（全站统一 4px） */
+  --bs-radius-3: var(--fp-control-radius);
+  --bs-radius-4: var(--fp-control-radius);
+  --bs-radius-5: var(--fp-control-radius);
+  --bs-radius-7: var(--fp-panel-radius);
+  --bs-radius-9: var(--fp-panel-radius);
+
+  /* primary：运行时 --app-primary 驱动 */
+  --bs-primary-base: var(--fp-action);
+  --bs-primary-bg: var(--fp-action);
+  --bs-primary-contrast: var(--fp-action-text);
+  --bs-primary-fg: var(--fp-accent);
+  --bs-primary-fg-emphasis: var(--fp-accent);
   --bs-primary-bg-subtle: var(--fp-tint);
-  --bs-primary-border-subtle: var(--fp-rule);
-  --bs-secondary-text-emphasis: var(--fp-ink);
+  --bs-primary-bg-muted: var(--fp-pressed);
+  --bs-primary-border: var(--fp-rule);
+  --bs-primary-focus-ring: rgba(var(--fp-accent-rgb), 0.25);
+
+  /* secondary：中性描边 */
+  --bs-secondary-base: var(--fp-rule);
+  --bs-secondary-bg: rgb(var(--fp-secondary-rgb));
+  --bs-secondary-contrast: var(--fp-ink);
+  --bs-secondary-fg: var(--fp-muted);
+  --bs-secondary-fg-emphasis: var(--fp-ink);
   --bs-secondary-bg-subtle: var(--fp-tint);
-  --bs-success-text-emphasis: var(--fp-success);
+  --bs-secondary-bg-muted: var(--fp-pressed);
+  --bs-secondary-border: var(--fp-border);
+  --bs-secondary-focus-ring: rgba(var(--fp-accent-rgb), 0.25);
+
+  /* success */
+  --bs-success-base: var(--fp-success);
+  --bs-success-bg: var(--fp-success);
+  --bs-success-contrast: light-dark(#ffffff, #302822);
+  --bs-success-fg: var(--fp-success);
+  --bs-success-fg-emphasis: var(--fp-success);
   --bs-success-bg-subtle: color-mix(in srgb, var(--fp-success) 12%, var(--fp-surface));
-  --bs-info-text-emphasis: var(--fp-ink);
+  --bs-success-bg-muted: color-mix(in srgb, var(--fp-success) 20%, var(--fp-surface));
+  --bs-success-border: color-mix(in srgb, var(--fp-success) 42%, var(--fp-surface));
+  --bs-success-focus-ring: color-mix(in srgb, var(--fp-success) 30%, transparent);
+
+  /* info */
+  --bs-info-base: var(--fp-muted);
+  --bs-info-bg: var(--fp-muted);
+  --bs-info-contrast: light-dark(#ffffff, #302822);
+  --bs-info-fg: var(--fp-ink);
+  --bs-info-fg-emphasis: var(--fp-ink);
   --bs-info-bg-subtle: var(--fp-tint);
-  --bs-info-border-subtle: var(--fp-border);
-  --bs-warning-text-emphasis: var(--fp-warning);
+  --bs-info-bg-muted: var(--fp-pressed);
+  --bs-info-border: var(--fp-border);
+  --bs-info-focus-ring: rgba(var(--fp-accent-rgb), 0.25);
+
+  /* warning */
+  --bs-warning-base: var(--fp-warning);
+  --bs-warning-bg: var(--fp-warning);
+  --bs-warning-contrast: light-dark(#ffffff, #302822);
+  --bs-warning-fg: var(--fp-warning);
+  --bs-warning-fg-emphasis: var(--fp-warning);
   --bs-warning-bg-subtle: color-mix(in srgb, var(--fp-warning) 13%, var(--fp-surface));
-  --bs-warning-border-subtle: color-mix(in srgb, var(--fp-warning) 42%, var(--fp-surface));
-  --bs-danger-text-emphasis: var(--fp-danger);
+  --bs-warning-bg-muted: color-mix(in srgb, var(--fp-warning) 20%, var(--fp-surface));
+  --bs-warning-border: color-mix(in srgb, var(--fp-warning) 42%, var(--fp-surface));
+  --bs-warning-focus-ring: color-mix(in srgb, var(--fp-warning) 30%, transparent);
+
+  /* danger */
+  --bs-danger-base: var(--fp-danger);
+  --bs-danger-bg: var(--fp-danger);
+  --bs-danger-contrast: light-dark(#ffffff, #302822);
+  --bs-danger-fg: var(--fp-danger);
+  --bs-danger-fg-emphasis: var(--fp-danger);
   --bs-danger-bg-subtle: color-mix(in srgb, var(--fp-danger) 10%, var(--fp-surface));
-  --bs-danger-border-subtle: color-mix(in srgb, var(--fp-danger) 42%, var(--fp-surface));
+  --bs-danger-bg-muted: color-mix(in srgb, var(--fp-danger) 18%, var(--fp-surface));
+  --bs-danger-border: color-mix(in srgb, var(--fp-danger) 42%, var(--fp-surface));
+  --bs-danger-focus-ring: color-mix(in srgb, var(--fp-danger) 30%, transparent);
+
   --fp-action: var(--app-primary, var(--fp-brand));
   --fp-action-hover: var(--app-primary-hover, var(--fp-brand-hover));
   --fp-action-active: var(--app-primary-active, var(--fp-brand-hover));
@@ -117,20 +167,16 @@
   --fp-action-text: #302822;
 }
 
-a {
-  color: var(--fp-accent);
-}
-
-.text-primary {
+.fg-primary {
   color: var(--fp-accent) !important;
 }
 
+/* ===== 按钮 ===== */
 .btn {
   --bs-btn-border-radius: var(--fp-control-radius);
-  --bs-btn-focus-shadow-rgb: var(--fp-accent-rgb);
 }
 
-.btn-primary {
+.btn-solid.theme-primary {
   --bs-btn-color: var(--fp-action-text);
   --bs-btn-bg: var(--fp-action);
   --bs-btn-border-color: var(--fp-action);
@@ -145,8 +191,8 @@ a {
   --bs-btn-disabled-border-color: var(--fp-action);
 }
 
-.btn-outline-primary,
-.btn-outline-secondary {
+.btn-outline.theme-primary,
+.btn-outline.theme-secondary {
   --bs-btn-border-color: var(--fp-border);
   --bs-btn-hover-color: var(--fp-accent);
   --bs-btn-hover-bg: var(--fp-tint);
@@ -158,38 +204,23 @@ a {
   --bs-btn-disabled-border-color: var(--fp-border);
 }
 
-.btn-outline-primary,
+.btn-outline.theme-primary,
 .btn-link {
   --bs-btn-color: var(--fp-accent);
   --bs-btn-hover-color: var(--fp-accent);
 }
 
-.btn-outline-secondary {
+.btn-outline.theme-secondary {
   --bs-btn-color: var(--fp-muted);
 }
 
-.form-control:focus,
-.form-select:focus,
-.form-check-input:focus {
+/* ===== 表单聚焦 ===== */
+.form-control:focus {
   border-color: var(--fp-accent);
   box-shadow: 0 0 0 0.25rem var(--bs-focus-ring-color);
 }
 
-.page-item .page-link {
-  --bs-pagination-color: var(--fp-accent);
-  --bs-pagination-hover-color: var(--fp-accent);
-  --bs-pagination-hover-bg: var(--fp-tint);
-  --bs-pagination-focus-color: var(--fp-accent);
-  --bs-pagination-focus-bg: var(--fp-tint);
-  --bs-pagination-focus-box-shadow: 0 0 0 0.2rem var(--bs-focus-ring-color);
-  --bs-pagination-border-color: var(--fp-border);
-  --bs-pagination-active-bg: var(--fp-action);
-  --bs-pagination-active-color: var(--fp-action-text);
-  --bs-pagination-active-border-color: var(--fp-action);
-  --bs-pagination-disabled-color: var(--fp-muted);
-  --bs-pagination-disabled-border-color: var(--fp-border);
-}
-
+/* ===== 导航胶囊 ===== */
 .nav-pills {
   --bs-nav-pills-link-active-bg: var(--fp-selection);
   --bs-nav-pills-link-active-color: var(--fp-accent);
@@ -200,18 +231,26 @@ a {
   box-shadow: none;
 }
 
-.dropdown-menu {
-  --bs-dropdown-link-active-bg: var(--fp-tint);
-  --bs-dropdown-link-active-color: var(--fp-accent);
-}
-
+/* ===== 卡片与原生 dialog ===== */
 .card,
-.modal-content,
-.dropdown-menu {
+.dialog {
   border-color: var(--fp-border);
   border-radius: var(--fp-panel-radius);
 }
 
+.dialog {
+  --bs-dialog-bg: var(--fp-surface);
+  --bs-dialog-color: var(--fp-ink);
+  --bs-dialog-border-color: var(--fp-border);
+  --bs-dialog-border-radius: var(--fp-panel-radius);
+  --bs-dialog-box-shadow: var(--fp-sheet-shadow);
+  --bs-dialog-backdrop-bg: rgba(30, 22, 16, 0.5);
+  --bs-dialog-backdrop-blur: 0px;
+  --bs-dialog-header-border-color: var(--fp-border);
+  --bs-dialog-footer-border-color: var(--fp-border);
+}
+
+/* ===== 顶部导航 ===== */
 .fp-navbar {
   --bs-navbar-color: var(--fp-muted);
   --bs-navbar-hover-color: var(--fp-accent);
@@ -259,6 +298,7 @@ a {
   outline-offset: 2px;
 }
 
+/* ===== 页脚 ===== */
 .fp-footer {
   flex-shrink: 0;
   color: var(--fp-ink);
@@ -319,7 +359,7 @@ a {
   gap: 0.25rem 1rem;
 }
 
-@media (max-width: 991.98px) {
+@media (max-width: 1023.98px) {
   .fp-footer__main > nav {
     margin-top: 1.25rem;
   }
@@ -335,6 +375,12 @@ a {
   font-size: clamp(2.5rem, 8vw, 4.5rem);
   font-weight: 700;
   line-height: 1.1;
+}
+
+@media (max-width: 1023.98px) {
+  :root {
+    --fp-nav-height: 3.75rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

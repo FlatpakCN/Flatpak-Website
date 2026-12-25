@@ -2,20 +2,20 @@
   <main class="site-home">
     <div class="fp-shell home-layout">
       <section class="home-hero fp-lattice" aria-labelledby="home-title">
-        <div class="row g-4 align-items-center">
-          <div class="col-lg-7">
+        <div class="row g-7 align-items-center">
+          <div class="lg:col-7">
             <h1 id="home-title">在 Linux 上安装<br>你需要的应用</h1>
             <p class="home-lead">Flatpak 让应用跨 Linux 发行版运行。为你的系统完成配置，就可以从应用商店搜索并安装应用。</p>
-            <div class="d-flex flex-wrap gap-2">
-              <RouterLink :to="{ name: 'Home', hash: '#quick-start' }" class="btn btn-primary fp-focus">
+            <div class="d-flex flex-wrap gap-3">
+              <RouterLink :to="{ name: 'Home', hash: '#quick-start' }" class="btn btn-solid theme-primary fp-focus">
                 开始配置 <i class="bi bi-arrow-down ms-1" aria-hidden="true"></i>
               </RouterLink>
-              <a href="https://apps.flatpak.cn" target="_blank" rel="noopener" class="btn btn-outline-primary fp-focus">
+              <a href="https://apps.flatpak.cn" target="_blank" rel="noopener" class="btn btn-outline theme-primary fp-focus">
                 浏览应用 <i class="bi bi-box-arrow-up-right ms-1" aria-hidden="true"></i>
               </a>
             </div>
           </div>
-          <div class="col-lg-5 d-none d-lg-block">
+          <div class="lg:col-5 d-none lg:d-block">
             <div class="home-distros fp-lattice">
               <span class="fp-brand-mark home-distros__mark" aria-hidden="true"></span>
               <div class="home-distros__links">
@@ -229,7 +229,7 @@ const features = [
   }
 }
 
-@media (min-width: 992px) {
+@media (min-width: 1024px) {
   .feature-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }

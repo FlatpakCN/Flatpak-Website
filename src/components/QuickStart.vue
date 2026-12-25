@@ -17,14 +17,13 @@
             <span class="qs-step-num" aria-hidden="true">1</span>
             选择发行版
           </label>
-          <select id="quick-start-distro" v-model="selectedDistro" class="form-select fp-focus">
+          <select id="quick-start-distro" v-model="selectedDistro" class="form-control fp-focus">
             <option v-for="distro in distros" :key="distro.name" :value="distro">
               {{ distro.name }}
             </option>
           </select>
         </div>
 
-        <!-- 第二步：安装 Flatpak -->
         <div class="qs-step">
           <div class="qs-step-head fw-semibold">
             <span class="qs-step-num">2</span>
@@ -41,7 +40,6 @@
           </div>
         </div>
 
-        <!-- 第三步：添加 Flathub 仓库（官方 .flatpakrepo，自带 GPG 密钥） -->
         <div class="qs-step">
           <div class="qs-step-head fw-semibold">
             <span class="qs-step-num">3</span>
@@ -54,7 +52,6 @@
           </div>
         </div>
 
-        <!-- 第四步：切换国内镜像（可选） -->
         <div class="qs-step">
           <div class="qs-step-head fw-semibold">
             <span class="qs-step-num">4</span>
@@ -65,13 +62,13 @@
         </div>
       </div>
 
-      <div class="quickstart-footer d-flex flex-wrap align-items-center justify-content-between gap-2">
-        <span class="text-body-secondary small">
+      <div class="quickstart-footer d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <span class="fg-3 small">
           <i class="bi bi-arrow-clockwise me-1"></i>完成设置后重启系统即可使用
         </span>
         <router-link
           :to="`/distro/${distroSlug(selectedDistro.name)}`"
-          class="btn btn-sm btn-outline-primary fp-focus"
+          class="btn btn-sm btn-outline theme-primary fp-focus"
         >
           查看 {{ selectedDistro.name }} 完整指南 <i class="bi bi-arrow-right"></i>
         </router-link>
@@ -88,7 +85,7 @@ import { extractDistroCommands, buildMirrorCommand } from '../utils/distroSetup.
 import { distroSlug } from '../utils/distroSlug.js'
 
 const distros = distroConfigs
-const selectedDistro = ref(distros.find(distro => distro.name === 'Ubuntu') || distros[0])
+const selectedDistro = ref(distros.find((distro) => distro.name === 'Ubuntu') || distros[0])
 const setup = computed(() => extractDistroCommands(selectedDistro.value.guide))
 const mirrorCmd = computed(() => buildMirrorCommand(setup.value.repoCmd))
 </script>
@@ -150,7 +147,7 @@ const mirrorCmd = computed(() => buildMirrorCommand(setup.value.repoCmd))
   font-weight: 700;
 }
 
-.form-select {
+.form-control {
   min-height: 2.75rem;
   border-color: var(--fp-border);
   border-radius: var(--fp-control-radius);
@@ -171,10 +168,10 @@ const mirrorCmd = computed(() => buildMirrorCommand(setup.value.repoCmd))
 
 .qs-hint-ok {
   background-color: var(--bs-success-bg-subtle);
-  color: var(--bs-success-text-emphasis);
+  color: var(--bs-success-fg-emphasis);
 }
 
-.qs-step :deep(.code-input-group) {
+.qs-step :deep(.code-box) {
   margin-bottom: 0;
 }
 </style>

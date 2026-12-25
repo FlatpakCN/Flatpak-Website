@@ -1,15 +1,15 @@
 {
-  "name": "flatpak-website",
+  "name": "flatpak-website-bs6",
   "version": "1.0.0",
   "private": true,
-  "description": "FlatpakCN 官网：Flatpak 中文文档、Linux 发行版安装配置指南与首页",
+  "description": "FlatpakCN 官网（Bootstrap 6 重写版）：Flatpak 中文文档、Linux 发行版配置指南与首页",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview"
   },
   "dependencies": {
-    "bootstrap": "^5.3.8",
+    "bootstrap": "6.0.0-alpha.2",
     "bootstrap-icons": "^1.13.1",
     "dompurify": "^3.4.15",
     "markdown-it": "^14.3.3",

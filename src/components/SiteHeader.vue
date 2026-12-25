@@ -1,18 +1,18 @@
 <template>
-  <nav class="navbar navbar-expand-lg fp-navbar site-navbar" aria-label="网站导航">
-    <div class="fp-shell site-navbar__inner">
-      <RouterLink class="navbar-brand site-navbar__brand fp-focus" to="/" aria-label="FlatpakCN 首页">
-        <span class="site-navbar__brand-box" aria-hidden="true"><span class="fp-brand-mark"></span></span>
+  <nav class="navbar fp-navbar site-header" aria-label="网站导航">
+    <div class="fp-shell site-header__inner">
+      <RouterLink class="navbar-brand site-header__brand fp-focus" to="/" aria-label="FlatpakCN 首页">
+        <span class="site-header__brand-box" aria-hidden="true"><span class="fp-brand-mark"></span></span>
         <span>FlatpakCN</span>
       </RouterLink>
 
-      <button type="button" class="fp-icon-control fp-focus ms-auto d-lg-none" aria-label="搜索应用与文档" aria-haspopup="dialog" @click="openGlobalSearch">
+      <button type="button" class="fp-icon-control site-header__mobile fp-focus ms-auto" aria-label="搜索应用与文档" aria-haspopup="dialog" @click="openSearch">
         <i class="bi bi-search" aria-hidden="true"></i>
       </button>
       <button
         ref="menuButton"
         type="button"
-        class="fp-icon-control fp-focus d-lg-none"
+        class="fp-icon-control site-header__mobile fp-focus"
         aria-label="打开导航"
         aria-controls="site-mobile-navigation"
         :aria-expanded="menuOpen"
@@ -21,34 +21,34 @@
         <i class="bi bi-list" aria-hidden="true"></i>
       </button>
 
-      <ul class="site-navbar__nav d-none d-lg-flex list-unstyled mb-0">
+      <ul class="site-header__nav d-none lg:d-flex list-unstyled mb-0">
         <li v-for="item in navItems" :key="item.to">
           <RouterLink
             :to="item.to"
-            class="site-navbar__link fp-focus"
+            class="site-header__link fp-focus"
             :class="{ 'is-active': isActive(item.to) }"
             :aria-current="isActive(item.to) ? 'page' : undefined"
           >{{ item.label }}</RouterLink>
         </li>
       </ul>
 
-      <div class="site-navbar__actions d-none d-lg-flex">
-        <button type="button" class="site-navbar__search fp-focus" aria-haspopup="dialog" @click="openGlobalSearch">
+      <div class="site-header__actions d-none lg:d-flex">
+        <button type="button" class="site-header__search fp-focus" aria-haspopup="dialog" @click="openSearch">
           <i class="bi bi-search" aria-hidden="true"></i>
           <span>搜索应用与文档</span>
           <kbd class="fp-key" aria-hidden="true">{{ searchShortcut }}</kbd>
         </button>
-        <a href="https://apps.flatpak.cn" target="_blank" rel="noopener" class="site-navbar__store fp-key-button fp-focus">
+        <a href="https://apps.flatpak.cn" target="_blank" rel="noopener" class="site-header__store fp-key-button fp-focus">
           应用商店 <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
         </a>
       </div>
 
-      <GlobalSearch ref="globalSearchRef" />
+      <GlobalSearch ref="searchRef" />
 
-      <div v-if="menuOpen" class="sidebar-backdrop d-lg-none" @click="dismissMenu"></div>
+      <div v-if="menuOpen" class="sidebar-backdrop lg:d-none" @click="dismissMenu"></div>
       <div
         id="site-mobile-navigation"
-        class="sidebar-menu d-lg-none"
+        class="sidebar-menu lg:d-none"
         :class="{ 'sidebar-open': menuOpen }"
         :inert="!menuOpen"
         @keydown.esc="dismissMenu"
@@ -58,7 +58,7 @@
           <button type="button" class="btn-close" aria-label="关闭导航" @click="dismissMenu"></button>
         </div>
         <div class="sidebar-links">
-          <button type="button" class="sidebar-link fp-focus" aria-haspopup="dialog" @click="openGlobalSearch">
+          <button type="button" class="sidebar-link fp-focus" aria-haspopup="dialog" @click="openSearch">
             <i class="bi bi-search" aria-hidden="true"></i>搜索应用与文档
           </button>
           <RouterLink
@@ -89,8 +89,11 @@ import GlobalSearch from './GlobalSearch.vue'
 const route = useRoute()
 const menuOpen = ref(false)
 const menuButton = ref(null)
-const globalSearchRef = ref(null)
-const searchShortcut = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘ K' : 'Ctrl K'
+const searchRef = ref(null)
+
+const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || '')
+const searchShortcut = isMac ? '⌘ K' : 'Ctrl K'
+
 const navItems = [
   { to: '/', label: '首页', icon: 'bi-house' },
   { to: '/distro', label: '配置', icon: 'bi-gear' },
@@ -106,9 +109,9 @@ function dismissMenu() {
   menuButton.value?.focus()
 }
 
-function openGlobalSearch() {
+function openSearch() {
   closeMenu()
-  globalSearchRef.value?.show()
+  searchRef.value?.show()
 }
 
 function isActive(path) {
@@ -119,19 +122,19 @@ watch(() => route.path, closeMenu)
 </script>
 
 <style scoped>
-.site-navbar {
+.site-header {
   --fp-logo: url('../assets/icons/Flatpak-White.svg');
   padding-block: 0;
 }
 
-.site-navbar__inner {
+.site-header__inner {
   min-height: var(--fp-nav-height);
   display: flex;
   align-items: center;
   gap: var(--fp-space-1);
 }
 
-.site-navbar__brand {
+.site-header__brand {
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -146,7 +149,7 @@ watch(() => route.path, closeMenu)
   line-height: 1.12;
 }
 
-.site-navbar__brand-box {
+.site-header__brand-box {
   width: 2.375rem;
   height: 2.375rem;
   display: grid;
@@ -157,23 +160,34 @@ watch(() => route.path, closeMenu)
   box-shadow: inset 0 1px #ffffff34;
 }
 
-.site-navbar__brand-box .fp-brand-mark {
+.site-header__brand-box .fp-brand-mark {
   background: #fff6e5;
   width: 1.625rem;
   height: 1.625rem;
 }
 
-.site-navbar__nav {
+/* 移动端图标按钮：用组件自有样式控制隐藏，避免未分层样式覆盖 Bootstrap 6 分层工具类 */
+.site-header__mobile {
+  display: inline-flex;
+}
+
+@media (min-width: 1024px) {
+  .site-header__mobile {
+    display: none;
+  }
+}
+
+.site-header__nav {
   align-self: stretch;
   align-items: stretch;
   gap: clamp(0.125rem, 1vw, 1rem);
 }
 
-.site-navbar__nav li {
+.site-header__nav li {
   display: flex;
 }
 
-.site-navbar__link {
+.site-header__link {
   position: relative;
   display: grid;
   place-items: center;
@@ -184,19 +198,19 @@ watch(() => route.path, closeMenu)
   font-size: 0.875rem;
 }
 
-.site-navbar__link:is(:hover, .is-active) {
+.site-header__link:is(:hover, .is-active) {
   color: var(--fp-ink);
 }
 
-.site-navbar__link:focus-visible {
+.site-header__link:focus-visible {
   outline-offset: -2px;
 }
 
-.site-navbar__link.is-active {
+.site-header__link.is-active {
   font-weight: 670;
 }
 
-.site-navbar__link.is-active::after {
+.site-header__link.is-active::after {
   content: '';
   position: absolute;
   height: 2px;
@@ -204,13 +218,13 @@ watch(() => route.path, closeMenu)
   background: var(--fp-accent);
 }
 
-.site-navbar__actions {
+.site-header__actions {
   justify-self: end;
   align-items: center;
   gap: var(--fp-space-1);
 }
 
-.site-navbar__search {
+.site-header__search {
   display: inline-flex;
   align-items: center;
   gap: var(--fp-space-1);
@@ -226,16 +240,16 @@ watch(() => route.path, closeMenu)
   white-space: nowrap;
 }
 
-.site-navbar__search:hover {
+.site-header__search:hover {
   border-color: var(--fp-accent);
   color: var(--fp-accent);
 }
 
-.site-navbar__search .fp-key {
+.site-header__search .fp-key {
   margin-inline-start: auto;
 }
 
-.site-navbar__store {
+.site-header__store {
   color: var(--fp-muted);
   font-size: 0.8125rem;
   white-space: nowrap;
@@ -314,28 +328,24 @@ watch(() => route.path, closeMenu)
   box-shadow: inset 2px 0 var(--fp-accent);
 }
 
-@media (min-width: 992px) {
-  .site-navbar__inner {
+@media (min-width: 1024px) {
+  .site-header__inner {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     gap: clamp(0.5rem, 2vw, 2rem);
   }
 
-  .site-navbar__brand {
+  .site-header__brand {
     justify-self: start;
   }
 }
 
-@media (max-width: 991.98px) {
-  .site-navbar {
-    --fp-nav-height: 3.75rem;
-  }
-
-  .site-navbar__brand {
+@media (max-width: 1023.98px) {
+  .site-header__brand {
     font-size: 1rem;
   }
 
-  .site-navbar__brand-box {
+  .site-header__brand-box {
     width: 2.125rem;
     height: 2.125rem;
   }
