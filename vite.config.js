@@ -295,6 +295,7 @@ function flatpakPrerenderPlugin() {
       '<h1>FlatpakCN — 在 Linux 上轻松安装应用</h1>',
       `<p>${escapeHtml(pageMeta.home.description)} Flatpak 让应用跨发行版运行：一次打包，在 Ubuntu、Fedora、Debian、Arch 等主流 Linux 发行版上都能安装使用。</p>`,
       '<p><a href="/distro">选择你的 Linux 发行版并完成配置</a> · <a href="/docs">阅读 Flatpak 中文文档</a> · <a href="https://apps.flatpak.cn/">浏览 Flatpak 应用商店</a></p>',
+      '<p><strong>还没安装 Linux？</strong>访问 <a href="https://getdesk.top" target="_blank" rel="noopener">getdesk.top</a> 挑选一款心仪的发行版。</p>',
       '<h2>热门 Linux 发行版 Flatpak 安装指南</h2>',
       `<ul>${popular}</ul>`,
       `<p><a href="/distro">查看全部 ${distroConfigs.length} 个发行版的配置指南</a></p>`,

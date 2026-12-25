@@ -36,6 +36,11 @@
         </div>
       </section>
 
+      <aside class="home-guide" aria-label="新用户引导">
+        <i class="bi bi-compass home-guide__icon" aria-hidden="true"></i>
+        <span><strong>还没安装 Linux？</strong>访问 <a href="https://getdesk.top" target="_blank" rel="noopener">getdesk.top</a> 挑选一款心仪的发行版。</span>
+      </aside>
+
       <QuickStart />
 
       <section aria-labelledby="showcase-title">
@@ -134,6 +139,42 @@ const features = [
   color: var(--fp-muted);
   font-size: 1.0625rem;
   line-height: 1.65;
+}
+
+.home-guide {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 0.625rem;
+  padding: 0.8125rem 1rem;
+  background: var(--fp-surface);
+  border: 1px solid var(--fp-border);
+  border-radius: var(--fp-panel-radius);
+  color: var(--fp-muted);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.home-guide__icon {
+  flex: none;
+  color: var(--fp-accent);
+  font-size: 1rem;
+}
+
+.home-guide strong {
+  color: var(--fp-ink);
+  font-weight: 650;
+}
+
+.home-guide a {
+  color: var(--fp-accent);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.home-guide a:hover {
+  color: var(--fp-brand-hover);
 }
 
 .home-distros {
