@@ -7,6 +7,7 @@ import MarkdownIt from 'markdown-it'
 import { distroConfigs } from './src/config/apps.js'
 import { distroSlug } from './src/utils/distroSlug.js'
 import { pageMeta } from './src/config/meta.js'
+import { homeHeading, homeIntro, homeQuestions } from './src/config/home.js'
 
 const SITE_ORIGIN = 'https://flatpak.cn'
 const POPULAR_DISTROS = ['Ubuntu', 'Fedora', 'Debian', 'Arch', 'Linux Mint', 'Deepin']
@@ -238,13 +239,17 @@ function prerenderPlugin() {
       .map((d) => `<li><a href="/distro/${distroSlug(d.name)}">${escapeHtml(d.name)} Flatpak 安装指南</a></li>`)
       .join('')
     const homeContent = [
-      '<h1>FlatpakCN — 在 Linux 上轻松安装应用</h1>',
-      `<p>${escapeHtml(pageMeta.home.description)} Flatpak 让应用跨发行版运行：一次打包，在 Ubuntu、Fedora、Debian、Arch 等主流 Linux 发行版上都能安装使用。</p>`,
+      `<h1>${escapeHtml(homeHeading.join(' '))}</h1>`,
+      `<p>${escapeHtml(homeIntro)}</p>`,
       '<p><a href="/distro">选择你的 Linux 发行版并完成配置</a> · <a href="/docs">阅读 Flatpak 中文文档</a> · <a href="https://apps.flatpak.cn/">浏览 Flatpak 应用商店</a></p>',
       '<p><strong>还没安装 Linux？</strong>访问 <a href="https://getdesk.top" target="_blank" rel="noopener">getdesk.top</a> 挑选一款心仪的发行版。</p>',
-      '<h2>热门 Linux 发行版 Flatpak 安装指南</h2>',
+      '<h2 id="quick-start">热门 Linux 发行版 Flatpak 安装指南</h2>',
       `<ul>${popular}</ul>`,
       `<p><a href="/distro">查看全部 ${distroConfigs.length} 个发行版的配置指南</a></p>`,
+      '<h2>Flatpak 常见问题</h2>',
+      ...homeQuestions.map(({ question, answer, path, label }) =>
+        `<details><summary>${escapeHtml(question)}</summary><p>${escapeHtml(answer)}</p><a href="${escapeAttr(path)}">${escapeHtml(label)}</a></details>`
+      ),
       '<h2>Flatpak 中文文档</h2>',
       `<ul>${docLinks}</ul>`
     ].join('')
@@ -281,11 +286,7 @@ function prerenderPlugin() {
     name: 'flatpak-prerender',
     apply: 'build',
     closeBundle() {
-      try {
-        prerender()
-      } catch (err) {
-        console.error('[prerender] failed:', err)
-      }
+      prerender()
     }
   }
 }

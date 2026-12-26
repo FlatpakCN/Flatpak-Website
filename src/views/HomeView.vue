@@ -4,8 +4,8 @@
       <section class="home-hero fp-lattice" aria-labelledby="home-title">
         <div class="row g-7 align-items-center">
           <div class="lg:col-7">
-            <h1 id="home-title">在 Linux 上安装<br>你需要的应用</h1>
-            <p class="home-lead">Flatpak 让应用跨 Linux 发行版运行。为你的系统完成配置，就可以从应用商店搜索并安装应用。</p>
+            <h1 id="home-title">{{ homeHeading[0] }}<br>{{ homeHeading[1] }}</h1>
+            <p class="home-lead">{{ homeIntro }}</p>
             <div class="d-flex flex-wrap gap-3">
               <RouterLink :to="{ name: 'Home', hash: '#quick-start' }" class="btn btn-solid theme-primary fp-focus">
                 开始配置 <i class="bi bi-arrow-down ms-1" aria-hidden="true"></i>
@@ -70,11 +70,23 @@
           </div>
         </div>
       </section>
+      <section aria-labelledby="questions-title">
+        <div class="fp-section-head">
+          <h2 id="questions-title">Flatpak 常见问题</h2>
+          <RouterLink to="/docs" class="fp-section-link fp-focus">中文文档 <i class="bi bi-arrow-right" aria-hidden="true"></i></RouterLink>
+        </div>
+        <details v-for="item in homeQuestions" :key="item.path" class="home-question">
+          <summary class="fp-focus">{{ item.question }}</summary>
+          <p>{{ item.answer }}</p>
+          <RouterLink :to="item.path" class="fp-section-link fp-focus">{{ item.label }}</RouterLink>
+        </details>
+      </section>
     </div>
   </main>
 </template>
 
 <script setup>
+import { homeHeading, homeIntro, homeQuestions } from '../config/home.js'
 import AppShowcase from '../components/AppShowcase.vue'
 import QuickStart from '../components/QuickStart.vue'
 import ubuntuIcon from '../assets/distro/ubuntu.svg'
@@ -102,6 +114,27 @@ const features = [
 </script>
 
 <style scoped>
+.home-question {
+  border-top: 1px solid var(--fp-border);
+}
+
+.home-question summary {
+  padding-block: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.home-question[open] {
+  padding-bottom: 1.25rem;
+}
+
+.home-question p {
+  max-width: 48rem;
+  color: var(--fp-muted);
+  line-height: 1.75;
+  margin-bottom: .5rem;
+}
+
 .site-home {
   --fp-logo: url('../assets/icons/Flatpak-White.svg');
   color: var(--fp-ink);

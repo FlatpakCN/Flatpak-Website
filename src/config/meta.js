@@ -1,11 +1,11 @@
 // 页面头部配置（运行时；构建期预渲染的标题/描述/canonical/og 口径与此保持一致）
 export const pageMeta = {
   home: {
-    title: 'FlatpakCN - Linux 应用的未来 - 扁平包',
-    description: '无需再为各种 Linux 发行版应用而烦恼。Linux 独立应用程序时代已经到来！',
+    title: 'Flatpak 安装指南、Flathub 配置与中文文档 - FlatpakCN',
+    description: '在 Ubuntu、Fedora、Debian 等 Linux 发行版上安装 Flatpak，配置 Flathub 仓库，学习如何搜索、安装和更新应用。提供中文文档和应用打包指南。',
     keywords: 'Flatpak,Linux,应用,扁平包,Ubuntu,Fedora,Arch,Debian,应用安装,Linux发行版',
-    ogTitle: 'FlatpakCN - Linux 应用的未来 - 扁平包',
-    ogDescription: '无需再为各种 Linux 发行版应用而烦恼。Linux 独立应用程序时代已经到来！',
+    ogTitle: 'Flatpak 安装指南、Flathub 配置与中文文档 - FlatpakCN',
+    ogDescription: '在 Ubuntu、Fedora、Debian 等 Linux 发行版上安装 Flatpak，配置 Flathub 仓库，学习如何搜索、安装和更新应用。提供中文文档和应用打包指南。',
     ogUrl: 'https://flatpak.cn/',
     ogType: 'website'
   },
