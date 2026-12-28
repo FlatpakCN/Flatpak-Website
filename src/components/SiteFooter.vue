@@ -35,10 +35,10 @@ const policies = [
     <div class="fp-shell">
       <div class="fp-footer__main row g-7">
         <div class="col-12 lg:col-4">
-          <RouterLink to="/" class="fp-footer__brand d-inline-flex align-items-center gap-3 fw-bold fs-lg fp-focus">
+          <NuxtLink to="/" class="fp-footer__brand d-inline-flex align-items-center gap-3 fw-bold fs-lg fp-focus">
             <span class="fp-brand-mark" aria-hidden="true"></span>
             FlatpakCN 中文网
-          </RouterLink>
+          </NuxtLink>
           <p class="fp-footer__description small mt-3 mb-0">Flatpak 中文社区站点，提供发行版配置指南、中文文档与 Flatpak 应用商店。</p>
         </div>
         <nav
@@ -50,9 +50,9 @@ const policies = [
           <p class="fw-semibold mb-3">{{ group.title }}</p>
           <ul class="list-unstyled mb-0">
             <li v-for="link in group.links" :key="link.to || link.href">
-              <RouterLink v-if="link.to" :to="link.to" class="fp-footer__link fp-focus">
+              <NuxtLink v-if="link.to" :to="link.to" class="fp-footer__link fp-focus">
                 {{ link.label }}
-              </RouterLink>
+              </NuxtLink>
               <a
                 v-else
                 :href="link.href"
@@ -69,9 +69,9 @@ const policies = [
 
       <div class="fp-footer__legal">
         <div class="fp-footer__policies">
-          <RouterLink v-for="policy in policies" :key="policy.to" :to="policy.to" class="fp-footer__link fp-focus">
+          <NuxtLink v-for="policy in policies" :key="policy.to" :to="policy.to" class="fp-footer__link fp-focus">
             {{ policy.label }}
-          </RouterLink>
+          </NuxtLink>
         </div>
         <div class="fp-footer__registry">
           <a :href="beian.icpLink" target="_blank" rel="noopener" class="fp-footer__link fp-focus">{{ beian.icp }}</a>

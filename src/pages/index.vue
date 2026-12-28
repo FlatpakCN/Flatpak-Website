@@ -4,12 +4,12 @@
       <section class="home-hero fp-lattice" aria-labelledby="home-title">
         <div class="row g-7 align-items-center">
           <div class="lg:col-7">
-            <h1 id="home-title">{{ homeHeading[0] }}<br>{{ homeHeading[1] }}</h1>
+            <h1 id="home-title">在 Linux 上安装<br>你需要的应用</h1>
             <p class="home-lead">{{ homeIntro }}</p>
             <div class="d-flex flex-wrap gap-3">
-              <RouterLink :to="{ name: 'Home', hash: '#quick-start' }" class="btn btn-solid theme-primary fp-focus">
+              <NuxtLink :to="{ name: 'Home', hash: '#quick-start' }" class="btn btn-solid theme-primary fp-focus">
                 开始配置 <i class="bi bi-arrow-down ms-1" aria-hidden="true"></i>
-              </RouterLink>
+              </NuxtLink>
               <a href="https://apps.flatpak.cn" target="_blank" rel="noopener" class="btn btn-outline theme-primary fp-focus">
                 浏览应用 <i class="bi bi-box-arrow-up-right ms-1" aria-hidden="true"></i>
               </a>
@@ -19,7 +19,7 @@
             <div class="home-distros fp-lattice">
               <span class="fp-brand-mark home-distros__mark" aria-hidden="true"></span>
               <div class="home-distros__links">
-                <RouterLink
+                <NuxtLink
                   v-for="distro in featuredDistros"
                   :key="distro.id"
                   :to="{ name: 'Distro', params: { distroName: distro.id } }"
@@ -29,7 +29,7 @@
                 >
                   <img :src="distro.icon" alt="" width="28" height="28">
                   <span>{{ distro.name }}</span>
-                </RouterLink>
+                </NuxtLink>
               </div>
             </div>
           </div>
@@ -58,9 +58,9 @@
       <section aria-labelledby="developer-title">
         <div class="fp-section-head">
           <h2 id="developer-title">用 Flatpak 分发 Linux 应用</h2>
-          <RouterLink to="/docs" class="fp-section-link fp-focus">
+          <NuxtLink to="/docs" class="fp-section-link fp-focus">
             开发者指南 <i class="bi bi-arrow-right" aria-hidden="true"></i>
-          </RouterLink>
+          </NuxtLink>
         </div>
         <div class="feature-grid fp-lattice fp-lattice--cells">
           <div v-for="feature in features" :key="feature.title" class="feature-cell fp-cell">
@@ -73,12 +73,12 @@
       <section aria-labelledby="questions-title">
         <div class="fp-section-head">
           <h2 id="questions-title">Flatpak 常见问题</h2>
-          <RouterLink to="/docs" class="fp-section-link fp-focus">中文文档 <i class="bi bi-arrow-right" aria-hidden="true"></i></RouterLink>
+          <NuxtLink to="/docs" class="fp-section-link fp-focus">中文文档 <i class="bi bi-arrow-right" aria-hidden="true"></i></NuxtLink>
         </div>
         <details v-for="item in homeQuestions" :key="item.path" class="home-question">
           <summary class="fp-focus">{{ item.question }}</summary>
           <p>{{ item.answer }}</p>
-          <RouterLink :to="item.path" class="fp-section-link fp-focus">{{ item.label }}</RouterLink>
+          <NuxtLink :to="item.path" class="fp-section-link fp-focus">{{ item.label }}</NuxtLink>
         </details>
       </section>
     </div>
@@ -86,7 +86,10 @@
 </template>
 
 <script setup>
-import { homeHeading, homeIntro, homeQuestions } from '../config/home.js'
+definePageMeta({ name: 'Home' })
+useSiteMeta('home')
+
+import { homeIntro, homeQuestions } from '../config/home.js'
 import AppShowcase from '../components/AppShowcase.vue'
 import QuickStart from '../components/QuickStart.vue'
 import ubuntuIcon from '../assets/distro/ubuntu.svg'

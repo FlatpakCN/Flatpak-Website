@@ -4,7 +4,7 @@
     <NoticeBanner />
     <div class="site-content">
       <div class="site-page">
-        <router-view />
+        <NuxtPage />
       </div>
       <SiteFooter />
     </div>

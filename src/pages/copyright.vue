@@ -47,5 +47,8 @@
 </template>
 
 <script setup>
+definePageMeta({ name: 'Copyright' })
+useSiteMeta('copyright')
+
 import PageHeader from '../components/PageHeader.vue'
 </script>

@@ -68,5 +68,8 @@
 </template>
 
 <script setup>
+definePageMeta({ name: 'Infringement' })
+useSiteMeta('infringement')
+
 import PageHeader from '../components/PageHeader.vue'
 </script>

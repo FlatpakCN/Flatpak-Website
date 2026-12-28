@@ -85,5 +85,8 @@
 </template>
 
 <script setup>
+definePageMeta({ name: 'About' })
+useSiteMeta('about')
+
 import PageHeader from '../components/PageHeader.vue'
 </script>

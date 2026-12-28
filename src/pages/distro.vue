@@ -3,7 +3,7 @@
     <div class="fp-shell site-stack">
       <header class="fp-page-head">
         <div>
-          <h1>配置 Flatpak</h1>
+          <h1>{{ route.params.distroName ? '在 ' + selectedDistro?.name + ' 上配置 Flatpak' : '配置 Flatpak' }}</h1>
           <p>选择你的 Linux 发行版，查看安装 Flatpak 和启用 Flathub 的步骤。</p>
         </div>
       </header>
@@ -15,18 +15,16 @@
               <h2 id="distro-picker-title">选择发行版</h2>
             </div>
             <div class="d-flex flex-wrap gap-3 mb-5">
-              <button
+              <NuxtLink
                 v-for="name in popularDistros"
                 :key="name"
-                type="button"
+                :to="'/distro/' + distroSlug(name)"
                 class="btn btn-outline theme-secondary distro-chip fp-focus"
                 :class="{ active: selectedDistro?.name === name }"
-                :aria-pressed="selectedDistro?.name === name"
-                @click="selectByName(name)"
               >
                 <img v-if="getDistroIcon(name)" :src="getDistroIcon(name)" alt="" width="20" height="20">
                 {{ name }}
-              </button>
+              </NuxtLink>
             </div>
 
             <div class="distro-select" @keydown.esc.stop="dismissDropdown">
@@ -47,9 +45,10 @@
               </button>
             </div>
 
-            <Teleport to="body">
+            <Teleport to="#teleports">
               <div
-                v-if="dropdownOpen"
+                v-if="!route.params.distroName || dropdownOpen"
+                v-show="dropdownOpen"
                 id="distro-options"
                 ref="dropdownPanel"
                 class="distro-options"
@@ -68,17 +67,16 @@
                 >
                 <ul v-if="filteredDistros.length" class="distro-option-list list-unstyled mb-0 mt-3">
                   <li v-for="distro in filteredDistros" :key="distro.id">
-                    <button
-                      type="button"
+                    <NuxtLink
+                      :to="'/distro/' + distroSlug(distro.name)"
                       class="distro-option d-flex align-items-center gap-3 fp-focus"
                       :class="{ active: selectedDistro?.id === distro.id }"
-                      :aria-pressed="selectedDistro?.id === distro.id"
-                      @click="selectDistro(distro)"
+                      @click="dismissDropdown"
                     >
                       <img v-if="getDistroIcon(distro.name)" :src="getDistroIcon(distro.name)" alt="" width="20" height="20">
                       <span class="flex-grow-1">{{ distro.name }}</span>
                       <i v-if="selectedDistro?.id === distro.id" class="bi bi-check2" aria-hidden="true"></i>
-                    </button>
+                    </NuxtLink>
                   </li>
                 </ul>
                 <p v-else class="small fg-3 mt-3 mb-0" role="status">未找到匹配的发行版</p>
@@ -136,13 +134,14 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+definePageMeta({ name: 'Distro', path: '/distro/:distroName?' })
+
+import { ref, computed, nextTick, onMounted, onUnmounted } from 'vue'
 import CodeBlock from '../components/CodeBlock.vue'
 import { distroConfigs, distroIconMap } from '@/config/apps.js'
 import { extractDistroCommands, buildMirrorCommand } from '../utils/distroSetup.js'
 import { distroSlug, legacyDistroSlug } from '../utils/distroSlug.js'
-import { updatePageMeta, pageMeta } from '../config/meta.js'
+
 
 const POPULAR_DISTROS = ['Ubuntu', 'Fedora', 'Debian', 'Arch', 'Linux Mint', 'Deepin']
 const DEFAULT_DISTRO = distroConfigs.find((d) => d.name === 'Ubuntu') || distroConfigs[0]
@@ -163,14 +162,14 @@ const router = useRouter()
 
 const distros = distroConfigs
 const popularDistros = POPULAR_DISTROS
-const selectedDistro = ref(null)
+const selectedDistro = computed(resolveDistro)
 const dropdownOpen = ref(false)
 const dropdownPanel = ref(null)
 const dropdownStyle = ref({})
 const dropdownToggle = ref(null)
 const searchQuery = ref('')
 const searchInputRef = ref(null)
-const viewport = window.visualViewport
+const viewport = import.meta.client ? window.visualViewport : null
 let scrollContainer
 
 const filteredDistros = computed(() => {
@@ -182,16 +181,7 @@ const filteredDistros = computed(() => {
 function resolveDistro() {
   const name = route.params.distroName
   if (name) {
-    const lower = name.toLowerCase()
-    const found = distros.find((d) => distroSlug(d.name) === lower)
-    if (found) return found
-    const legacy = distros.find((d) => legacyDistroSlug(d.name) === lower)
-    if (legacy) {
-      router.replace({ name: 'Distro', params: { distroName: distroSlug(legacy.name) } })
-      return legacy
-    }
-    router.replace({ name: 'NotFound' })
-    return null
+    return distros.find(d => distroSlug(d.name) === name || legacyDistroSlug(d.name) === name.toLowerCase())
   }
   return DEFAULT_DISTRO
 }
@@ -222,33 +212,26 @@ const guideSteps = computed(() => guideParsed.value.steps)
 const guideNote = computed(() => guideParsed.value.note)
 const mirrorCmd = computed(() => buildMirrorCommand(setup.value?.repoCmd))
 
-watch(() => route.params.distroName, () => {
-  if (route.name === 'Distro') selectedDistro.value = resolveDistro()
-}, { immediate: true })
+if (!selectedDistro.value) throw createError({ statusCode: 404, fatal: true })
+if (route.params.distroName && route.params.distroName !== distroSlug(selectedDistro.value.name)) {
+  await navigateTo('/distro/' + distroSlug(selectedDistro.value.name), { redirectCode: 301, replace: true })
+}
 
-watch(selectedDistro, (d) => {
-  if (route.name !== 'Distro' || !d) return
-  const desc = guideDescription(d.guide) || pageMeta.distro.description
-  const title = `${d.name} Flatpak 安装指南 - FlatpakCN`
-  updatePageMeta('distro', {
-    title,
-    ogTitle: title,
-    description: desc,
-    ogDescription: desc,
-    ogUrl: `https://flatpak.cn/distro/${distroSlug(d.name)}`,
-    ogType: 'article'
-  })
-}, { immediate: true })
+useSiteMeta('distro', () => {
+  const d = selectedDistro.value
+  if (!route.params.distroName || !d) return {}
+  return {
+    title: d.name + ' Flatpak 安装指南 - FlatpakCN',
+    description: guideDescription(d.guide),
+    ogUrl: 'https://flatpak.cn/distro/' + distroSlug(d.name),
+    headline: d.name + ' Flatpak 安装指南'
+  }
+})
 
 function selectDistro(distro) {
   const name = distroSlug(distro.name)
   if (route.params.distroName !== name) router.push({ name: 'Distro', params: { distroName: name } })
   if (dropdownOpen.value) dismissDropdown()
-}
-
-function selectByName(name) {
-  const distro = distros.find((d) => d.name === name)
-  if (distro) selectDistro(distro)
 }
 
 function positionDropdown() {
@@ -403,6 +386,7 @@ onUnmounted(() => {
 }
 
 .distro-option {
+  text-decoration: none;
   width: 100%;
   min-height: 2.5rem;
   padding: 0.375rem 0.625rem;

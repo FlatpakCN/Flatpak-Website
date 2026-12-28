@@ -78,5 +78,8 @@
 </template>
 
 <script setup>
+definePageMeta({ name: 'Terms' })
+useSiteMeta('terms')
+
 import PageHeader from '../components/PageHeader.vue'
 </script>

@@ -1,5 +1,5 @@
 <template>
-  <Teleport defer to="#app-wrapper">
+  <Teleport to="#teleports">
     <Transition name="gs">
       <div v-if="open" class="gs-overlay" @click.self="close">
         <div class="gs-panel" role="dialog" aria-modal="true" aria-label="全局搜索">
@@ -61,7 +61,6 @@
 
 <script setup>
 import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
-import { useRouter } from 'vue-router'
 import { ensureSearchIndex, searchIndexReady, searchDocs } from '../services/docsIndex.js'
 import { siteNotice, siteNoticeActive } from '@/config/notice.js'
 

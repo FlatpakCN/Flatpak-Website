@@ -79,5 +79,8 @@
 </template>
 
 <script setup>
+definePageMeta({ name: 'Privacy' })
+useSiteMeta('privacy')
+
 import PageHeader from '../components/PageHeader.vue'
 </script>

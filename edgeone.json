@@ -1,13 +1,7 @@
 {
-  "rewrites": [
-    {
-      "source": "/*",
-      "destination": "/index.html"
-    }
-  ],
   "headers": [
     {
-      "source": "/assets/*",
+      "source": "/_nuxt/*",
       "headers": [
         {
           "key": "Cache-Control",

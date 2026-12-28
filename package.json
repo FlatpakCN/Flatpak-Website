@@ -5,24 +5,24 @@
   "license": "SEE LICENSE IN LICENSE",
   "description": "FlatpakCN 官网（Bootstrap 6 重写版）：Flatpak 中文文档、Linux 发行版配置指南与首页",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview"
+    "dev": "nuxt dev",
+    "build": "nuxt build",
+    "preview": "nuxt preview",
+    "start": "node .output/server/index.mjs",
+    "test:ssr": "node scripts/check-ssr.mjs"
   },
   "dependencies": {
     "bootstrap": "6.0.0-alpha.2",
     "bootstrap-icons": "^1.13.1",
-    "dompurify": "^3.4.15",
     "markdown-it": "^14.3.3",
+    "nuxt": "4.7.1",
+    "sanitize-html": "2.19.0",
     "vue": "^3.5.25",
     "vue-router": "^4.0.12"
-  },
-  "devDependencies": {
-    "@vitejs/plugin-vue": "^6.0.2",
-    "vite": "^7.2.4"
   },
   "overrides": {
     "postcss": "^8.5.23",
     "source-map-js": "^1.2.2"
-  }
+  },
+  "type": "module"
 }

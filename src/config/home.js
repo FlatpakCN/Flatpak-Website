@@ -1,6 +1,4 @@
-// 首页与构建期静态 HTML 共用同一份内容。
-export const homeHeading = ['用 Flatpak 安装', 'Linux 应用']
-export const homeIntro = '选择你的 Linux 发行版，按指南配置 Flatpak 和 Flathub，然后到应用商店安装软件。'
+export const homeIntro = 'Flatpak 让应用跨 Linux 发行版运行。为你的系统完成配置，就可以从应用商店搜索并安装应用。'
 
 export const homeQuestions = [
   {

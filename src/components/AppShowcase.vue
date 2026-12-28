@@ -1,10 +1,6 @@
 <template>
   <div class="app-showcase">
-    <div v-if="loading" class="d-flex flex-wrap gap-5">
-      <div v-for="n in 7" :key="n" class="app-icon-placeholder"></div>
-    </div>
-
-    <div v-else class="d-flex flex-wrap gap-5">
+    <div class="d-flex flex-wrap gap-5">
       <a
         v-for="app in processedApps"
         :key="app.id"
@@ -31,7 +27,7 @@ const API_URL = 'https://api.flatpak.cn/api/v2/app-picks/app-of-the-week/'
 const CDN_BASE_URL = 'https://cdn.assets.jumbotron.cn/flathub/app_assets'
 
 const apiApps = ref(null)
-const loading = ref(true)
+
 
 const processedApps = computed(() => {
   if (apiApps.value) {
@@ -62,8 +58,7 @@ onMounted(async () => {
     }
   } catch (err) {
     console.warn('获取应用推荐失败，使用静态数据:', err.message)
-  } finally {
-    loading.value = false
+
   }
 })
 </script>

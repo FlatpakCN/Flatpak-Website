@@ -5,9 +5,9 @@
         <h2 id="quick-start-title">开始使用 Flatpak</h2>
         <p>选择发行版，将命令复制到终端执行。</p>
       </div>
-      <RouterLink to="/distro" class="fp-section-link fp-focus">
+      <NuxtLink to="/distro" class="fp-section-link fp-focus">
         查看全部发行版 <i class="bi bi-arrow-right" aria-hidden="true"></i>
-      </RouterLink>
+      </NuxtLink>
     </div>
 
     <div class="quickstart-panel fp-lattice">

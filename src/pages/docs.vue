@@ -3,7 +3,7 @@
     <div class="fp-shell site-stack">
       <header class="fp-page-head">
         <div>
-          <h1>Flatpak 中文文档</h1>
+          <div class="docs-title">Flatpak 中文文档</div>
         </div>
         <a class="docs-original fp-section-link fp-focus" href="https://docs.flatpak.org/en/latest/" target="_blank" rel="noopener">
           查看英文原文 <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
@@ -41,17 +41,17 @@
               <p v-if="!searchIndexReady" class="docs-state small mb-0" role="status">正在建立搜索索引…</p>
               <template v-else-if="searchResults.length">
                 <p class="docs-state small mb-1" aria-live="polite">找到 {{ searchResults.length }} 篇文档</p>
-                <RouterLink
+                <NuxtLink
                   v-for="result in searchResults"
                   :key="result.id"
-                  :to="{ name: 'Docs', params: { docId: result.id } }"
+                  :to="docPath(result.id)"
                   class="sidebar-link search-hit fp-focus"
                   :class="{ active: selectedId === result.id }"
                   @click="closeSidebar"
                 >
                   <span><span class="sidebar-num">{{ result.num }}</span> {{ result.title }}</span>
                   <span class="search-hit-snippet" v-html="highlightSnippet(result.snippet)"></span>
-                </RouterLink>
+                </NuxtLink>
               </template>
               <p v-else class="docs-state small mb-0" role="status">没有匹配的文档</p>
             </div>
@@ -59,34 +59,34 @@
             <div v-show="!searchQuery.trim()" id="docs-directory">
               <div class="docs-sidebar lg:d-block" :class="{ 'd-none': !sidebarOpen }">
                 <div v-for="item in navTree" :key="item.id" class="sidebar-section">
-                  <RouterLink
-                    :to="{ name: 'Docs', params: { docId: item.id } }"
+                  <NuxtLink
+                    :to="docPath(item.id)"
                     class="sidebar-link fp-focus"
                     :class="{ active: selectedId === item.id }"
                     @click="closeSidebar"
                   >
                     <span class="sidebar-num">{{ item.num }}</span> {{ item.title }}
-                  </RouterLink>
-                  <RouterLink
+                  </NuxtLink>
+                  <NuxtLink
                     v-for="child in item.children"
                     :key="child.id"
-                    :to="{ name: 'Docs', params: { docId: child.id } }"
+                    :to="docPath(child.id)"
                     class="sidebar-link child fp-focus"
                     :class="{ active: selectedId === child.id }"
                     @click="closeSidebar"
                   >
                     <span class="sidebar-num">{{ child.num }}</span> {{ child.title }}
-                  </RouterLink>
-                  <RouterLink
+                  </NuxtLink>
+                  <NuxtLink
                     v-for="sub in item.grandchildren"
                     :key="sub.id"
-                    :to="{ name: 'Docs', params: { docId: sub.id } }"
+                    :to="docPath(sub.id)"
                     class="sidebar-link grandchild fp-focus"
                     :class="{ active: selectedId === sub.id }"
                     @click="closeSidebar"
                   >
                     <span class="sidebar-num">{{ sub.num }}</span> {{ sub.title }}
-                  </RouterLink>
+                  </NuxtLink>
                 </div>
               </div>
             </div>
@@ -99,9 +99,9 @@
               <span class="spinner-border spinner-sm me-3" aria-hidden="true"></span>加载文档中…
             </div>
             <div
-              v-else-if="renderedContent"
+              v-else-if="article?.html"
               class="markdown-body"
-              v-html="renderedContent"
+              v-html="article?.html"
               @click="handleContentClick"
             ></div>
             <p v-else class="docs-state mb-0" role="status">暂时无法加载此文档，请刷新页面重试。</p>
@@ -113,57 +113,15 @@
 </template>
 
 <script setup>
-import { ref, watch, nextTick, onMounted } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import MarkdownIt from 'markdown-it'
-import DOMPurify from 'dompurify'
+definePageMeta({ name: 'Docs', path: '/docs/:docId?' })
+
+import { computed, ref, watch, nextTick, onMounted } from 'vue'
 import {
   allDocs,
-  loadDocContent,
   ensureSearchIndex,
   searchIndexReady,
   searchDocs
 } from '../services/docsIndex.js'
-import { updatePageMeta, pageMeta } from '../config/meta.js'
-
-const md = new MarkdownIt({ html: true, linkify: true, typographer: true })
-
-function sanitize(html) {
-  return DOMPurify.sanitize(html, {
-    ADD_ATTR: ['target'],
-    FORBID_TAGS: ['style', 'iframe', 'form'],
-    FORBID_ATTR: ['style']
-  })
-}
-
-const defaultImageRender = md.renderer.rules.image || ((tokens, idx, options, env, self) => self.renderToken(tokens, idx, options))
-md.renderer.rules.image = (tokens, idx, options, env, self) => {
-  const token = tokens[idx]
-  const srcIndex = token.attrIndex('src')
-  if (srcIndex >= 0) {
-    const src = token.attrs[srcIndex][1]
-    if (src.startsWith('images/')) token.attrs[srcIndex][1] = '/docs/' + src
-  }
-  return defaultImageRender(tokens, idx, options, env, self)
-}
-
-md.renderer.rules.table_open = () => '<div class="table-responsive"><table>'
-md.renderer.rules.table_close = () => '</table></div>'
-
-const defaultLinkRender = md.renderer.rules.link_open || ((tokens, idx, options, env, self) => self.renderToken(tokens, idx, options))
-md.renderer.rules.link_open = (tokens, idx, options, env, self) => {
-  const token = tokens[idx]
-  const hrefIndex = token.attrIndex('href')
-  if (hrefIndex >= 0) {
-    const href = token.attrs[hrefIndex][1]
-    if (/^https?:\/\//i.test(href) && !/\.md$/i.test(href)) {
-      token.attrPush(['target', '_blank'])
-      token.attrPush(['rel', 'noopener noreferrer'])
-    }
-  }
-  return defaultLinkRender(tokens, idx, options, env, self)
-}
-
 function buildNavTree(docs) {
   const indexDoc = docs.find((d) => d.id === '00-index')
   const roots = docs.filter((d) => d.depth === 1 && d.id !== '00-index')
@@ -190,9 +148,19 @@ function escapeRegExp(value) {
 const route = useRoute()
 const router = useRouter()
 
-const selectedId = ref('')
-const loading = ref(false)
-const renderedContent = ref('')
+const selectedId = computed(() => route.params.docId || '00-index')
+const currentDoc = computed(() => allDocs.find(d => d.id === selectedId.value))
+if (!currentDoc.value) throw createError({ statusCode: 404, fatal: true })
+
+const { data: article, pending: loading, error } = await useFetch(() => '/api/docs/' + encodeURIComponent(selectedId.value))
+if (error.value) throw createError({ statusCode: error.value.statusCode, fatal: true })
+useSiteMeta('docs', () => ({
+  title: selectedId.value === '00-index' ? 'Flatpak 中文文档 - FlatpakCN' : currentDoc.value?.title + ' - Flatpak 文档 - FlatpakCN',
+  description: article.value?.description,
+  ogUrl: 'https://flatpak.cn' + docPath(selectedId.value),
+  headline: currentDoc.value?.title
+}))
+
 const sidebarOpen = ref(false)
 const articleRef = ref(null)
 const searchQuery = ref('')
@@ -223,8 +191,12 @@ function closeSidebar() {
   searchQuery.value = ''
 }
 
+function docPath(id) {
+  return id === '00-index' ? '/docs' : '/docs/' + id
+}
+
 function selectDoc(id) {
-  if (route.params.docId !== id) router.push({ name: 'Docs', params: { docId: id } })
+  if (route.params.docId !== id) router.push(docPath(id))
 }
 
 function openSearchResult(id) {
@@ -236,94 +208,22 @@ function goToFirstResult() {
   if (searchResults.value.length) openSearchResult(searchResults.value[0].id)
 }
 
-function resolveDocId() {
-  const docId = route.params.docId
-  if (docId) {
-    if (allDocs.some((d) => d.id === docId)) return docId
-    router.replace({ name: 'NotFound' })
-    return ''
-  }
-  return allDocs.length > 0 ? allDocs[0].id : ''
-}
-
-let renderSeq = 0
-
-function docDescription(content) {
-  const plain = String(content || '')
-    .replace(/```[\s\S]*?(```|$)/g, ' ')
-    .split('\n')
-    .filter((line) => {
-      const t = line.trim()
-      return t && !/^#{1,6}\s/.test(t) && !/^\|/.test(t) && !/^([-*+]|\d+\.)\s/.test(t) && !/^>/.test(t)
-    })
-    .join(' ')
-    .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
-    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/[`*_~>#|]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
-  return plain.slice(0, 150)
-}
-
-function updateDocMeta(doc, content) {
-  const title = `${doc.title} - Flatpak 文档 - FlatpakCN`
-  const description = docDescription(content) || pageMeta.docs.description
-  const ogUrl = route.params.docId ? `https://flatpak.cn/docs/${doc.id}` : 'https://flatpak.cn/docs'
-  updatePageMeta('docs', { title, ogTitle: title, description, ogDescription: description, ogUrl, ogType: 'article' })
-}
-
-async function renderDoc(id, focusContent = false) {
-  const doc = allDocs.find((d) => d.id === id)
-  if (!doc) return
-  const seq = ++renderSeq
-  loading.value = true
-  try {
-    const content = await loadDocContent(id)
-    if (seq !== renderSeq) return
-    renderedContent.value = content ? sanitize(md.render(content)) : ''
-    updateDocMeta(doc, content)
-  } catch (err) {
-    console.error('渲染文档失败:', err)
-    if (seq === renderSeq) renderedContent.value = ''
-  } finally {
-    if (seq === renderSeq) loading.value = false
-    if (focusContent && seq === renderSeq) {
-      await nextTick()
-      if (seq === renderSeq) {
-        articleRef.value?.scrollIntoView({ block: 'start' })
-        articleRef.value?.focus({ preventScroll: true })
-      }
-    }
-  }
-}
-
-watch(() => route.params.docId, () => {
-  if (route.name !== 'Docs') return
-  const id = resolveDocId()
-  if (id && id !== selectedId.value) {
-    selectedId.value = id
-    renderDoc(id, true)
-  }
+watch(article, async () => {
+  await nextTick()
+  articleRef.value?.scrollIntoView({ block: 'start' })
+  articleRef.value?.focus({ preventScroll: true })
 })
-
-onMounted(() => {
-  const id = resolveDocId()
-  selectedId.value = id
-  renderDoc(id)
-  ensureSearchIndex()
-})
+onMounted(ensureSearchIndex)
 
 function handleContentClick(e) {
   const anchor = e.target.closest('a')
   if (!anchor) return
   const href = anchor.getAttribute('href')
   if (!href) return
-  const mdMatch = href.match(/^\.?\/*([\w.-]+)\.md$/)
-  if (!mdMatch) return
-  e.preventDefault()
-  const targetId = mdMatch[1]
-  if (allDocs.some((d) => d.id === targetId)) selectDoc(targetId)
+  if (href.startsWith('/docs/') && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+    e.preventDefault()
+    router.push(href)
+  }
 }
 </script>
 

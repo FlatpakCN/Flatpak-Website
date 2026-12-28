@@ -1,10 +1,10 @@
 <template>
   <nav class="navbar fp-navbar site-header" aria-label="网站导航">
     <div class="fp-shell site-header__inner">
-      <RouterLink class="navbar-brand site-header__brand fp-focus" to="/" aria-label="FlatpakCN 首页">
+      <NuxtLink class="navbar-brand site-header__brand fp-focus" to="/" aria-label="FlatpakCN 首页">
         <span class="site-header__brand-box" aria-hidden="true"><span class="fp-brand-mark"></span></span>
         <span>FlatpakCN</span>
-      </RouterLink>
+      </NuxtLink>
 
       <button type="button" class="fp-icon-control site-header__mobile fp-focus ms-auto" aria-label="搜索应用与文档" aria-haspopup="dialog" @click="openSearch">
         <i class="bi bi-search" aria-hidden="true"></i>
@@ -23,12 +23,12 @@
 
       <ul class="site-header__nav d-none lg:d-flex list-unstyled mb-0">
         <li v-for="item in navItems" :key="item.to">
-          <RouterLink
+          <NuxtLink
             :to="item.to"
             class="site-header__link fp-focus"
             :class="{ 'is-active': isActive(item.to) }"
             :aria-current="isActive(item.to) ? 'page' : undefined"
-          >{{ item.label }}</RouterLink>
+          >{{ item.label }}</NuxtLink>
         </li>
       </ul>
 
@@ -61,7 +61,7 @@
           <button type="button" class="sidebar-link fp-focus" aria-haspopup="dialog" @click="openSearch">
             <i class="bi bi-search" aria-hidden="true"></i>搜索应用与文档
           </button>
-          <RouterLink
+          <NuxtLink
             v-for="item in navItems"
             :key="item.to"
             :to="item.to"
@@ -71,7 +71,7 @@
             @click="closeMenu"
           >
             <i :class="['bi', item.icon]" aria-hidden="true"></i>{{ item.label }}
-          </RouterLink>
+          </NuxtLink>
           <a href="https://apps.flatpak.cn" target="_blank" rel="noopener" class="sidebar-link fp-focus" @click="closeMenu">
             <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>应用商店
           </a>
@@ -83,7 +83,6 @@
 
 <script setup>
 import { ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
 import GlobalSearch from './GlobalSearch.vue'
 
 const route = useRoute()
@@ -91,8 +90,10 @@ const menuOpen = ref(false)
 const menuButton = ref(null)
 const searchRef = ref(null)
 
-const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || '')
-const searchShortcut = isMac ? '⌘ K' : 'Ctrl K'
+const searchShortcut = ref('Ctrl K')
+onMounted(() => {
+  if (/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) searchShortcut.value = '⌘ K'
+})
 
 const navItems = [
   { to: '/', label: '首页', icon: 'bi-house' },
