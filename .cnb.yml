@@ -1,5 +1,18 @@
 main:
   push:
+    github_sync:
+      imports:
+        - https://cnb.cool/FlatpakCN/config-vault/-/blob/main/github.yml
+      stages:
+        - name: 同步到 GitHub
+          image: tencentcom/git-sync
+          settings:
+            target_url: https://github.com/FlatpakCN/Flatpak-Website.git
+            auth_type: https
+            username: ${GITHUB_USERNAME}
+            password: ${GITHUB_TOKEN}
+            force: true
+            push_tags: true
     eo_deploy:
       name: FlatpakCN-Website
       runner:
@@ -40,3 +53,18 @@ main:
             - rm -rf ./node_modules/.vite/*.tsbuildinfo
 
       retry: 1
+
+  tag_push:
+    github_sync:
+      imports:
+        - https://cnb.cool/FlatpakCN/config-vault/-/blob/main/github.yml
+      stages:
+        - name: 同步标签到 GitHub
+          image: tencentcom/git-sync
+          settings:
+            target_url: https://github.com/FlatpakCN/Flatpak-Website.git
+            auth_type: https
+            username: ${GITHUB_USERNAME}
+            password: ${GITHUB_TOKEN}
+            force: true
+            push_tags: true
