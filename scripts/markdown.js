@@ -14,7 +14,7 @@ md.renderer.rules.image = (tokens, idx, options, env, self) => {
   return defaultImageRender(tokens, idx, options, env, self)
 }
 
-md.renderer.rules.table_open = () => '<div class="table-responsive"><table>'
+md.renderer.rules.table_open = () => '<div class="table-responsive"><table class="table mb-0">'
 md.renderer.rules.table_close = () => '</table></div>'
 
 const defaultLinkRender = md.renderer.rules.link_open || ((tokens, idx, options, env, self) => self.renderToken(tokens, idx, options))
@@ -57,7 +57,7 @@ export function renderArticle(content) {
     allowedAttributes: {
       ...sanitizeHtml.defaults.allowedAttributes,
       a: ['href', 'target', 'rel', 'title'],
-      div: ['class'], code: ['class'], ol: ['start'], th: ['align'], td: ['align']
+      div: ['class'], table: ['class'], code: ['class'], ol: ['start'], th: ['align'], td: ['align']
     }
   })
   return { html, description: docDescription(content) }

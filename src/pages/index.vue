@@ -1,22 +1,22 @@
 <template>
   <main class="site-home">
     <div class="fp-shell home-layout">
-      <section class="home-hero fp-lattice" aria-labelledby="home-title">
+      <section class="card home-hero fp-lattice" aria-labelledby="home-title">
         <div class="row g-7 align-items-center">
           <div class="lg:col-7">
             <h1 id="home-title">在 Linux 上安装<br>你需要的应用</h1>
             <p class="home-lead">{{ homeIntro }}</p>
             <div class="d-flex flex-wrap gap-3">
-              <NuxtLink :to="{ name: 'Home', hash: '#quick-start' }" class="btn btn-solid theme-primary fp-focus">
+              <a href="#quick-start" class="btn btn-solid theme-primary fp-focus">
                 开始配置 <i class="bi bi-arrow-down ms-1" aria-hidden="true"></i>
-              </NuxtLink>
+              </a>
               <a href="https://apps.flatpak.cn" target="_blank" rel="noopener" class="btn btn-outline theme-primary fp-focus">
                 浏览应用 <i class="bi bi-box-arrow-up-right ms-1" aria-hidden="true"></i>
               </a>
             </div>
           </div>
           <div class="lg:col-5 d-none lg:d-block">
-            <div class="home-distros fp-lattice">
+            <div class="card home-distros fp-lattice">
               <span class="fp-brand-mark home-distros__mark" aria-hidden="true"></span>
               <div class="home-distros__links">
                 <NuxtLink
@@ -36,9 +36,9 @@
         </div>
       </section>
 
-      <aside class="home-guide" aria-label="新用户引导">
+      <aside class="alert theme-secondary mb-0 home-guide" aria-label="新用户引导">
         <i class="bi bi-compass home-guide__icon" aria-hidden="true"></i>
-        <span><strong>还没安装 Linux？</strong>访问 <a href="https://getdesk.top" target="_blank" rel="noopener">getdesk.top</a> 挑选一款心仪的发行版。</span>
+        <span><strong>还没安装 Linux？</strong>访问 <a class="alert-link" href="https://getdesk.top" target="_blank" rel="noopener">getdesk.top</a> 挑选一款心仪的发行版。</span>
       </aside>
 
       <QuickStart />
@@ -50,7 +50,7 @@
             前往应用商店 <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
           </a>
         </div>
-        <div class="home-showcase fp-lattice">
+        <div class="card home-showcase fp-lattice">
           <AppShowcase />
         </div>
       </section>
@@ -62,7 +62,7 @@
             开发者指南 <i class="bi bi-arrow-right" aria-hidden="true"></i>
           </NuxtLink>
         </div>
-        <div class="feature-grid fp-lattice fp-lattice--cells">
+        <div class="card feature-grid fp-lattice fp-lattice--cells">
           <div v-for="feature in features" :key="feature.title" class="feature-cell fp-cell">
             <span class="feature-icon"><i :class="['bi', feature.icon]" aria-hidden="true"></i></span>
             <h3>{{ feature.title }}</h3>
@@ -75,11 +75,18 @@
           <h2 id="questions-title">Flatpak 常见问题</h2>
           <NuxtLink to="/docs" class="fp-section-link fp-focus">中文文档 <i class="bi bi-arrow-right" aria-hidden="true"></i></NuxtLink>
         </div>
-        <details v-for="item in homeQuestions" :key="item.path" class="home-question">
-          <summary class="fp-focus">{{ item.question }}</summary>
-          <p>{{ item.answer }}</p>
-          <NuxtLink :to="item.path" class="fp-section-link fp-focus">{{ item.label }}</NuxtLink>
-        </details>
+        <div class="accordion accordion-flush home-questions">
+          <details v-for="item in homeQuestions" :key="item.path" class="accordion-item">
+            <summary class="accordion-header fw-semibold">
+              {{ item.question }}
+              <i class="accordion-icon bi bi-chevron-down" aria-hidden="true"></i>
+            </summary>
+            <div class="accordion-body">
+              <p>{{ item.answer }}</p>
+              <NuxtLink :to="item.path" class="fp-section-link fp-focus">{{ item.label }}</NuxtLink>
+            </div>
+          </details>
+        </div>
       </section>
     </div>
   </main>
@@ -117,21 +124,18 @@ const features = [
 </script>
 
 <style scoped>
-.home-question {
+.home-questions {
+  --bs-accordion-padding-x: 0;
+  --bs-accordion-bg: transparent;
+  --bs-accordion-btn-bg: transparent;
+  --bs-accordion-active-bg: transparent;
+  --bs-accordion-border-color: var(--fp-border);
+  --bs-accordion-btn-color: var(--fp-ink);
+  --bs-accordion-active-color: var(--fp-accent);
   border-top: 1px solid var(--fp-border);
 }
 
-.home-question summary {
-  padding-block: 1rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.home-question[open] {
-  padding-bottom: 1.25rem;
-}
-
-.home-question p {
+.home-questions p {
   max-width: 48rem;
   color: var(--fp-muted);
   line-height: 1.75;

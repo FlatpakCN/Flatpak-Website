@@ -1,7 +1,7 @@
 <template>
   <main class="not-found">
     <div class="fp-shell">
-      <section class="fp-lattice fp-error-panel text-center mx-auto" aria-labelledby="not-found-title">
+      <section class="card fp-lattice fp-error-panel text-center mx-auto" aria-labelledby="not-found-title">
         <p class="fp-error-code mb-3" aria-hidden="true">{{ error.statusCode }}</p>
         <h1 id="not-found-title" class="fs-xl mb-3">{{ title }}</h1>
         <p class="fg-3 mb-5">{{ error.statusCode === 404 ? '您访问的页面不存在或已被移除，请检查链接是否正确。' : '请稍后重试。' }}</p>

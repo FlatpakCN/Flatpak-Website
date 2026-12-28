@@ -11,7 +11,7 @@
         :title="app.name"
         :aria-label="app.name"
       >
-        <span class="app-icon-tile">
+        <span class="avatar app-icon-tile">
           <img :src="app.icon" alt="" loading="lazy" class="app-icon">
         </span>
       </a>
@@ -58,7 +58,6 @@ onMounted(async () => {
     }
   } catch (err) {
     console.warn('获取应用推荐失败，使用静态数据:', err.message)
-
   }
 })
 </script>
@@ -70,19 +69,11 @@ onMounted(async () => {
   text-decoration: none;
 }
 
-.app-icon-tile,
-.app-icon-placeholder {
-  width: clamp(3rem, 8vw, 4rem);
-  height: clamp(3rem, 8vw, 4rem);
-  border-radius: var(--fp-panel-radius);
-  background: var(--fp-canvas);
-  border: 1px solid var(--fp-border);
-}
-
 .app-icon-tile {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  --bs-avatar-size: clamp(3rem, 8vw, 4rem);
+  --bs-avatar-border-radius: var(--fp-panel-radius);
+  --bs-avatar-bg: var(--fp-canvas);
+  border: 1px solid var(--fp-border);
   transition: background-color 0.15s ease;
 }
 
@@ -96,17 +87,4 @@ onMounted(async () => {
   object-fit: contain;
 }
 
-.app-icon-placeholder {
-  animation: shimmer 1.5s ease-in-out infinite alternate;
-}
-
-@keyframes shimmer {
-  to { background-color: var(--fp-tint); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .app-icon-placeholder {
-    animation: none;
-  }
-}
 </style>

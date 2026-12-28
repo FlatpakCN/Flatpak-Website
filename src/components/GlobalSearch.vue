@@ -1,62 +1,59 @@
 <template>
-  <Teleport to="#teleports">
-    <Transition name="gs">
-      <div v-if="open" class="gs-overlay" @click.self="close">
-        <div class="gs-panel" role="dialog" aria-modal="true" aria-label="全局搜索">
-          <div class="gs-input-row">
-            <i class="bi bi-search gs-input-icon" aria-hidden="true"></i>
-            <input
-              ref="inputRef"
-              v-model="query"
-              type="text"
-              class="gs-input"
-              placeholder="搜索应用与文档…"
-              autocomplete="off"
-              spellcheck="false"
-            >
-            <button type="button" class="gs-esc" aria-label="关闭" @click="close">Esc</button>
-          </div>
+  <dialog ref="panel" class="dialog gs-panel" aria-label="全局搜索" @close="open = false">
+    <div class="dialog-header gs-input-row">
+      <i class="bi bi-search gs-input-icon" aria-hidden="true"></i>
+      <input
+        ref="inputRef"
+        v-model="query"
+        type="text"
+        class="form-ghost gs-input"
+        aria-label="搜索应用与文档"
+        autofocus
+        placeholder="搜索应用与文档…"
+        autocomplete="off"
+        spellcheck="false"
+      >
+      <button type="button" class="btn btn-sm btn-outline theme-secondary gs-esc" aria-label="关闭" @click="close">Esc</button>
+    </div>
 
-          <div ref="listRef" class="gs-list">
-            <div v-if="showAppSearchNotice" class="gs-notice">
-              <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>{{ siteNotice.searchText }}
-            </div>
-
-            <template v-for="(row, i) in rows" :key="rowKey(row)">
-              <div v-if="row.header" class="gs-header">{{ row.header }}</div>
-              <div
-                class="gs-row"
-                :class="{ 'is-highlight': highlightIndex === i }"
-                @mousemove="highlightIndex = i"
-                @click="executeRow(row)"
-              >
-                <span class="gs-row__icon">
-                  <img v-if="rowIconUrl(row)" :src="rowIconUrl(row)" alt="">
-                  <i v-else :class="['bi', rowIcon(row)]" aria-hidden="true"></i>
-                </span>
-                <span class="gs-row__text">
-                  <span class="gs-row__name">{{ rowLabel(row) }}</span>
-                  <span v-if="rowSub(row)" class="gs-row__sub">{{ rowSub(row) }}</span>
-                </span>
-                <i class="bi gs-row__go" :class="isExternalRow(row) ? 'bi-box-arrow-up-right' : 'bi-arrow-right-short'" aria-hidden="true"></i>
-              </div>
-            </template>
-
-            <div v-if="rows.length === 0" class="gs-empty">
-              <i class="bi bi-inboxes" aria-hidden="true"></i>
-              <p class="mb-0">{{ searching ? '搜索中…' : '没有匹配的结果' }}</p>
-            </div>
-          </div>
-
-          <div class="gs-footer">
-            <span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
-            <span><kbd>Enter</kbd> 打开</span>
-            <span><kbd>Esc</kbd> 关闭</span>
-          </div>
-        </div>
+    <div ref="listRef" class="dialog-body list-group list-group-flush gs-list">
+      <div v-if="showAppSearchNotice" class="alert theme-warning gs-notice">
+        <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>{{ siteNotice.searchText }}
       </div>
-    </Transition>
-  </Teleport>
+
+      <template v-for="(row, i) in rows" :key="rowKey(row)">
+        <div v-if="row.header" class="gs-header">{{ row.header }}</div>
+        <button
+          type="button"
+          class="list-group-item list-group-item-action gs-row"
+          :class="{ 'is-highlight': highlightIndex === i }"
+          @mousemove="highlightIndex = i"
+          @click="executeRow(row)"
+        >
+          <span class="gs-row__icon">
+            <img v-if="rowIconUrl(row)" :src="rowIconUrl(row)" alt="">
+            <i v-else :class="['bi', rowIcon(row)]" aria-hidden="true"></i>
+          </span>
+          <span class="gs-row__text">
+            <span class="gs-row__name">{{ rowLabel(row) }}</span>
+            <span v-if="rowSub(row)" class="gs-row__sub">{{ rowSub(row) }}</span>
+          </span>
+          <i class="bi gs-row__go" :class="isExternalRow(row) ? 'bi-box-arrow-up-right' : 'bi-arrow-right-short'" aria-hidden="true"></i>
+        </button>
+      </template>
+
+      <div v-if="rows.length === 0" class="gs-empty">
+        <i class="bi bi-inboxes" aria-hidden="true"></i>
+        <p class="mb-0">{{ searching ? '搜索中…' : '没有匹配的结果' }}</p>
+      </div>
+    </div>
+
+    <div class="dialog-footer gs-footer">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
+      <span><kbd>Enter</kbd> 打开</span>
+      <span><kbd>Esc</kbd> 关闭</span>
+    </div>
+  </dialog>
 </template>
 
 <script setup>
@@ -68,6 +65,8 @@ const API_BASE = import.meta.env.VITE_API_BASE || 'https://api.flatpak.cn'
 const APPS_STORE = 'https://apps.flatpak.cn'
 
 const router = useRouter()
+const panel = ref(null)
+const dialog = useBootstrap('Dialog', panel)
 const open = ref(false)
 const query = ref('')
 const apps = ref([])
@@ -139,6 +138,7 @@ watch(searchIndexReady, (ready) => {
 })
 
 function show() {
+  dialog.value?.show()
   open.value = true
   query.value = ''
   apps.value = []
@@ -150,13 +150,8 @@ function show() {
 }
 
 function close() {
-  open.value = false
+  dialog.value?.hide()
 }
-
-watch(open, (v) => {
-  const el = document.querySelector('.site-content')
-  if (el) el.style.overflow = v ? 'hidden' : ''
-})
 
 function moveHighlight(delta) {
   const total = rows.value.length
@@ -199,11 +194,8 @@ function onGlobalKeydown(e) {
     show()
     return
   }
-  if (!open.value) return
-  if (e.key === 'Escape') {
-    e.preventDefault()
-    close()
-  } else if (e.key === 'ArrowDown') {
+  if (!open.value || e.target !== inputRef.value) return
+  if (e.key === 'ArrowDown') {
     e.preventDefault()
     moveHighlight(1)
   } else if (e.key === 'ArrowUp') {
@@ -220,8 +212,6 @@ onMounted(() => document.addEventListener('keydown', onGlobalKeydown))
 onBeforeUnmount(() => {
   document.removeEventListener('keydown', onGlobalKeydown)
   clearTimeout(searchTimer)
-  const el = document.querySelector('.site-content')
-  if (el) el.style.overflow = ''
 })
 
 function rowKey(row) {
@@ -263,26 +253,11 @@ defineExpose({ show, close })
 </script>
 
 <style scoped>
-.gs-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 1080;
-  background: rgba(30, 22, 16, 0.53);
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  padding: 10vh 1rem 1rem;
-}
-
 .gs-panel {
-  width: min(640px, 100%);
-  background: var(--fp-surface);
-  border: 1px solid var(--fp-rule);
-  border-radius: var(--fp-panel-radius);
-  box-shadow: var(--fp-sheet-shadow);
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
+  --bs-dialog-width: 40rem;
+  --bs-dialog-margin: 1rem;
+  margin-block-start: 10dvh;
+  max-height: 85dvh;
 }
 
 .gs-input-row {
@@ -345,6 +320,10 @@ defineExpose({ show, close })
 }
 
 .gs-row {
+  flex: none;
+  text-align: start;
+  background: transparent;
+  color: var(--fp-ink);
   display: flex;
   align-items: center;
   gap: 0.625rem;
@@ -423,6 +402,7 @@ defineExpose({ show, close })
 }
 
 .gs-footer {
+  justify-content: flex-start;
   display: flex;
   gap: 1rem;
   padding: 0.5rem 1rem;
@@ -436,23 +416,4 @@ defineExpose({ show, close })
   padding: 0.1rem 0.3rem;
 }
 
-.gs-enter-active,
-.gs-leave-active {
-  transition: opacity var(--fp-motion);
-}
-
-.gs-enter-active .gs-panel,
-.gs-leave-active .gs-panel {
-  transition: transform var(--fp-motion);
-}
-
-.gs-enter-from,
-.gs-leave-to {
-  opacity: 0;
-}
-
-.gs-enter-from .gs-panel,
-.gs-leave-to .gs-panel {
-  transform: translateY(-4px);
-}
 </style>

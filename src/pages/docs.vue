@@ -12,14 +12,14 @@
 
       <div class="row g-5 lg:g-7 align-items-start">
         <div class="lg:col-3 site-sticky-sidebar">
-          <nav class="fp-lattice" aria-label="文档导航">
+          <nav class="card fp-lattice" aria-label="文档导航">
             <div class="docs-tools">
-              <label class="docs-search">
-                <i class="bi bi-search" aria-hidden="true"></i>
+              <label class="form-control form-adorn d-flex docs-search">
+                <i class="form-adorn-icon bi bi-search" aria-hidden="true"></i>
                 <input
                   v-model="searchQuery"
                   type="search"
-                  class="form-control fp-focus"
+                  class="form-ghost"
                   placeholder="搜索文档"
                   aria-label="搜索文档"
                   @keydown.enter.prevent="goToFirstResult"
@@ -30,10 +30,12 @@
                 class="btn btn-outline theme-secondary fp-focus lg:d-none"
                 type="button"
                 aria-controls="docs-directory"
-                :aria-expanded="sidebarOpen && !searchQuery.trim()"
-                @click="toggleSidebar"
+                aria-expanded="false"
+                data-bs-toggle="collapse"
+                data-bs-target="#docs-directory"
+                @click="searchQuery = ''"
               >
-                目录 <i :class="sidebarOpen ? 'bi bi-chevron-up' : 'bi bi-chevron-down'" aria-hidden="true"></i>
+                目录 <i class="bi bi-chevron-down" aria-hidden="true"></i>
               </button>
             </div>
 
@@ -45,7 +47,7 @@
                   v-for="result in searchResults"
                   :key="result.id"
                   :to="docPath(result.id)"
-                  class="sidebar-link search-hit fp-focus"
+                  class="nav-link sidebar-link search-hit fp-focus"
                   :class="{ active: selectedId === result.id }"
                   @click="closeSidebar"
                 >
@@ -56,12 +58,12 @@
               <p v-else class="docs-state small mb-0" role="status">没有匹配的文档</p>
             </div>
 
-            <div v-show="!searchQuery.trim()" id="docs-directory">
-              <div class="docs-sidebar lg:d-block" :class="{ 'd-none': !sidebarOpen }">
-                <div v-for="item in navTree" :key="item.id" class="sidebar-section">
+            <div v-show="!searchQuery.trim()" id="docs-directory" ref="directory" class="collapse">
+              <div class="docs-sidebar">
+                <div v-for="item in navTree" :key="item.id" class="nav flex-column sidebar-section">
                   <NuxtLink
                     :to="docPath(item.id)"
-                    class="sidebar-link fp-focus"
+                    class="nav-link sidebar-link fp-focus"
                     :class="{ active: selectedId === item.id }"
                     @click="closeSidebar"
                   >
@@ -71,7 +73,7 @@
                     v-for="child in item.children"
                     :key="child.id"
                     :to="docPath(child.id)"
-                    class="sidebar-link child fp-focus"
+                    class="nav-link sidebar-link child fp-focus"
                     :class="{ active: selectedId === child.id }"
                     @click="closeSidebar"
                   >
@@ -81,7 +83,7 @@
                     v-for="sub in item.grandchildren"
                     :key="sub.id"
                     :to="docPath(sub.id)"
-                    class="sidebar-link grandchild fp-focus"
+                    class="nav-link sidebar-link grandchild fp-focus"
                     :class="{ active: selectedId === sub.id }"
                     @click="closeSidebar"
                   >
@@ -94,7 +96,7 @@
         </div>
 
         <div class="lg:col-9 docs-article-col">
-          <article ref="articleRef" class="fp-lattice docs-article fp-focus" tabindex="-1" :aria-busy="loading">
+          <article ref="articleRef" class="card fp-lattice docs-article fp-focus" tabindex="-1" :aria-busy="loading">
             <div v-if="loading" class="docs-state py-12 text-center" role="status">
               <span class="spinner-border spinner-sm me-3" aria-hidden="true"></span>加载文档中…
             </div>
@@ -161,9 +163,13 @@ useSiteMeta('docs', () => ({
   headline: currentDoc.value?.title
 }))
 
-const sidebarOpen = ref(false)
-const articleRef = ref(null)
 const searchQuery = ref('')
+const directory = ref(null)
+const collapse = useBootstrap('Collapse', directory)
+watch(searchQuery, value => {
+  if (value.trim()) collapse.value?.hide()
+})
+const articleRef = ref(null)
 const searchResults = ref([])
 
 function doSearch() {
@@ -181,13 +187,8 @@ function highlightSnippet(text) {
   return html.replace(new RegExp(`(${pattern})`, 'gi'), '<mark>$1</mark>')
 }
 
-function toggleSidebar() {
-  sidebarOpen.value = Boolean(searchQuery.value.trim()) || !sidebarOpen.value
-  searchQuery.value = ''
-}
-
 function closeSidebar() {
-  sidebarOpen.value = false
+  collapse.value?.hide()
   searchQuery.value = ''
 }
 
@@ -239,22 +240,24 @@ function handleContentClick(e) {
 }
 
 .docs-search {
-  position: relative;
   flex: 1;
   min-width: 0;
-}
-
-.docs-search .bi {
-  position: absolute;
-  top: 50%;
-  left: 0.75rem;
-  transform: translateY(-50%);
-  color: var(--fp-muted);
-}
-
-.docs-search input {
   min-height: 2.5rem;
-  padding-inline-start: 2.15rem;
+}
+
+.docs-tools [aria-expanded="true"] .bi-chevron-down {
+  transform: rotate(180deg);
+}
+
+@media (min-width: 1024px) {
+  #docs-directory.collapse {
+    display: block;
+    block-size: auto;
+  }
+}
+
+.sidebar-section {
+  --bs-nav-gap: 0;
 }
 
 .docs-sidebar {

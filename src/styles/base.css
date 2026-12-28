@@ -205,6 +205,14 @@
 }
 
 /* 可延伸格线（lattice） */
+.card.fp-lattice {
+  --bs-card-border-width: 0;
+  --bs-card-cap-bg: var(--fp-surface);
+  --bs-card-bg: var(--fp-surface);
+  --bs-card-border-radius: 0;
+  border-radius: 0;
+}
+
 .fp-lattice {
   --fp-cell-line: var(--fp-border);
   --fp-cell-overhang: var(--fp-overhang);

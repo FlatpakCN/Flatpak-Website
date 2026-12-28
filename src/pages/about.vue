@@ -2,7 +2,7 @@
   <div class="about">
     <PageHeader title="关于我们" />
 
-    <section class="fp-lattice site-reading-panel">
+    <section class="card fp-lattice site-reading-panel">
       <div>
         <div class="mb-12">
           <h2>FlatpakCN 中文网</h2>

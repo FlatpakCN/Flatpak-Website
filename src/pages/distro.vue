@@ -10,7 +10,7 @@
 
       <div class="row g-5 lg:g-7 align-items-start">
         <div class="lg:col-4 site-sticky-sidebar">
-          <section class="distro-panel fp-lattice" aria-labelledby="distro-picker-title">
+          <section class="card distro-panel fp-lattice" aria-labelledby="distro-picker-title">
             <div class="fp-section-head">
               <h2 id="distro-picker-title">选择发行版</h2>
             </div>
@@ -27,35 +27,24 @@
               </NuxtLink>
             </div>
 
-            <div class="distro-select" @keydown.esc.stop="dismissDropdown">
+            <div class="distro-select">
               <button
                 ref="dropdownToggle"
                 type="button"
                 class="btn btn-outline theme-secondary w-100 d-flex align-items-center justify-content-between gap-3 text-start fp-focus"
                 :aria-label="selectedDistro ? `切换发行版，当前为 ${selectedDistro.name}` : '查看所有发行版'"
-                :aria-controls="dropdownOpen ? 'distro-options' : undefined"
-                :aria-expanded="dropdownOpen"
-                @click="toggleDropdown"
+                aria-controls="distro-options"
+                aria-expanded="false"
+                data-bs-toggle="menu"
               >
                 <span class="d-flex align-items-center gap-3 overflow-hidden">
                   <img v-if="selectedDistro && getDistroIcon(selectedDistro.name)" :src="getDistroIcon(selectedDistro.name)" alt="" width="22" height="22">
                   <span class="text-truncate">{{ selectedDistro?.name || '查看所有发行版' }}</span>
                 </span>
-                <i :class="dropdownOpen ? 'bi bi-chevron-up' : 'bi bi-chevron-down'" aria-hidden="true"></i>
+                <i class="bi bi-chevron-down" aria-hidden="true"></i>
               </button>
-            </div>
 
-            <Teleport to="#teleports">
-              <div
-                v-if="!route.params.distroName || dropdownOpen"
-                v-show="dropdownOpen"
-                id="distro-options"
-                ref="dropdownPanel"
-                class="distro-options"
-                :style="dropdownStyle"
-                tabindex="-1"
-                @keydown.esc.stop="dismissDropdown"
-              >
+              <div id="distro-options" class="menu distro-options">
                 <input
                   ref="searchInputRef"
                   v-model="searchQuery"
@@ -69,7 +58,7 @@
                   <li v-for="distro in filteredDistros" :key="distro.id">
                     <NuxtLink
                       :to="'/distro/' + distroSlug(distro.name)"
-                      class="distro-option d-flex align-items-center gap-3 fp-focus"
+                      class="menu-item distro-option d-flex align-items-center gap-3 fp-focus"
                       :class="{ active: selectedDistro?.id === distro.id }"
                       @click="dismissDropdown"
                     >
@@ -81,18 +70,17 @@
                 </ul>
                 <p v-else class="small fg-3 mt-3 mb-0" role="status">未找到匹配的发行版</p>
               </div>
-            </Teleport>
+            </div>
           </section>
         </div>
 
         <div class="lg:col-8">
-          <section v-if="selectedDistro" :key="selectedDistro.id" class="distro-panel fp-lattice" aria-labelledby="distro-guide-title">
+          <section v-if="selectedDistro" :key="selectedDistro.id" class="card distro-panel fp-lattice" aria-labelledby="distro-guide-title">
             <div class="fp-section-head">
               <h2 id="distro-guide-title">{{ selectedDistro.name }} 配置指南</h2>
             </div>
-            <ol v-if="guideSteps.length" class="guide-steps list-unstyled mb-0">
-              <li v-for="(step, index) in guideSteps" :key="index" class="guide-step">
-                <span class="guide-step-num" aria-hidden="true">{{ index + 1 }}</span>
+            <ol v-if="guideSteps.length" class="stepper guide-steps mb-0">
+              <li v-for="(step, index) in guideSteps" :key="index" class="stepper-item guide-step">
                 <div class="guide-step-body">
                   <div v-if="step.desc" class="guide-step-desc" v-html="step.desc"></div>
                   <CodeBlock v-for="(cmd, commandIndex) in step.cmds" :key="commandIndex" :code="cmd" />
@@ -103,17 +91,17 @@
 
             <div class="mirror-card mt-5">
               <h3 class="distro-subhead">
-                国内镜像加速 <span class="fp-key ms-1">可选</span>
+                国内镜像加速 <span class="badge fp-key ms-1">可选</span>
               </h3>
               <p class="small fg-3 mb-3">完成配置后，可将 Flathub 仓库的下载地址切换到国内镜像。</p>
               <CodeBlock :code="mirrorCmd" />
             </div>
           </section>
 
-          <aside class="distro-panel fp-lattice mt-5" aria-labelledby="local-service-title">
+          <aside class="card distro-panel fp-lattice mt-5" aria-labelledby="local-service-title">
             <div class="fp-section-head">
               <h2 id="local-service-title">
-                FlatpakCN 本地服务 <span class="fp-key ms-1">可选</span>
+                FlatpakCN 本地服务 <span class="badge fp-key ms-1">可选</span>
               </h2>
             </div>
             <p class="fg-3">如需在应用商店网页中管理本机应用，可安装本地服务。安装命令会自动识别架构，并注册开机自启。</p>
@@ -136,7 +124,7 @@
 <script setup>
 definePageMeta({ name: 'Distro', path: '/distro/:distroName?' })
 
-import { ref, computed, nextTick, onMounted, onUnmounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import CodeBlock from '../components/CodeBlock.vue'
 import { distroConfigs, distroIconMap } from '@/config/apps.js'
 import { extractDistroCommands, buildMirrorCommand } from '../utils/distroSetup.js'
@@ -163,14 +151,20 @@ const router = useRouter()
 const distros = distroConfigs
 const popularDistros = POPULAR_DISTROS
 const selectedDistro = computed(resolveDistro)
-const dropdownOpen = ref(false)
-const dropdownPanel = ref(null)
-const dropdownStyle = ref({})
 const dropdownToggle = ref(null)
 const searchQuery = ref('')
 const searchInputRef = ref(null)
-const viewport = import.meta.client ? window.visualViewport : null
-let scrollContainer
+const menu = useBootstrap('Menu', dropdownToggle, {
+  offset: [0, 8],
+  autoClose: 'outside'
+})
+
+onMounted(() => {
+  dropdownToggle.value.addEventListener('shown.bs.menu', () => {
+    if (window.matchMedia('(pointer: fine)').matches) searchInputRef.value?.focus({ preventScroll: true })
+  })
+  dropdownToggle.value.addEventListener('hidden.bs.menu', () => { searchQuery.value = '' })
+})
 
 const filteredDistros = computed(() => {
   const q = searchQuery.value.trim().toLowerCase()
@@ -231,93 +225,13 @@ useSiteMeta('distro', () => {
 function selectDistro(distro) {
   const name = distroSlug(distro.name)
   if (route.params.distroName !== name) router.push({ name: 'Distro', params: { distroName: name } })
-  if (dropdownOpen.value) dismissDropdown()
-}
-
-function positionDropdown() {
-  const trigger = dropdownToggle.value
-  if (!dropdownOpen.value || !trigger) return
-
-  const rect = trigger.getBoundingClientRect()
-  const edge = 12
-  const gap = 8
-  const viewportLeft = viewport?.offsetLeft ?? 0
-  const viewportTop = viewport?.offsetTop ?? 0
-  const viewportWidth = viewport?.width ?? document.documentElement.clientWidth
-  const viewportHeight = viewport?.height ?? window.innerHeight
-  const leftEdge = viewportLeft + edge
-  const rightEdge = viewportLeft + viewportWidth - edge
-  const topEdge = viewportTop + edge
-  const bottomEdge = viewportTop + viewportHeight - edge
-
-  const belowTop = Math.max(topEdge, Math.min(bottomEdge, rect.bottom + gap))
-  const aboveBottom = Math.max(topEdge, Math.min(bottomEdge, rect.top - gap))
-  const below = bottomEdge - belowTop
-  const above = aboveBottom - topEdge
-  const preferredHeight = 320
-  const opensAbove = below < preferredHeight && above > below
-  const availableHeight = opensAbove ? above : below
-  const useViewport = availableHeight < 144
-  const width = Math.min(rightEdge - leftEdge, Math.max(rect.width, 272))
-  const left = Math.max(leftEdge, Math.min(rect.left, rightEdge - width))
-  const top = useViewport ? topEdge : opensAbove ? aboveBottom : belowTop
-  const maxHeight = Math.min(preferredHeight, useViewport ? bottomEdge - topEdge : availableHeight)
-
-  dropdownStyle.value = {
-    left: `${left}px`,
-    top: `${top}px`,
-    width: `${width}px`,
-    maxHeight: `${maxHeight}px`,
-    transform: opensAbove && !useViewport ? 'translateY(-100%)' : undefined
-  }
-}
-
-async function toggleDropdown(event) {
-  if (dropdownOpen.value) {
-    closeDropdown()
-    return
-  }
-  searchQuery.value = ''
-  dropdownOpen.value = true
-  positionDropdown()
-  const openedByTouch = event.detail > 0 && window.matchMedia('(pointer: coarse)').matches
-  await nextTick()
-  if (dropdownOpen.value) {
-    const focusTarget = openedByTouch ? dropdownPanel.value : searchInputRef.value
-    focusTarget?.focus({ preventScroll: true })
-  }
-}
-
-function closeDropdown() {
-  dropdownOpen.value = false
+  dismissDropdown()
 }
 
 function dismissDropdown() {
-  closeDropdown()
+  menu.value?.hide()
   dropdownToggle.value?.focus({ preventScroll: true })
 }
-
-function handleClickOutside(event) {
-  if (dropdownToggle.value?.contains(event.target) || dropdownPanel.value?.contains(event.target)) return
-  closeDropdown()
-}
-
-onMounted(() => {
-  scrollContainer = dropdownToggle.value?.closest('.site-content')
-  document.addEventListener('click', handleClickOutside)
-  scrollContainer?.addEventListener('scroll', positionDropdown)
-  window.addEventListener('resize', positionDropdown)
-  viewport?.addEventListener('resize', positionDropdown)
-  viewport?.addEventListener('scroll', positionDropdown)
-})
-
-onUnmounted(() => {
-  document.removeEventListener('click', handleClickOutside)
-  scrollContainer?.removeEventListener('scroll', positionDropdown)
-  window.removeEventListener('resize', positionDropdown)
-  viewport?.removeEventListener('resize', positionDropdown)
-  viewport?.removeEventListener('scroll', positionDropdown)
-})
 </script>
 
 <style scoped>
@@ -354,7 +268,12 @@ onUnmounted(() => {
   object-fit: contain;
 }
 
+.distro-panel:has(.menu.show) {
+  z-index: var(--bs-z-menu);
+}
+
 .distro-select {
+  position: relative;
   width: 100%;
 }
 
@@ -362,24 +281,24 @@ onUnmounted(() => {
   min-height: 2.75rem;
 }
 
-.distro-options {
-  position: fixed;
-  z-index: 1050;
-  display: flex;
-  flex-direction: column;
-  padding: 0.625rem;
-  overflow: hidden;
-  border: 1px solid var(--fp-border);
-  border-radius: var(--fp-panel-radius);
-  background: var(--fp-surface);
-  box-shadow: var(--fp-sheet-shadow);
+.distro-select > button[aria-expanded="true"] .bi-chevron-down {
+  transform: rotate(180deg);
 }
 
-.distro-options .form-control {
-  flex: none;
+.distro-options {
+  --bs-menu-bg: var(--fp-surface);
+  --bs-menu-border-color: var(--fp-border);
+  --bs-menu-border-radius: var(--fp-panel-radius);
+  --bs-menu-box-shadow: var(--fp-sheet-shadow);
+  --bs-menu-max-height: 20rem;
+  --bs-menu-padding-x: 0.625rem;
+  --bs-menu-padding-y: 0.625rem;
+  --bs-menu-overflow-y: hidden;
+  width: 100%;
 }
 
 .distro-option-list {
+  flex-shrink: 1;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -409,31 +328,26 @@ onUnmounted(() => {
 }
 
 .guide-steps {
-  display: grid;
-  gap: 0.875rem;
+  --bs-stepper-size: 1.625rem;
+  --bs-stepper-gap: 0.875rem;
+  --bs-stepper-text-gap: 0.625rem;
+  --bs-stepper-bg: var(--fp-tint);
+  --bs-stepper-align-items: baseline;
+  --bs-stepper-track-size: 0px;
+  grid-auto-rows: auto;
 }
 
 .guide-step {
-  display: flex;
-  align-items: baseline;
-  gap: 0.625rem;
-  min-width: 0;
+  grid-template-columns: var(--bs-stepper-size) minmax(0, 1fr);
 }
 
-.guide-step-num {
-  display: inline-grid;
-  place-items: center;
-  flex: 0 0 1.625rem;
-  height: 1.625rem;
+.guide-step::before {
   color: var(--fp-accent);
-  background: var(--fp-tint);
   border-radius: 3px;
-  font-size: 0.875rem;
   font-weight: 700;
 }
 
 .guide-step-body {
-  flex: 1;
   min-width: 0;
 }
 

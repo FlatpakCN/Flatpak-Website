@@ -10,11 +10,11 @@
       </NuxtLink>
     </div>
 
-    <div class="quickstart-panel fp-lattice">
+    <div class="card quickstart-panel fp-lattice">
       <div class="quickstart-grid">
         <div class="qs-step">
-          <label class="qs-step-head fw-semibold" for="quick-start-distro">
-            <span class="qs-step-num" aria-hidden="true">1</span>
+          <label class="form-label qs-step-head fw-semibold" for="quick-start-distro">
+            <span class="badge qs-step-num" aria-hidden="true">1</span>
             选择发行版
           </label>
           <select id="quick-start-distro" v-model="selectedDistro" class="form-control fp-focus">
@@ -26,15 +26,15 @@
 
         <div class="qs-step">
           <div class="qs-step-head fw-semibold">
-            <span class="qs-step-num">2</span>
+            <span class="badge qs-step-num">2</span>
             安装 Flatpak
           </div>
-          <div v-if="setup.builtin" class="qs-hint qs-hint-ok">
+          <div v-if="setup.builtin" class="alert theme-success mb-0 qs-hint">
             <i class="bi bi-check-circle-fill me-1"></i>
             Flatpak 已预置，无需安装
           </div>
           <CodeBlock v-else-if="setup.installCmd" :key="setup.installCmd" :code="setup.installCmd" />
-          <div v-else class="qs-hint">
+          <div v-else class="alert theme-secondary mb-0 qs-hint">
             <i class="bi bi-info-circle me-1"></i>
             安装方式特殊，见完整指南
           </div>
@@ -42,11 +42,11 @@
 
         <div class="qs-step">
           <div class="qs-step-head fw-semibold">
-            <span class="qs-step-num">3</span>
+            <span class="badge qs-step-num">3</span>
             添加 Flathub 仓库
           </div>
           <CodeBlock v-if="setup.repoCmd" :key="setup.repoCmd" :code="setup.repoCmd" />
-          <div v-else class="qs-hint">
+          <div v-else class="alert theme-secondary mb-0 qs-hint">
             <i class="bi bi-info-circle me-1"></i>
             已预配置，详见完整指南
           </div>
@@ -54,24 +54,24 @@
 
         <div class="qs-step">
           <div class="qs-step-head fw-semibold">
-            <span class="qs-step-num">4</span>
+            <span class="badge qs-step-num">4</span>
             国内镜像加速
-            <span class="fp-key ms-auto fw-normal">可选</span>
+            <span class="badge fp-key ms-auto fw-normal">可选</span>
           </div>
           <CodeBlock :key="mirrorCmd" :code="mirrorCmd" />
         </div>
       </div>
 
-      <div class="quickstart-footer d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div class="card-footer quickstart-footer d-flex flex-wrap align-items-center justify-content-between gap-3">
         <span class="fg-3 small">
           <i class="bi bi-arrow-clockwise me-1"></i>完成设置后重启系统即可使用
         </span>
-        <router-link
+        <NuxtLink
           :to="`/distro/${distroSlug(selectedDistro.name)}`"
           class="btn btn-sm btn-outline theme-primary fp-focus"
         >
           查看 {{ selectedDistro.name }} 完整指南 <i class="bi bi-arrow-right"></i>
-        </router-link>
+        </NuxtLink>
       </div>
     </div>
   </section>
@@ -166,7 +166,7 @@ const mirrorCmd = computed(() => buildMirrorCommand(setup.value.repoCmd))
   font-size: 0.875rem;
 }
 
-.qs-hint-ok {
+.qs-hint.theme-success {
   background-color: var(--bs-success-bg-subtle);
   color: var(--bs-success-fg-emphasis);
 }

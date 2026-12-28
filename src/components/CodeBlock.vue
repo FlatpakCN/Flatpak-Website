@@ -94,10 +94,10 @@ async function copyCode() {
 </script>
 
 <template>
-  <div class="code-box">
+  <div class="input-group code-box">
     <pre
       ref="codeEl"
-      class="code-input"
+      class="form-control code-input"
       aria-label="命令代码（只读，点击全选）"
       tabindex="0"
       @click="selectAll"
@@ -121,8 +121,6 @@ async function copyCode() {
 
 <style scoped>
 .code-box {
-  display: flex;
-  align-items: stretch;
   max-width: 100%;
   margin-bottom: 1rem;
 }
@@ -130,9 +128,6 @@ async function copyCode() {
 .code-input {
   display: flex;
   align-items: center;
-  flex: 1 1 auto;
-  width: 1%;
-  min-width: 0;
   min-height: 2.75rem;
   margin: 0;
   padding: 0.375rem 0.75rem;
@@ -141,8 +136,6 @@ async function copyCode() {
   line-height: 1.5;
   background-color: var(--fp-surface);
   border: 1px solid var(--fp-border);
-  border-start-start-radius: var(--bs-radius-4);
-  border-end-start-radius: var(--bs-radius-4);
   color: var(--fp-ink);
   overflow-x: auto;
   cursor: text;
@@ -217,8 +210,6 @@ async function copyCode() {
 
 .copy-btn {
   border-color: var(--fp-border);
-  border-start-start-radius: 0;
-  border-end-start-radius: 0;
   white-space: nowrap;
   display: flex;
   align-items: center;

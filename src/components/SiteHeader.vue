@@ -6,77 +6,75 @@
         <span>FlatpakCN</span>
       </NuxtLink>
 
-      <button type="button" class="fp-icon-control site-header__mobile fp-focus ms-auto" aria-label="搜索应用与文档" aria-haspopup="dialog" @click="openSearch">
+      <button type="button" class="btn btn-icon btn-outline theme-secondary fp-icon-control site-header__mobile fp-focus ms-auto" aria-label="搜索应用与文档" aria-haspopup="dialog" @click="openSearch">
         <i class="bi bi-search" aria-hidden="true"></i>
       </button>
       <button
-        ref="menuButton"
+        data-bs-toggle="drawer"
+        data-bs-target="#site-mobile-navigation"
+        aria-haspopup="dialog"
         type="button"
-        class="fp-icon-control site-header__mobile fp-focus"
+        class="btn btn-icon btn-outline theme-secondary fp-icon-control site-header__mobile fp-focus"
         aria-label="打开导航"
         aria-controls="site-mobile-navigation"
-        :aria-expanded="menuOpen"
-        @click="menuOpen = !menuOpen"
       >
         <i class="bi bi-list" aria-hidden="true"></i>
       </button>
 
-      <ul class="site-header__nav d-none lg:d-flex list-unstyled mb-0">
-        <li v-for="item in navItems" :key="item.to">
+      <ul class="nav nav-underline site-header__nav d-none lg:d-flex mb-0">
+        <li class="nav-item" v-for="item in navItems" :key="item.to">
           <NuxtLink
             :to="item.to"
-            class="site-header__link fp-focus"
-            :class="{ 'is-active': isActive(item.to) }"
+            class="nav-link site-header__link fp-focus"
+            :class="{ active: isActive(item.to) }"
             :aria-current="isActive(item.to) ? 'page' : undefined"
           >{{ item.label }}</NuxtLink>
         </li>
       </ul>
 
       <div class="site-header__actions d-none lg:d-flex">
-        <button type="button" class="site-header__search fp-focus" aria-haspopup="dialog" @click="openSearch">
+        <button type="button" class="btn btn-outline theme-secondary site-header__search fp-focus" aria-haspopup="dialog" @click="openSearch">
           <i class="bi bi-search" aria-hidden="true"></i>
           <span>搜索应用与文档</span>
           <kbd class="fp-key" aria-hidden="true">{{ searchShortcut }}</kbd>
         </button>
-        <a href="https://apps.flatpak.cn" target="_blank" rel="noopener" class="site-header__store fp-key-button fp-focus">
+        <a href="https://apps.flatpak.cn" target="_blank" rel="noopener" class="btn btn-outline theme-secondary site-header__store fp-key-button fp-focus">
           应用商店 <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
         </a>
       </div>
 
       <GlobalSearch ref="searchRef" />
 
-      <div v-if="menuOpen" class="sidebar-backdrop lg:d-none" @click="dismissMenu"></div>
-      <div
+      <dialog
         id="site-mobile-navigation"
-        class="sidebar-menu lg:d-none"
-        :class="{ 'sidebar-open': menuOpen }"
-        :inert="!menuOpen"
-        @keydown.esc="dismissMenu"
+        ref="navigation"
+        class="drawer drawer-end sidebar-menu"
+        aria-labelledby="navigation-title"
       >
-        <div class="sidebar-header">
-          <span class="fw-semibold">导航菜单</span>
-          <button type="button" class="btn-close" aria-label="关闭导航" @click="dismissMenu"></button>
+        <div class="drawer-header sidebar-header">
+          <h2 id="navigation-title" class="drawer-title">导航菜单</h2>
+          <button type="button" class="btn-close" aria-label="关闭导航" data-bs-dismiss="drawer"></button>
         </div>
-        <div class="sidebar-links">
-          <button type="button" class="sidebar-link fp-focus" aria-haspopup="dialog" @click="openSearch">
+        <div class="drawer-body list-group list-group-flush sidebar-links">
+          <button type="button" class="list-group-item list-group-item-action sidebar-link fp-focus" aria-haspopup="dialog" @click="openSearch">
             <i class="bi bi-search" aria-hidden="true"></i>搜索应用与文档
           </button>
           <NuxtLink
             v-for="item in navItems"
             :key="item.to"
             :to="item.to"
-            class="sidebar-link fp-focus"
-            :class="{ 'is-active': isActive(item.to) }"
+            class="list-group-item list-group-item-action sidebar-link fp-focus"
+            :class="{ active: isActive(item.to) }"
             :aria-current="isActive(item.to) ? 'page' : undefined"
             @click="closeMenu"
           >
             <i :class="['bi', item.icon]" aria-hidden="true"></i>{{ item.label }}
           </NuxtLink>
-          <a href="https://apps.flatpak.cn" target="_blank" rel="noopener" class="sidebar-link fp-focus" @click="closeMenu">
+          <a href="https://apps.flatpak.cn" target="_blank" rel="noopener" class="list-group-item list-group-item-action sidebar-link fp-focus" @click="closeMenu">
             <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>应用商店
           </a>
         </div>
-      </div>
+      </dialog>
     </div>
   </nav>
 </template>
@@ -86,8 +84,8 @@ import { ref, watch } from 'vue'
 import GlobalSearch from './GlobalSearch.vue'
 
 const route = useRoute()
-const menuOpen = ref(false)
-const menuButton = ref(null)
+const navigation = ref(null)
+const drawer = useBootstrap('Drawer', navigation)
 const searchRef = ref(null)
 
 const searchShortcut = ref('Ctrl K')
@@ -102,18 +100,19 @@ const navItems = [
 ]
 
 function closeMenu() {
-  menuOpen.value = false
+  return drawer.value?.hide()
 }
 
-function dismissMenu() {
-  closeMenu()
-  menuButton.value?.focus()
-}
-
-function openSearch() {
-  closeMenu()
+async function openSearch() {
+  await closeMenu()
   searchRef.value?.show()
 }
+
+onMounted(() => {
+  const desktop = window.matchMedia('(min-width: 1024px)')
+  desktop.addEventListener('change', closeMenu)
+  onBeforeUnmount(() => desktop.removeEventListener('change', closeMenu))
+})
 
 function isActive(path) {
   return path === '/' ? route.path === path : route.path.startsWith(path)
@@ -179,6 +178,8 @@ watch(() => route.path, closeMenu)
 }
 
 .site-header__nav {
+  --bs-nav-link-active-bg: transparent;
+  --bs-nav-link-hover-bg: transparent;
   align-self: stretch;
   align-items: stretch;
   gap: clamp(0.125rem, 1vw, 1rem);
@@ -199,7 +200,7 @@ watch(() => route.path, closeMenu)
   font-size: 0.875rem;
 }
 
-.site-header__link:is(:hover, .is-active) {
+.site-header__link:is(:hover, .active) {
   color: var(--fp-ink);
 }
 
@@ -207,16 +208,11 @@ watch(() => route.path, closeMenu)
   outline-offset: -2px;
 }
 
-.site-header__link.is-active {
+.site-header__link.active {
+  background: transparent;
+  border-radius: 0;
   font-weight: 670;
-}
-
-.site-header__link.is-active::after {
-  content: '';
-  position: absolute;
-  height: 2px;
-  inset: auto 0 -1px;
-  background: var(--fp-accent);
+  border-block-end-color: var(--fp-accent);
 }
 
 .site-header__actions {
@@ -256,30 +252,20 @@ watch(() => route.path, closeMenu)
   white-space: nowrap;
 }
 
-.sidebar-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(30, 22, 16, 0.5);
-  z-index: 1040;
-}
-
 .sidebar-menu {
-  position: fixed;
-  inset: 0 0 0 auto;
-  width: min(100%, 22rem);
-  overflow-y: auto;
-  background: var(--fp-surface);
-  color: var(--fp-ink);
-  border-left: 1px solid var(--fp-rule);
-  z-index: 1050;
-  visibility: hidden;
-  transform: translateX(100%);
-  transition: transform 0.2s ease, visibility 0.2s;
+  --bs-drawer-inset: 0;
+  --bs-drawer-border-radius: 0;
+  --bs-drawer-backdrop-bg: rgba(30, 22, 16, 0.5);
+  --bs-drawer-backdrop-blur: 0;
+  --bs-drawer-width: min(100%, 22rem);
+  --bs-drawer-bg: var(--fp-surface);
+  --bs-drawer-color: var(--fp-ink);
+  --bs-drawer-border-color: var(--fp-rule);
 }
 
-.sidebar-open {
-  visibility: visible;
-  transform: translateX(0);
+.drawer-title {
+  font-size: 1rem;
+  font-weight: 600;
 }
 
 .sidebar-header {
@@ -293,7 +279,7 @@ watch(() => route.path, closeMenu)
 }
 
 .sidebar-links {
-  display: grid;
+  gap: 0;
   padding: var(--fp-space-2) var(--fp-space-3);
 }
 
@@ -319,12 +305,12 @@ watch(() => route.path, closeMenu)
   outline-offset: -2px;
 }
 
-.sidebar-link:is(:hover, .is-active) {
+.sidebar-link:is(:hover, .active) {
   background-color: var(--fp-tint);
   color: var(--fp-accent);
 }
 
-.sidebar-link.is-active {
+.sidebar-link.active {
   font-weight: 650;
   box-shadow: inset 2px 0 var(--fp-accent);
 }
@@ -352,9 +338,4 @@ watch(() => route.path, closeMenu)
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .sidebar-menu {
-    transition: none;
-  }
-}
 </style>

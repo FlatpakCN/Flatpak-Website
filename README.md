@@ -5,10 +5,10 @@ Flatpak 中文社区站点：首页、38 篇 Flatpak 中文文档、39 个 Linux
 ## 技术栈
 
 - Nuxt 4 + Vue 3 + Nitro（SSR）
-- Bootstrap 6（`6.0.0-alpha.2`，仅 CSS）+ Bootstrap Icons
+- Bootstrap 6（`6.0.0-alpha.2`）+ Bootstrap Icons
 - markdown-it + sanitize-html（文档渲染与消毒）
 
-> 站点不使用 Bootstrap JS：全局搜索、移动端抽屉、发行版下拉、提示弹窗（原生 `<dialog class="dialog">`）均由 Vue 自行实现。浏览器基线为 Chrome/Edge 138+、Firefox 147+、Safari 26+，低于基线时 `src/assets/browser-check.js` 会显示升级提示。
+> src/plugins/bootstrap.client.js 按需加载 Bootstrap 6 的 Dialog、Drawer、Menu 和 Collapse。搜索结果、文档索引和发行版筛选由 Vue 管理。浏览器基线为 Chrome/Edge 138+、Firefox 147+、Safari 26+，低于基线时 `src/assets/browser-check.js` 会显示升级提示。
 
 ## 主题与样式
 

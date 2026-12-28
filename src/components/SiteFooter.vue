@@ -48,9 +48,9 @@ const policies = [
           :aria-label="group.title"
         >
           <p class="fw-semibold mb-3">{{ group.title }}</p>
-          <ul class="list-unstyled mb-0">
-            <li v-for="link in group.links" :key="link.to || link.href">
-              <NuxtLink v-if="link.to" :to="link.to" class="fp-footer__link fp-focus">
+          <ul class="nav flex-column gap-0 mb-0">
+            <li class="nav-item" v-for="link in group.links" :key="link.to || link.href">
+              <NuxtLink v-if="link.to" :to="link.to" class="nav-link px-0 fp-footer__link fp-focus">
                 {{ link.label }}
               </NuxtLink>
               <a
@@ -58,7 +58,7 @@ const policies = [
                 :href="link.href"
                 :target="link.external ? '_blank' : undefined"
                 :rel="link.external ? 'noopener' : undefined"
-                class="fp-footer__link fp-focus"
+                class="nav-link px-0 fp-footer__link fp-focus"
               >
                 {{ link.label }}<i v-if="link.external" class="bi bi-arrow-up-right ms-1" aria-hidden="true"></i>
               </a>
@@ -68,8 +68,8 @@ const policies = [
       </div>
 
       <div class="fp-footer__legal">
-        <div class="fp-footer__policies">
-          <NuxtLink v-for="policy in policies" :key="policy.to" :to="policy.to" class="fp-footer__link fp-focus">
+        <div class="nav fp-footer__policies">
+          <NuxtLink v-for="policy in policies" :key="policy.to" :to="policy.to" class="nav-link px-0 fp-footer__link fp-focus">
             {{ policy.label }}
           </NuxtLink>
         </div>
