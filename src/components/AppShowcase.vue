@@ -1,68 +1,58 @@
 <template>
-  <div class="app-showcase">
-    <div class="d-flex flex-wrap gap-5">
-      <a
-        v-for="app in processedApps"
-        :key="app.id"
-        :href="app.link"
-        target="_blank"
-        rel="noopener"
-        class="app-link fp-focus"
-        :title="app.name"
-        :aria-label="app.name"
-      >
-        <span class="avatar app-icon-tile">
-          <img :src="app.icon" alt="" loading="lazy" class="app-icon">
-        </span>
+  <section v-if="apps.length" aria-labelledby="showcase-title">
+    <div class="fp-section-head">
+      <h2 id="showcase-title">本周精选应用</h2>
+      <a href="https://apps.flatpak.cn" target="_blank" rel="noopener" class="fp-section-link fp-focus">
+        前往应用商店 <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
       </a>
     </div>
-  </div>
+    <div class="card home-showcase fp-lattice">
+      <div class="d-flex flex-wrap gap-5">
+        <a
+          v-for="app in apps"
+          :key="app.id"
+          :href="`https://apps.flatpak.cn/app/${encodeURIComponent(app.id)}`"
+          target="_blank"
+          rel="noopener"
+          class="app-link fp-focus"
+          :title="app.name"
+          :aria-label="app.name"
+        >
+          <span class="avatar app-icon-tile">
+            <img :src="app.icon" alt="" loading="lazy" class="app-icon">
+          </span>
+        </a>
+      </div>
+    </div>
+  </section>
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
-import { featuredApps } from '@/config/apps.js'
+import { ref, onMounted } from 'vue'
 
-const API_URL = 'https://api.flatpak.cn/api/v2/app-picks/app-of-the-week/'
-const CDN_BASE_URL = 'https://cdn.assets.jumbotron.cn/flathub/app_assets'
-
-const apiApps = ref(null)
-
-
-const processedApps = computed(() => {
-  if (apiApps.value) {
-    return apiApps.value.map((app) => ({
-      id: app.app_id,
-      name: app.name,
-      icon: app.icon,
-      link: `https://apps.flatpak.cn/app/${app.app_id}`
-    }))
-  }
-  return featuredApps.map((app) => ({
-    id: app.id,
-    name: app.name,
-    icon: `${CDN_BASE_URL}/${app.packageName}/icons/${app.packageName}.png`,
-    link: `https://apps.flatpak.cn/app/${app.packageName}`
-  }))
-})
+const apps = ref([])
 
 onMounted(async () => {
   try {
-    const response = await fetch(API_URL)
+    const response = await fetch('https://api.flatpak.cn/api/v2/app-picks/app-of-the-week/')
     if (!response.ok) throw new Error(`HTTP ${response.status}`)
-    const json = await response.json()
-    if (json.code === 0 && json.data && Array.isArray(json.data.apps)) {
-      apiApps.value = json.data.apps
-    } else {
-      throw new Error('Invalid API response structure')
-    }
+    const { code, data } = await response.json()
+    if (code !== 0 || !Array.isArray(data?.apps)) return
+    apps.value = data.apps.flatMap(app => {
+      const id = app?.app_id || app?.id
+      return id ? [{ id, name: app.name || id, icon: app.icon }] : []
+    })
   } catch (err) {
-    console.warn('获取应用推荐失败，使用静态数据:', err.message)
+    console.warn('获取本周精选失败', err)
   }
 })
 </script>
 
 <style scoped>
+.home-showcase {
+  padding: clamp(1rem, 2.4vw, 1.5rem);
+}
+
 .app-link {
   display: inline-block;
   border-radius: var(--fp-panel-radius);

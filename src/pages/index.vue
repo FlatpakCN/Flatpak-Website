@@ -43,17 +43,7 @@
 
       <QuickStart />
 
-      <section aria-labelledby="showcase-title">
-        <div class="fp-section-head">
-          <h2 id="showcase-title">本周精选应用</h2>
-          <a href="https://apps.flatpak.cn" target="_blank" rel="noopener" class="fp-section-link fp-focus">
-            前往应用商店 <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
-          </a>
-        </div>
-        <div class="card home-showcase fp-lattice">
-          <AppShowcase />
-        </div>
-      </section>
+      <AppShowcase />
 
       <section aria-labelledby="developer-title">
         <div class="fp-section-head">
@@ -252,10 +242,6 @@ const features = [
 .home-distro:hover {
   color: var(--fp-accent);
   background-color: var(--fp-tint);
-}
-
-.home-showcase {
-  padding: clamp(1rem, 2.4vw, 1.5rem);
 }
 
 .feature-grid {
