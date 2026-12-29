@@ -215,9 +215,64 @@
 }
 
 /* ===== 表单聚焦 ===== */
-.form-control:focus {
-  border-color: var(--fp-accent);
-  box-shadow: 0 0 0 0.25rem var(--bs-focus-ring-color);
+@layer forms {
+  .form-control:not(.is-invalid, .is-valid) {
+    --bs-control-border-color: var(--fp-rule);
+    --bs-control-bg: var(--fp-surface);
+    --bs-control-fg: var(--fp-ink);
+    --bs-control-placeholder-color: var(--fp-muted);
+    --bs-control-disabled-bg: var(--bs-bg-2);
+    min-width: 0;
+  }
+
+  .form-control:not(.is-invalid, .is-valid):focus-within {
+    --bs-control-border-color: var(--fp-accent);
+    --bs-focus-ring: 2px solid var(--bs-focus-ring-color);
+    --bs-focus-ring-offset: 1px;
+  }
+}
+
+/* Keep Bootstrap's caret and native selection on older browsers. */
+@supports (appearance: base-select) and selector(::picker(select)) {
+  select.form-control-caret,
+  select.form-control-caret::picker(select) {
+    appearance: base-select;
+  }
+
+  select.form-control-caret::picker-icon {
+    display: none;
+  }
+
+  select.form-control-caret::picker(select) {
+    min-width: anchor-size(width);
+    max-width: calc(100dvw - 1rem);
+    max-height: min(22rem, 50dvh);
+    margin-block: 0.25rem;
+    padding: 0.25rem;
+    color: var(--bs-fg-body);
+    background: var(--bs-bg-body);
+    border: var(--bs-border-width) solid var(--bs-border-color);
+    border-radius: var(--bs-radius-5);
+    box-shadow: var(--fp-sheet-shadow);
+    overflow-y: auto;
+  }
+
+  select.form-control-caret option {
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--bs-radius-4);
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  select.form-control-caret option:checked {
+    color: var(--bs-primary-fg);
+    background: var(--bs-primary-bg-subtle);
+  }
+
+  select.form-control-caret option:enabled:is(:hover, :focus-visible) {
+    color: var(--bs-primary-contrast);
+    background: var(--bs-primary-bg);
+  }
 }
 
 /* ===== 导航胶囊 ===== */
@@ -252,25 +307,10 @@
 
 /* ===== 顶部导航 ===== */
 .fp-navbar {
-  --bs-navbar-color: var(--fp-muted);
-  --bs-navbar-hover-color: var(--fp-accent);
-  --bs-navbar-active-color: var(--fp-accent);
-  --bs-navbar-brand-color: var(--fp-ink);
-  --bs-navbar-brand-hover-color: var(--fp-accent);
   min-height: var(--fp-nav-height);
   flex-shrink: 0;
   background: var(--fp-canvas);
   border-bottom: 1px solid var(--fp-border);
-}
-
-.fp-navbar .nav-link {
-  --bs-nav-link-color: var(--fp-muted);
-  --bs-nav-link-hover-color: var(--fp-accent);
-  border-radius: var(--fp-control-radius);
-}
-
-.fp-navbar .nav-link:is(:hover, .active) {
-  background-color: var(--fp-tint);
 }
 
 .fp-brand-mark {
@@ -377,9 +417,10 @@
   line-height: 1.1;
 }
 
-@media (max-width: 1023.98px) {
+@media (max-width: 767.98px) {
   :root {
     --fp-nav-height: 3.75rem;
+    --fp-mobile-nav-height: calc(var(--fp-nav-height) + env(safe-area-inset-bottom, 0px));
   }
 }
 

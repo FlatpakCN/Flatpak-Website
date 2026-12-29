@@ -17,7 +17,7 @@
             <span class="badge qs-step-num" aria-hidden="true">1</span>
             选择发行版
           </label>
-          <select id="quick-start-distro" v-model="selectedDistro" class="form-control fp-focus">
+          <select id="quick-start-distro" v-model="selectedDistro" class="form-control form-control-caret">
             <option v-for="distro in distros" :key="distro.name" :value="distro">
               {{ distro.name }}
             </option>
@@ -148,10 +148,7 @@ const mirrorCmd = computed(() => buildMirrorCommand(setup.value.repoCmd))
 }
 
 .form-control {
-  min-height: 2.75rem;
-  border-color: var(--fp-border);
-  border-radius: var(--fp-control-radius);
-  background-color: var(--fp-canvas);
+  --bs-control-min-height: 2.75rem;
 }
 
 .qs-hint {

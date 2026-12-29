@@ -45,15 +45,18 @@
               </button>
 
               <div id="distro-options" class="menu distro-options">
-                <input
-                  ref="searchInputRef"
-                  v-model="searchQuery"
-                  type="search"
-                  class="form-control fp-focus"
-                  placeholder="搜索发行版"
-                  aria-label="搜索发行版"
-                  @keydown.enter.prevent="filteredDistros.length && selectDistro(filteredDistros[0])"
-                >
+                <label class="form-control form-adorn">
+                  <i class="form-adorn-icon bi bi-search" aria-hidden="true"></i>
+                  <input
+                    ref="searchInputRef"
+                    v-model="searchQuery"
+                    type="search"
+                    class="form-ghost"
+                    placeholder="搜索发行版"
+                    aria-label="搜索发行版"
+                    @keydown.enter.prevent="filteredDistros.length && selectDistro(filteredDistros[0])"
+                  >
+                </label>
                 <ul v-if="filteredDistros.length" class="distro-option-list list-unstyled mb-0 mt-3">
                   <li v-for="distro in filteredDistros" :key="distro.id">
                     <NuxtLink

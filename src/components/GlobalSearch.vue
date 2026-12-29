@@ -1,7 +1,7 @@
 <template>
   <dialog ref="panel" class="dialog gs-panel" aria-label="全局搜索" @close="open = false">
-    <div class="dialog-header gs-input-row">
-      <i class="bi bi-search gs-input-icon" aria-hidden="true"></i>
+    <div class="dialog-header form-adorn gs-input-row">
+      <i class="bi bi-search form-adorn-icon gs-input-icon" aria-hidden="true"></i>
       <input
         ref="inputRef"
         v-model="query"
@@ -261,9 +261,7 @@ defineExpose({ show, close })
 }
 
 .gs-input-row {
-  display: flex;
-  align-items: center;
-  gap: 0.625rem;
+  --bs-form-adorn-gap: 0.625rem;
   padding: 0.75rem 1rem;
   border-bottom: 1px solid var(--bs-border-color);
 }
@@ -274,12 +272,6 @@ defineExpose({ show, close })
 }
 
 .gs-input {
-  flex: 1;
-  min-width: 0;
-  border: 0;
-  outline: none;
-  background: transparent;
-  color: var(--bs-fg-body);
   font-size: 1.05rem;
 }
 

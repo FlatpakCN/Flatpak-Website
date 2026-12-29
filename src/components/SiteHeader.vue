@@ -1,91 +1,47 @@
 <template>
-  <nav class="navbar fp-navbar site-header" aria-label="网站导航">
+  <nav class="fp-navbar site-header" aria-label="网站导航">
     <div class="fp-shell site-header__inner">
-      <NuxtLink class="navbar-brand site-header__brand fp-focus" to="/" aria-label="FlatpakCN 首页">
+      <NuxtLink class="site-header__brand fp-focus" to="/" aria-label="FlatpakCN 首页">
         <span class="site-header__brand-box" aria-hidden="true"><span class="fp-brand-mark"></span></span>
         <span>FlatpakCN</span>
       </NuxtLink>
 
-      <button type="button" class="btn btn-icon btn-outline theme-secondary fp-icon-control site-header__mobile fp-focus ms-auto" aria-label="搜索应用与文档" aria-haspopup="dialog" @click="openSearch">
-        <i class="bi bi-search" aria-hidden="true"></i>
-      </button>
-      <button
-        data-bs-toggle="drawer"
-        data-bs-target="#site-mobile-navigation"
-        aria-haspopup="dialog"
-        type="button"
-        class="btn btn-icon btn-outline theme-secondary fp-icon-control site-header__mobile fp-focus"
-        aria-label="打开导航"
-        aria-controls="site-mobile-navigation"
-      >
-        <i class="bi bi-list" aria-hidden="true"></i>
-      </button>
-
-      <ul class="nav nav-underline site-header__nav d-none lg:d-flex mb-0">
-        <li class="nav-item" v-for="item in navItems" :key="item.to">
-          <NuxtLink
-            :to="item.to"
-            class="nav-link site-header__link fp-focus"
-            :class="{ active: isActive(item.to) }"
-            :aria-current="isActive(item.to) ? 'page' : undefined"
-          >{{ item.label }}</NuxtLink>
-        </li>
-      </ul>
-
-      <div class="site-header__actions d-none lg:d-flex">
-        <button type="button" class="btn btn-outline theme-secondary site-header__search fp-focus" aria-haspopup="dialog" @click="openSearch">
-          <i class="bi bi-search" aria-hidden="true"></i>
-          <span>搜索应用与文档</span>
-          <kbd class="fp-key" aria-hidden="true">{{ searchShortcut }}</kbd>
-        </button>
-        <a href="https://apps.flatpak.cn" target="_blank" rel="noopener" class="btn btn-outline theme-secondary site-header__store fp-key-button fp-focus">
-          应用商店 <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
-        </a>
+      <div class="site-header__nav">
+        <NuxtLink
+          v-for="item in navItems"
+          :key="item.to"
+          :to="item.to"
+          class="site-header__link fp-focus"
+          :class="{ 'is-active': isActive(item.to) }"
+          :aria-current="isActive(item.to) ? 'page' : undefined"
+        >
+          <i :class="['bi', item.icon, 'md:d-none']" aria-hidden="true"></i>
+          <span>{{ item.label }}</span>
+        </NuxtLink>
       </div>
 
-      <GlobalSearch ref="searchRef" />
-
-      <dialog
-        id="site-mobile-navigation"
-        ref="navigation"
-        class="drawer drawer-end sidebar-menu"
-        aria-labelledby="navigation-title"
-      >
-        <div class="drawer-header sidebar-header">
-          <h2 id="navigation-title" class="drawer-title">导航菜单</h2>
-          <button type="button" class="btn-close" aria-label="关闭导航" data-bs-dismiss="drawer"></button>
-        </div>
-        <div class="drawer-body list-group list-group-flush sidebar-links">
-          <button type="button" class="list-group-item list-group-item-action sidebar-link fp-focus" aria-haspopup="dialog" @click="openSearch">
-            <i class="bi bi-search" aria-hidden="true"></i>搜索应用与文档
-          </button>
-          <NuxtLink
-            v-for="item in navItems"
-            :key="item.to"
-            :to="item.to"
-            class="list-group-item list-group-item-action sidebar-link fp-focus"
-            :class="{ active: isActive(item.to) }"
-            :aria-current="isActive(item.to) ? 'page' : undefined"
-            @click="closeMenu"
-          >
-            <i :class="['bi', item.icon]" aria-hidden="true"></i>{{ item.label }}
-          </NuxtLink>
-          <a href="https://apps.flatpak.cn" target="_blank" rel="noopener" class="list-group-item list-group-item-action sidebar-link fp-focus" @click="closeMenu">
-            <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>应用商店
-          </a>
-        </div>
-      </dialog>
+      <div class="site-header__actions">
+        <button type="button" class="site-header__search fp-focus" aria-label="搜索应用与文档" aria-haspopup="dialog" @click="searchRef?.show()">
+          <i class="bi bi-search" aria-hidden="true"></i>
+          <span class="d-none md:d-inline">搜索应用与文档</span>
+          <span class="md:d-none">搜索</span>
+          <kbd class="fp-key" aria-hidden="true">{{ searchShortcut }}</kbd>
+        </button>
+        <a href="https://apps.flatpak.cn" target="_blank" rel="noopener" class="site-header__store fp-key-button fp-focus">
+          <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+          <span>应用商店</span>
+        </a>
+      </div>
     </div>
+    <GlobalSearch ref="searchRef" />
   </nav>
 </template>
 
 <script setup>
-import { ref, watch } from 'vue'
+import { ref } from 'vue'
 import GlobalSearch from './GlobalSearch.vue'
 
 const route = useRoute()
-const navigation = ref(null)
-const drawer = useBootstrap('Drawer', navigation)
 const searchRef = ref(null)
 
 const searchShortcut = ref('Ctrl K')
@@ -99,39 +55,24 @@ const navItems = [
   { to: '/docs', label: '文档', icon: 'bi-book' }
 ]
 
-function closeMenu() {
-  return drawer.value?.hide()
-}
-
-async function openSearch() {
-  await closeMenu()
-  searchRef.value?.show()
-}
-
-onMounted(() => {
-  const desktop = window.matchMedia('(min-width: 1024px)')
-  desktop.addEventListener('change', closeMenu)
-  onBeforeUnmount(() => desktop.removeEventListener('change', closeMenu))
-})
-
 function isActive(path) {
   return path === '/' ? route.path === path : route.path.startsWith(path)
 }
-
-watch(() => route.path, closeMenu)
 </script>
 
 <style scoped>
 .site-header {
   --fp-logo: url('../assets/icons/Flatpak-White.svg');
-  padding-block: 0;
+  position: relative;
+  z-index: 3;
 }
 
 .site-header__inner {
   min-height: var(--fp-nav-height);
   display: flex;
   align-items: center;
-  gap: var(--fp-space-1);
+  justify-content: space-between;
+  gap: clamp(0.5rem, 2vw, 2rem);
 }
 
 .site-header__brand {
@@ -139,8 +80,6 @@ watch(() => route.path, closeMenu)
   flex: none;
   align-items: center;
   gap: 0.65rem;
-  margin-right: 0;
-  padding-block: 0;
   color: var(--fp-ink);
   text-decoration: none;
   font-size: 1.125rem;
@@ -166,27 +105,11 @@ watch(() => route.path, closeMenu)
   height: 1.625rem;
 }
 
-/* 移动端图标按钮：用组件自有样式控制隐藏，避免未分层样式覆盖 Bootstrap 6 分层工具类 */
-.site-header__mobile {
-  display: inline-flex;
-}
-
-@media (min-width: 1024px) {
-  .site-header__mobile {
-    display: none;
-  }
-}
-
 .site-header__nav {
-  --bs-nav-link-active-bg: transparent;
-  --bs-nav-link-hover-bg: transparent;
+  display: flex;
   align-self: stretch;
   align-items: stretch;
   gap: clamp(0.125rem, 1vw, 1rem);
-}
-
-.site-header__nav li {
-  display: flex;
 }
 
 .site-header__link {
@@ -200,23 +123,24 @@ watch(() => route.path, closeMenu)
   font-size: 0.875rem;
 }
 
-.site-header__link:is(:hover, .active) {
+.site-header__link:is(:hover, .is-active) {
   color: var(--fp-ink);
 }
 
-.site-header__link:focus-visible {
-  outline-offset: -2px;
+.site-header__link.is-active {
+  font-weight: 670;
 }
 
-.site-header__link.active {
-  background: transparent;
-  border-radius: 0;
-  font-weight: 670;
-  border-block-end-color: var(--fp-accent);
+.site-header__link.is-active::after {
+  content: '';
+  position: absolute;
+  height: 2px;
+  inset: auto 0 -1px;
+  background: var(--fp-accent);
 }
 
 .site-header__actions {
-  justify-self: end;
+  display: flex;
   align-items: center;
   gap: var(--fp-space-1);
 }
@@ -225,7 +149,7 @@ watch(() => route.path, closeMenu)
   display: inline-flex;
   align-items: center;
   gap: var(--fp-space-1);
-  width: clamp(12rem, 16vw, 15rem);
+  width: clamp(9rem, 16vw, 15rem);
   min-height: 2.25rem;
   padding-inline: 0.625rem;
   border: 1px solid var(--fp-rule);
@@ -237,9 +161,8 @@ watch(() => route.path, closeMenu)
   white-space: nowrap;
 }
 
-.site-header__search:hover {
+.site-header__search:is(:hover, :focus-visible) {
   border-color: var(--fp-accent);
-  color: var(--fp-accent);
 }
 
 .site-header__search .fp-key {
@@ -247,95 +170,76 @@ watch(() => route.path, closeMenu)
 }
 
 .site-header__store {
-  color: var(--fp-muted);
   font-size: 0.8125rem;
   white-space: nowrap;
 }
 
-.sidebar-menu {
-  --bs-drawer-inset: 0;
-  --bs-drawer-border-radius: 0;
-  --bs-drawer-backdrop-bg: rgba(30, 22, 16, 0.5);
-  --bs-drawer-backdrop-blur: 0;
-  --bs-drawer-width: min(100%, 22rem);
-  --bs-drawer-bg: var(--fp-surface);
-  --bs-drawer-color: var(--fp-ink);
-  --bs-drawer-border-color: var(--fp-rule);
+@media (max-width: 1099.98px) {
+  .site-header__search .fp-key {
+    display: none;
+  }
 }
 
-.drawer-title {
-  font-size: 1rem;
-  font-weight: 600;
-}
+@media (max-width: 767.98px) {
+  .site-header {
+    order: 1;
+    min-height: 0;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    border-top: 1px solid var(--fp-border);
+    border-bottom: 0;
+  }
 
-.sidebar-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  min-height: var(--fp-nav-height);
-  padding: var(--fp-space-2) var(--fp-space-3);
-  border-bottom: 1px solid var(--fp-border);
-}
+  .site-header__brand {
+    display: none;
+  }
 
-.sidebar-links {
-  gap: 0;
-  padding: var(--fp-space-2) var(--fp-space-3);
-}
-
-.sidebar-link {
-  display: flex;
-  align-items: center;
-  gap: var(--fp-space-2);
-  min-height: 2.75rem;
-  padding-inline: var(--fp-space-2);
-  border: 0;
-  background: transparent;
-  color: var(--fp-muted);
-  text-align: start;
-  text-decoration: none;
-  transition: background-color var(--fp-motion), color var(--fp-motion);
-}
-
-.sidebar-link + .sidebar-link {
-  border-top: 1px solid var(--fp-guide);
-}
-
-.sidebar-link:focus-visible {
-  outline-offset: -2px;
-}
-
-.sidebar-link:is(:hover, .active) {
-  background-color: var(--fp-tint);
-  color: var(--fp-accent);
-}
-
-.sidebar-link.active {
-  font-weight: 650;
-  box-shadow: inset 2px 0 var(--fp-accent);
-}
-
-@media (min-width: 1024px) {
   .site-header__inner {
+    width: 100%;
+    padding-inline: var(--fp-space-1);
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-    gap: clamp(0.5rem, 2vw, 2rem);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--fp-space-1);
   }
 
-  .site-header__brand {
-    justify-self: start;
+  .site-header__nav,
+  .site-header__actions {
+    display: contents;
   }
-}
 
-@media (max-width: 1023.98px) {
-  .site-header__brand {
+  .site-header__inner :is(.site-header__link, .site-header__search, .site-header__store) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--fp-space-1);
+    width: auto;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    color: var(--fp-muted);
+    font-size: 0.7rem;
+    line-height: 1;
+    outline-offset: -2px;
+  }
+
+  .site-header__inner .bi {
     font-size: 1rem;
   }
 
-  .site-header__brand-box {
-    width: 2.125rem;
-    height: 2.125rem;
+  .site-header__inner :is(.site-header__link, .site-header__search, .site-header__store):is(:hover, :active, .is-active) {
+    color: var(--fp-accent);
+    background: var(--fp-tint);
+  }
+
+  .site-header__link.is-active {
+    font-weight: 600;
+  }
+
+  .site-header__link.is-active::after {
+    inset: 0 calc(50% - 1rem) auto;
   }
 }
-
 </style>
